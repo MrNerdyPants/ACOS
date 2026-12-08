@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Runtime data: the database (all scores, API key hashes), backups and logs
+db/
+backups/
+logs/
+*.log
+
+# Login settings: password hash and session secret
+cfg/nodecg.json
+
+# Secrets for add-on services (for example a future AI commentary service)
+.env
+.env.*
+
+# Uploaded player photos and team logos stay on the event PC, not in Git.
+# The brand logo in assets/asl-cricket/brand/ is kept: the default design uses it.
+assets/asl-cricket/photos/
+assets/asl-cricket/logos/
+assets/asl-cricket/backgrounds/
+assets/asl-cricket/fonts/
+
+# Demo video (licensed footage, large)
+media/*.mp4

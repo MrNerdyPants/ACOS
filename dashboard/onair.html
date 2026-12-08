@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On air</title>
+<link rel="stylesheet" href="css/panel.css">
+<style>
+  .layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+  .monitor { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+  .monitor iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+  .monitor .tag { position: absolute; left: 10px; top: 10px; z-index: 2; }
+  .btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .btns button { min-height: 50px; text-align: left; }
+  .btns button.live { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 0 0 2px #ff9da044; }
+  .toggles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .toggles button { min-height: 54px; }
+  .off-all { background: #4a1820; border-color: var(--red); font: 800 18px var(--display); letter-spacing: .06em; }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .presets .p { display: inline-flex; gap: 2px; }
+  .presets .p button { min-height: 32px; padding: 6px 10px; font-size: 13px; }
+  #tickOn.live { background: var(--red); border-color: var(--red); color: #fff; }
+  .tq { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .tq .it { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto auto auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 8px; background: var(--s2); }
+  .tq .it.now { background: #183323; border: 1px solid var(--green); }
+  .tq .it .tx { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tq .it .tx small { margin-left: 6px; }
+  .tq .it .n { color: var(--muted); font-size: 12px; text-align: center; }
+  .tq .it button { min-height: 28px; padding: 4px 8px; font-size: 12px; }
+  .tq .head { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="layout">
+    <div class="col">
+      <div class="monitor" id="monitor"><span class="pill live tag">PROGRAM: what the overlay shows now</span><iframe id="pgm" title="Overlay preview"></iframe></div>
+      <div class="card">
+        <div class="toggles">
+          <button id="tBug" title="G">Scorebug <kbd>G</kbd></button>
+          <button id="tBrand">Brand mark</button>
+          <button id="tFlash">4 / 6 / W flashes</button>
+          <button id="offAll" class="off-all" title="Esc or 0">TAKE ALL OFF <kbd>Esc</kbd></button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <label class="inline">Lower thirds go off after
+            <select id="ahLower" style="width:auto"><option value="0">never</option><option value="5">5 s</option><option value="8">8 s</option><option value="10">10 s</option><option value="15">15 s</option></select></label>
+          <label class="inline">Cards go off after
+            <select id="ahCard" style="width:auto"><option value="0">never</option><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <h3>Lower thirds</h3>
+        <div class="btns" id="lowers"></div>
+        <div class="row" style="margin-top:10px">
+          <select id="anyPlayer" class="grow" aria-label="Any player"></select>
+          <button id="showPlayer">Show player</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <input id="cTitle" placeholder="Custom title (e.g. Next up)" class="grow" maxlength="60">
+          <input id="cText" placeholder="Text" class="grow" maxlength="160">
+          <button id="showCustom">Show</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Full-screen cards</h3>
+        <div class="btns" id="cards"></div>
+        <div class="row" style="margin-top:10px">
+          <label class="grow">Player of the match (on the result card)<select id="pom"></select></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <h3 style="margin:0">Ticker</h3>
+          <div class="row">
+            <select id="tickSpeed" style="width:auto" title="Crawl speed" aria-label="Crawl speed"><option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select>
+            <button id="tickOn">Ticker on <kbd>T</kbd></button>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <input id="tickText" class="grow" maxlength="300" placeholder="Type a message, e.g. Lucky draw at 21:30 by the podium">
+          <select id="tickMode" style="width:auto" title="Repeat: comes round again until you remove it. Once: plays one time, then it's gone." aria-label="How often"><option value="loop">Repeat</option><option value="once">Once</option></select>
+          <button id="tickAdd" class="primary">Add</button>
+          <button id="tickSave" class="small" title="Keep this message for later">Save</button>
+        </div>
+        <div class="tq" id="tickQueue"></div>
+        <div class="presets" id="tickPresets"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/onair.js"></script>
+</body>
+</html>

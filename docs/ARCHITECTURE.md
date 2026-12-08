@@ -1,0 +1,319 @@
+# How the ASL cricket app is built
+
+This is for developers who will change or extend the app. It explains:
+- the parts and how data moves between them
+- the decisions behind them
+- where new features plug in
+
+For using the app on the day, see the [crew handbook](ASL-Cricket-Crew-Handbook.html). For the HTTP API, see [API.md](API.md).
+
+## In one paragraph
+
+The scorer presses a key for each ball. The server checks the entry against the Laws of Cricket, stores it, and recalculates the match from its list of entries. A copy of the result waits for the **air delay** (1.5 s by default) and then goes to everything that shows the score:
+- the OBS overlay
+- the standalone screens
+- the public API and its live event stream
+
+Other programs, for example a future AI commentary service, read the API, listen to the stream, and can post messages to the ticker queue with an API key.
+
+## The big picture
+
+```mermaid
+flowchart LR
+  subgraph Dashboard["Dashboard (NodeCG, login)"]
+    Scorer[Scorer panel]
+    OnAir[On air panel]
+    Setup[Matches · Teams · Design · Settings]
+  end
+
+  subgraph Server["Server: extension/"]
+    Actions[actions/*<br/>validate every change]
+    Store[(store.js<br/>replicants, saved to db/)]
+    Engine[[shared/engine.js<br/>replays a match]]
+    Publisher[publisher.js<br/>live → air delay → air]
+    Ticker[ticker.js<br/>queue + clock]
+    Feed[feed.js<br/>ball · status · correction…]
+    API[api/<br/>REST · stream · screens]
+  end
+
+  Scorer -- send('score') --> Actions
+  OnAir -- send('ticker:add')… --> Actions
+  Setup --> Actions
+  Actions --> Store
+  Actions -. checks with .-> Engine
+  Store --> Publisher
+  Publisher -. uses .-> Engine
+  Publisher -- air --> Overlay[OBS overlay<br/>graphics/overlay.html]
+  Publisher -- air --> Feed
+  Ticker --> Store
+  Feed --> API
+  Store --> API
+  API --> Screens[Standalone screens<br/>TVs · phones]
+  API --> Others[Other programs<br/>website · vMix · AI service]
+  Others -- POST /ticker with key --> API
+  API --> Ticker
+  OnAir -- writes graphics --> Store
+```
+
+Three rules hold everywhere:
+
+1. **One source of truth.** A match is stored only as its list of scoring entries. Every number (score, figures, strike, rates, result) is recalculated from that list by `shared/engine.js`. Nothing can drift out of step, and fixing a ball from three overs ago fixes everything after it.
+2. **Data flows one way.** A change goes in through an action and lands in stored state. The publisher rebuilds the views, and the screens follow. Graphics and screens never write match data.
+3. **The server checks everything.** Panels send requests and the server validates them before storing anything. A panel with a bug, or two tablets at once, can't store an impossible match.
+
+## Folder map
+
+| Folder or file | What it is |
+|---|---|
+| `shared/engine.js` | The cricket scoring engine. Pure functions, no I/O; runs in Node and the browser. `compute(match)` replays the entries and returns the full state. |
+| `shared/tournament.js` | Points tables with net run rate, knockout slots, player statistics. |
+| `shared/themes.js` | The on-air design as data (colours, fonts, skin, flashes), with `normalize()` to check every value. |
+| `extension/index.js` | Server entry point. NodeCG calls it once; it wires the parts below together. |
+| `extension/store.js` | Every piece of state, as NodeCG Replicants. |
+| `extension/views.js` | Read models: the live match view, scorecards, ball log, fixture rows. |
+| `extension/publisher.js` | Rebuilds `live`, `air`, `standings` and `stats` when data changes; runs the air delay. |
+| `extension/ticker.js` | The ticker queue and its playback clock. |
+| `extension/feed.js` | Turns air updates into events (`ball`, `status`, …) for the live stream. |
+| `extension/apikeys.js` | API keys for programs that write through the API. |
+| `extension/backups.js` | Backup snapshots and the automatic backup files. |
+| `extension/actions/` | What the dashboard can ask the server to do: one file per area (scoring, matches, teams, design, graphics, data). |
+| `extension/api/index.js` | HTTP routes: API v1, the live stream, version-0 routes, standalone screens, public media. |
+| `extension/api/public.js` | The public JSON shapes. This is the contract other programs rely on. |
+| `dashboard/` | The operator consoles (plain HTML, CSS and JS, no build step). |
+| `graphics/` | `overlay.html` (OBS browser source) and `bigscreen.html`. |
+| `screens/` | Standalone screens (score, scorecard, table, fixtures, leaders, rotate). Uses only the public API. |
+| `tests/` | `node --test`: engine, tournament, and the whole server on a stand-in for NodeCG. |
+
+There is no build step anywhere: every file is the code that runs. Every file starts with a comment saying what it does.
+
+## State: what is stored
+
+All state lives in **NodeCG Replicants** (`extension/store.js`). A replicant is a value that the server and every open panel and graphic share. A change made anywhere reaches everyone in milliseconds, and saved replicants are written to `db/`.
+
+| Replicant | Saved | Written by | What it holds |
+|---|---|---|---|
+| `teams` | yes | actions/teams | Teams with colours, logo and squad |
+| `matches` | yes | actions/matches, actions/scoring | Fixtures, rules, toss, playing XI, and the **list of scoring entries** |
+| `tournament` | yes | actions/matches | Name, venue, points for a win, tie and no result, default rules |
+| `liveMatchId` | yes | actions/matches | The match the scorer and graphics follow |
+| `theme`, `themeDraft`, `themePresets` | yes | actions/design | The on-air look, the Design studio's draft, saved designs |
+| `graphics` | yes | On air panel (directly) | Which lower third or card is on air, toggles, auto-hide times |
+| `ticker` | yes | ticker.js only | On/off, speed, the queue, what's crawling now, saved messages |
+| `settings` | yes | Scorer panel | Air delay and Hold air |
+| `apiKeys` | yes | apikeys.js | Key names and SHA-256 hashes (never the keys themselves) |
+| `live` | no | publisher | The live match view, updated at once (the scorer's screen) |
+| `air` | no | publisher | The same view after the air delay: what graphics, screens and the API show |
+| `standings`, `stats` | no | publisher | Points tables; player totals and leaders |
+
+### A match is a list of entries
+
+```json
+{
+  "id": "M05", "title": "Match 5", "teams": ["A1", "A3"], "rules": { "oversPerInnings": 4, "...": "..." },
+  "toss": { "winner": "A3", "decision": "bowl" },
+  "events": [
+    { "t": "openers", "striker": "p_…", "nonStriker": "p_…", "bowler": "p_…" },
+    { "t": "ball", "runs": 4, "boundary": true },
+    { "t": "ball", "runs": 1, "extra": "wd" },
+    { "t": "ball", "runs": 0, "wicket": { "kind": "caught", "fielder": "p_…" } },
+    { "t": "batter", "batter": "p_…" }
+  ]
+}
+```
+
+Entry types:
+- `openers`, `ball`, `bowler`, `batter`
+- `swap`, `retire`, `penalty`, `revise`
+- `endInnings`, `superOver`, `conclude`
+
+Undo, edit, insert and delete are list operations. A change is kept only if the whole list still replays (`actions/scoring.js`).
+
+## The life of one ball
+
+```mermaid
+sequenceDiagram
+  participant S as Scorer panel
+  participant A as actions/scoring.js
+  participant E as engine.js
+  participant P as publisher.js
+  participant O as Overlay (OBS)
+  participant F as feed.js → /api/v1/stream
+  participant X as Screens / other programs
+  S->>A: send("score", { event: {t:"ball", runs:4, boundary:true}, expectSeq: 17 })
+  A->>A: cleanEvent(): copy only allowed fields, check values
+  A->>A: expectSeq still 17? (else "changed on another device")
+  A->>E: compute(match with the new entry)
+  E-->>A: valid (or EngineError with a plain message)
+  A->>A: matches[i].events.push(entry)
+  A-->>S: { ok, needs: "ball", last }
+  P->>P: live = liveView()  (scorer sees it now)
+  Note over P: air delay, 1.5 s by default<br/>(restarts on each change, capped at 2×)
+  P->>O: air = live
+  O->>O: scorebug updates, FOUR flash plays once
+  P->>F: air changed
+  F->>X: event: ball {text: "2.3 Imran to Bilal, FOUR", score…}
+  F->>X: event: live {full snapshot}
+```
+
+### Live and air
+
+The scorer's own screen follows `live` and sees every change at once. Everything public follows `air`:
+- the overlay
+- the screens
+- the API
+- the event stream
+
+`air` catches up after the air delay. Because of that:
+- **A slip that is undone within the delay never reaches the stream or the API.**
+- **Hold air** freezes what viewers see during a review.
+- **Send now** pushes immediately.
+
+## The ticker
+
+`extension/ticker.js`. The whole model:
+
+- The queue (`items`) plays in order. New messages join at the back, or at the front with "play next".
+- The server takes the first item and puts it in `now`. That's the message starting to crawl.
+  - **loop** (Repeat): it goes to the back of the queue and comes round again.
+  - **once**: it plays one time and is gone.
+- When the message has fully entered the bar, plus a gap, the server starts the next one, so messages follow each other like a news ticker.
+- An empty queue means the bar slides away after the last message. **Ticker off** hides the bar at once and keeps the queue.
+- A message can **expire** (`expiresIn` seconds). If it hasn't played by then, it's dropped. This suits commentary, which is stale after a minute.
+
+```mermaid
+flowchart LR
+  In1[On air panel<br/>Add / Save] --> Q
+  In2[POST /api/v1/ticker<br/>with API key] --> Q
+  Q[(queue)] -- first item --> Now[now: crawling]
+  Now -- loop --> Q
+  Now -- once --> Gone((done))
+  Q -- expired --> Gone
+  Now --> O1[Overlay, main PC]
+  Now --> O2[Overlay, backup PC]
+```
+
+The server keeps the clock, so every copy of the overlay shows the same message at the same time. The overlay only animates what `now` says (`graphics/js/overlay.js`, "ticker" section). It waits for the previous message to be fully in view, so two messages never overlap.
+
+The On air panel and the API call the same functions. Each message records its **source**: `console` for the panel, or `api:<key name>`. The panel shows the source next to each message, so the operator always knows where a line came from and can remove it.
+
+## The HTTP API and the live stream
+
+All under `/asl-cricket/` on the dashboard's port (9090), in `extension/api/`. Full reference: [API.md](API.md).
+
+- **Read endpoints** need no login and no key: live score, matches, scorecards, ball by ball, teams, players, standings, leaders, theme, ticker.
+- **The live stream** (`GET /api/v1/stream`) sends Server-Sent Events: `ball`, `status`, `correction`, `match`, `live`, `standings`, `ticker`. A client that reconnects with `Last-Event-ID` gets what it missed.
+- **Write endpoints** (the ticker) need an API key from Backup & settings → API keys.
+
+`api/public.js` builds every public shape from the internal views. Internal code can change freely; the public shapes are a contract. Add fields, but never rename or remove them. A change that has to break the contract becomes `/api/v2`.
+
+## Standalone screens
+
+`screens/` is one HTML page, one script and one stylesheet, served at `/asl-cricket/screens/<name>`:
+
+| Screen | Shows |
+|---|---|
+| `score` | The live score |
+| `scorecard` | Full batting and bowling for the match |
+| `table` | Points table |
+| `fixtures` | Live, coming up and results |
+| `leaders` | Most runs, wickets and sixes |
+| `rotate` | Takes turns through the others |
+
+The screens use only the public API and its stream, with no NodeCG code. They update a moment after the graphics, take their colours and fonts from the on-air design, and size themselves for TVs and phones. Because they depend on nothing else, the folder could also be hosted on another web server.
+
+## Security model
+
+| What | Who can use it |
+|---|---|
+| Dashboard and graphics | NodeCG login when it's on (`npm run setup`). Graphics use the per-install `?key=`. |
+| API reads, screens, media | Anyone who can reach the server on the network. They show only what's on air, plus fixtures, squads and tables, which are public on the stream anyway. |
+| API writes (ticker) | Programs holding an API key. Only a SHA-256 hash is stored. Keys can be revoked at once. Limit: 120 changes a minute per key. A key can remove only the messages it added. |
+
+Keep the server on the production LAN, not guest Wi-Fi. If the API ever has to be reachable from the internet, put it behind a reverse proxy that allows only `GET` on `/asl-cricket/api/v1/*` and `/asl-cricket/screens/*`.
+
+## How to extend it
+
+### Connect an outside service (for example AI commentary)
+
+Nothing inside the app needs to change. This is the main integration point.
+
+1. Create an API key in **Backup & settings → API keys**, named after the service (for example `ai-commentary`).
+2. The service listens to `GET /asl-cricket/api/v1/stream?events=ball,status,match`.
+   - Each `ball` event already carries the facts a commentator needs:
+     - a plain description (`"2.3 Imran to Bilal, FOUR"`)
+     - the score after the ball
+     - the batter's and bowler's figures
+     - milestones, the partnership and the chase equation
+   - For more context it reads:
+     - `/matches/{id}` for the scorecard
+     - `/matches/{id}/balls` for the whole ball log
+     - `/leaders` and `/players/{id}` for tournament form
+3. It writes a line and posts it with `POST /asl-cricket/api/v1/ticker`, as `{ "text": "…", "mode": "once", "expiresIn": 60 }`.
+   - Use `"next": true` for big moments.
+   - The line joins the queue, the operator sees it marked `API · ai-commentary`, and can remove it or switch the ticker off.
+
+A worked example is in [API.md → Example: a commentary service](API.md#example-a-commentary-service). Because the service follows `air`, it never comments on a slip the scorer undid within the air delay.
+
+**Insights and predictions** (win probability, projected scores, "who wins the group") belong in a pure function next to the engine, for example `shared/insights.js` with `insights(matchState, history)`. It would be exposed as `GET /api/v1/matches/{id}/insights` and added to the `live` event. They are numbers, so they should be calculated, not written by an AI. An AI service can then explain them in words. Not built yet.
+
+### Add an API endpoint
+
+1. Shape the output in `extension/api/public.js`: a function that returns plain JSON.
+2. Add the route in `extension/api/index.js` inside the "API v1" section, wrapped in `route(...)` so errors become `{ error: { code, message } }`.
+3. Add a check to `tests/server.test.js` and document it in `docs/API.md`.
+
+### Add a dashboard action
+
+1. Pick the file in `extension/actions/` for the area and add `handle("area:verb", (data) => { … })`.
+2. Validate everything, and throw `fail("CODE", "A plain sentence the operator can act on.")` for anything they can fix.
+3. Call it from the panel with `send("area:verb", data)`. `send` shows the error message as a toast.
+
+### Add a graphic (lower third or card)
+
+1. In `graphics/js/overlay.js`, add a `case` to `buildLower()` or `buildCard()`. It returns `{ key, el }`, and `key` decides when to repaint.
+2. Add a button to the `LOWERS` list or `cardButtons()` in `dashboard/js/onair.js`.
+3. Add the scene name to the Design studio preview list if it should be previewable.
+
+### Add a standalone screen
+
+1. In `screens/screens.js`, add an entry to `VIEWS` with its `title`, the data it `needs` (`live`, `matches`, `standings`, `leaders`, `detail`) and a `render()` function.
+2. Add its name to `SCREENS` in `extension/api/index.js` and to the launcher list.
+
+### Add something to the live view
+
+1. Compute it in `views.liveView()` (`extension/views.js`). The scorer and overlay get it at once.
+2. To make it public, add it to `live()` in `extension/api/public.js` and to `docs/API.md`.
+
+### Change a scoring rule
+
+1. Change `shared/engine.js`. Rules are in `DEFAULT_RULES`, and the Matches panel offers them through `cleanRules()` in `actions/matches.js`.
+2. Add a test in `tests/engine.test.js`. Every stored match replays through the engine, so a rule change applies to old matches too. Check that they still replay (`npm test`, then open the matches).
+
+## Testing
+
+`npm test` runs everything with Node's built-in test runner (no extra packages):
+
+- `tests/engine.test.js`: the Laws. Strike, extras, free hits, every dismissal, all out, chases, ties, super overs, last man stands, retirements, revised targets, editing history.
+- `tests/tournament.test.js`: points, net run rate, knockout slots, statistics, themes.
+- `tests/server.test.js`: the whole server on `tests/helpers/fake-nodecg.js`, a stand-in for NodeCG with the same replicant behaviour, a real Express app and gzip. It covers:
+  - scoring through actions
+  - the air delay
+  - every API endpoint
+  - the live stream, with one event per ball and undo arriving as a correction
+  - API keys
+  - the ticker queue: order, once and loop, play next, expiry, ownership
+
+## Conventions
+
+- **Plain JavaScript**, CommonJS on the server, classic scripts in the browser. No framework and no build. `shared/` files work in both (UMD).
+- **Every file starts with a comment** saying what it's for. Comments explain *why*; the code says *what*.
+- **Errors for people**: `fail(CODE, "Plain sentence.")`. Panels show the sentence; the API returns `{ error: { code, message } }` with a proper HTTP status.
+- **Copy between replicants** with `plain()`. NodeCG won't let one object belong to two replicants.
+- **Public shapes only grow.** New fields are fine; renamed or removed fields need `/api/v2`.
+
+## Known limits
+
+- One server process holds the state. A backup laptop can show the overlay from the same server, but a second server would be a separate copy (use **Download/Restore a backup** to move between them).
+- Reading the API is open to the network by design. See the security model above.
+- The ticker's timing assumes the default ticker font and size. A much wider custom font can leave bigger gaps between messages, but never overlaps.
+- No AI and no predictions are built in. Both plug in as described in "How to extend it".

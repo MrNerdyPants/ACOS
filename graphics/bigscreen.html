@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ASL big screen</title>
+<link rel="stylesheet" href="css/overlay.css">
+<style>
+  /* Opaque full scoreboard for the lawn screens. Same theme tokens as the overlay. */
+  html, body { background: var(--c-panel); }
+  body { background: radial-gradient(ellipse at top, color-mix(in srgb, var(--c-panel2) 55%, var(--c-panel)), var(--c-panel) 70%) fixed; }
+  body::before { content: ""; position: fixed; inset: 0; background: var(--bg-image) center / cover; opacity: .18; }
+  .bs { position: relative; height: 1080px; display: grid; grid-template-rows: 130px 1fr 110px; }
+  .top { display: flex; align-items: center; gap: 24px; padding: 0 60px; background: #0005; }
+  .top img { max-height: 74px; max-width: 220px; object-fit: contain; background: #fff; border-radius: 8px; padding: 6px 12px; }
+  .top .t { flex: 1; font: 800 56px/1 var(--font-display); letter-spacing: .04em; }
+  .top .m { font: 700 34px var(--font-display); color: var(--c-muted); letter-spacing: .06em; text-align: right; }
+  .main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; padding: 40px 60px; }
+  .teambox { display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  .teambox .nm { display: flex; align-items: center; gap: 22px; font: 800 64px/1 var(--font-display); }
+  .teambox .nm img { width: 110px; height: 110px; object-fit: contain; }
+  .teambox .nm .sw { width: 26px; height: 110px; border-radius: 6px; background: var(--team); }
+  .teambox .score { font: 800 260px/0.9 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .teambox .ov { font: 700 54px var(--font-display); color: var(--c-muted); }
+  .side { display: flex; flex-direction: column; gap: 22px; justify-content: center; }
+  .box { background: #0006; border-radius: 16px; padding: 22px 30px; }
+  .box h3 { margin: 0 0 8px; font: 700 26px var(--font-display); letter-spacing: .14em; color: var(--c-muted); text-transform: uppercase; }
+  .brow { display: grid; grid-template-columns: 1fr auto auto; gap: 18px; font: 700 50px/1.25 var(--font-display); align-items: baseline; }
+  .brow .r { font-weight: 800; font-size: 60px; font-variant-numeric: tabular-nums; }
+  .brow .b { color: var(--c-muted); font-size: 38px; }
+  .brow.s .nm::before { content: "●"; color: var(--c-accent); margin-right: 12px; font-size: 32px; vertical-align: middle; }
+  .bowlrow { display: flex; justify-content: space-between; font: 700 48px var(--font-display); }
+  .chase { font: 800 64px/1.05 var(--font-display); color: var(--c-highlight); }
+  .chips { display: flex; gap: 12px; margin-top: 10px; }
+  .chips .ball { min-width: 64px; height: 64px; border-radius: 32px; font-size: 34px; }
+  .bottom { display: flex; align-items: center; justify-content: center; background: var(--c-accent); color: #08150a; font: 800 50px var(--font-display); letter-spacing: .04em; padding: 0 40px; text-align: center; }
+  .idle { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; padding: 40px 60px; }
+  .idle .tbl td { font-size: 38px; }
+  .idle h2 { font: 800 44px var(--font-display); margin: 0 0 10px; color: var(--c-accent2); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body data-upper="1">
+  <div class="bs">
+    <div class="top"><img id="logo" alt="" hidden><div class="t up" id="tname"></div><div class="m up" id="mtitle"></div></div>
+    <div class="main" id="live">
+      <div class="teambox">
+        <div class="nm up"><img id="tlogo" alt="" hidden><span class="sw" id="tsw"></span><span id="team"></span></div>
+        <div class="score" id="score"></div>
+        <div class="ov up" id="overs"></div>
+      </div>
+      <div class="side">
+        <div class="box" id="chaseBox"><div class="chase up" id="chase"></div></div>
+        <div class="box"><h3>Batting</h3><div id="bats"></div></div>
+        <div class="box"><h3>Bowling</h3><div class="bowlrow" id="bowl"></div><div class="chips" id="over"></div></div>
+      </div>
+    </div>
+    <div class="idle hidden" id="idle"></div>
+    <div class="bottom up" id="headline"></div>
+  </div>
+  <script src="js/gfx.js"></script>
+  <script>
+    "use strict";
+    const rep = Object.fromEntries(["air", "theme", "standings", "teams", "matches"].map((n) => [n, nodecg.Replicant(n)]));
+    NodeCG.waitForReplicants(...Object.values(rep)).then(() => {
+      for (const r of Object.values(rep)) r.on("change", () => requestAnimationFrame(render));
+      watchUploadedFonts();
+      render();
+    });
+    const teamOf = (id) => (rep.teams.value || []).find((t) => t.id === id);
+    function render() {
+      const v = rep.air.value || {};
+      const t = rep.theme.value;
+      if (!t) return;
+      const c = v.cur;
+      applyTheme(t, c ? c.battingTeam : (v.teams || [])[0]);
+      setImg($("#logo"), t.brand.logo);
+      setText($("#tname"), (v.tournament && v.tournament.fullName) || t.brand.title);
+      setText($("#mtitle"), v.match ? `${v.match.title}${v.match.group ? " · Group " + v.match.group : ""}` : "");
+      const live = !!(v.match && c);
+      $("#live").classList.toggle("hidden", !live);
+      $("#idle").classList.toggle("hidden", live);
+      setText($("#headline"), v.headline || (v.tournament ? `${v.tournament.venue || ""}${v.tournament.date ? " · " + v.tournament.date : ""}` : ""));
+      if (!live) return drawIdle(v);
+      setImg($("#tlogo"), c.battingTeam.logo);
+      $("#tsw").classList.toggle("hidden", !!c.battingTeam.logo);
+      setText($("#team"), c.battingTeam.name);
+      setText($("#score"), `${c.runs}/${c.wickets}`);
+      setText($("#overs"), `${c.overs} of ${c.maxOvers} overs${c.target == null && c.crr ? ` · run rate ${fx(c.crr)}` : ""}`);
+      $("#chaseBox").classList.toggle("hidden", c.target == null);
+      setText($("#chase"), c.target != null ? `Need ${c.need} from ${c.ballsLeft} ball${c.ballsLeft === 1 ? "" : "s"}` : "");
+      fill($("#bats"), [v.striker, v.nonStriker].filter(Boolean).map((b) => h("div", { class: `brow${b.onStrike ? " s" : ""}` }, h("span", { class: "nm up" }, b.short || b.name), h("span", { class: "r" }, b.runs), h("span", { class: "b" }, `(${b.balls})`))));
+      fill($("#bowl"), v.bowler ? [h("span", { class: "up" }, v.bowler.short || v.bowler.name), h("span", {}, `${v.bowler.wickets}-${v.bowler.runs}  (${v.bowler.overs})`)] : []);
+      fill($("#over"), c.thisOver.balls.map((b) => h("span", { class: `ball ${b.kind}` }, b.kind === "dot" ? "•" : b.label)));
+    }
+    function drawIdle(v) {
+      const groups = rep.standings.value || {};
+      const ms = (rep.matches.value || []).slice().sort((a, b) => (a.no || 0) - (b.no || 0)).filter((m) => !m.events.length && m.teams[0] && m.teams[1]).slice(0, 4);
+      const tbl = (g) => h("div", {}, h("h2", { class: "up" }, `Group ${g}`), h("table", { class: "tbl" }, h("tbody", {}, groups[g].map((r) => h("tr", {}, h("td", { class: "up" }, (teamOf(r.team) || {}).name || r.team), h("td", {}, `${r.pts} pts`), h("td", {}, `${r.nrr >= 0 ? "+" : ""}${r.nrr.toFixed(2)}`))))));
+      fill($("#idle"), Object.keys(groups).sort().map(tbl),
+        ms.length ? h("div", { style: { gridColumn: "1 / -1" } }, h("h2", { class: "up" }, "Coming up"), h("table", { class: "tbl" }, h("tbody", {}, ms.map((m) => h("tr", {}, h("td", { class: "up" }, m.title), h("td", { class: "up" }, `${(teamOf(m.teams[0]) || {}).name} v ${(teamOf(m.teams[1]) || {}).name}`), h("td", {}, m.time || "")))))) : null);
+    }
+  </script>
+</body>
+</html>

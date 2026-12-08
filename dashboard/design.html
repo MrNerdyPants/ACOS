@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design studio</title>
+<link rel="stylesheet" href="css/panel.css">
+<style>
+  .layout { display: grid; grid-template-columns: minmax(360px, 460px) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+  .controls { max-height: calc(100vh - 40px); overflow: auto; padding-right: 4px; }
+  details { background: var(--s1); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+  details > summary { cursor: pointer; padding: 12px 14px; font: 700 16px var(--display); letter-spacing: .04em; list-style: none; display: flex; justify-content: space-between; }
+  details > summary::after { content: "+"; color: var(--muted); }
+  details[open] > summary::after { content: "–"; }
+  details .inner { padding: 0 14px 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  details .inner .full { grid-column: 1 / -1; }
+  .colorRow { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); }
+  .colorRow input[type=color] { width: 38px; height: 30px; }
+  .rangeRow { display: grid; grid-template-columns: 1fr 52px; gap: 8px; align-items: center; }
+  .rangeRow output { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .skins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .skins button { min-height: 76px; text-align: left; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .skins button small { color: var(--muted); font-weight: 400; font-size: 12px; line-height: 1.25; }
+  .skins button.sel { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+  .stage { position: sticky; top: 0; }
+  .monitor { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+  .monitor iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  .bar select { width: auto; }
+  .applyBar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 12px; background: var(--s1); border: 1px solid var(--line); border-radius: 10px; }
+  .diff { color: var(--amber); font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="layout">
+    <div class="controls" id="controls"></div>
+    <div class="stage">
+      <div class="applyBar">
+        <button id="apply" class="go">Apply to air</button>
+        <button id="revert" class="ghost">Start again from what's on air</button>
+        <label class="inline"><input type="checkbox" id="liveEdit"> Live editing (every change goes straight to air)</label>
+        <span class="diff grow" id="diff"></span>
+      </div>
+      <div class="bar">
+        <label class="inline">Preview
+          <select id="scene">
+            <optgroup label="Scorebug"><option value="bug">Scorebug</option><option value="ticker">Scorebug + ticker</option></optgroup>
+            <optgroup label="Flashes"><option value="four">FOUR</option><option value="six">SIX</option><option value="wicket">WICKET</option><option value="milestone">Milestone</option><option value="freehit">Free hit</option></optgroup>
+            <optgroup label="Lower thirds"><option value="batter">Batter</option><option value="bowler">Bowler</option><option value="partnership">Partnership</option><option value="need">Chase equation</option><option value="custom">Custom message</option></optgroup>
+            <optgroup label="Cards"><option value="intro">Match intro</option><option value="batting">Batting card</option><option value="bowling">Bowling card</option><option value="summary">Summary</option><option value="points">Points table</option><option value="result">Result</option><option value="xi">Playing XI</option><option value="fixtures">Coming up</option><option value="leaders">Leaders</option></optgroup>
+          </select></label>
+        <label class="inline">Behind it
+          <select id="bg"><option value="photo">Dark pitch</option><option value="checker">Transparency grid</option><option value="">Nothing</option></select></label>
+        <label class="inline"><input type="checkbox" id="sample" checked> Sample data</label>
+      </div>
+      <div class="monitor" id="monitor"><iframe id="pv" title="Design preview"></iframe></div>
+      <p class="muted" style="font-size:13px;margin-top:8px">The preview shows your draft. Nothing changes on the stream until you press <b>Apply to air</b>, unless live editing is on.</p>
+    </div>
+  </div>
+  <dialog id="dlg"></dialog>
+  <script src="../shared/themes.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/design.js"></script>
+</body>
+</html>

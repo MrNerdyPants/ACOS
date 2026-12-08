@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scorer</title>
+<link rel="stylesheet" href="css/panel.css">
+<style>
+  body { padding: 12px; }
+  .top { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .top .title { font: 700 20px var(--display); letter-spacing: .02em; }
+  .air { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+  .board { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; align-items: center; }
+  .board .team { display: flex; align-items: center; gap: 10px; font: 700 22px var(--display); }
+  .board .score { font: 800 56px/1 var(--display); font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+  .board .score small { font-size: 26px; color: var(--muted); font-weight: 600; margin-left: 8px; }
+  .board .line { grid-column: 1 / -1; color: var(--muted); font-size: 15px; }
+  .board .line b { color: var(--text); }
+  .badge-fh { background: var(--amber); color: #201400; font: 800 14px var(--display); padding: 4px 10px; border-radius: 6px; letter-spacing: .08em; }
+
+  .crease { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-top: 12px; }
+  .bat { background: var(--s2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; }
+  .bat.strike { border-color: var(--green); box-shadow: inset 4px 0 0 var(--green); }
+  .bat .nm { font-weight: 700; font-size: 16px; }
+  .bat .fig { font: 700 22px var(--display); font-variant-numeric: tabular-nums; }
+  .bowl { display: flex; gap: 10px; align-items: center; margin-top: 8px; padding: 10px 12px; background: var(--s2); border: 1px solid var(--line); border-radius: 10px; }
+  .chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .chip { min-width: 34px; height: 34px; padding: 0 7px; border-radius: 17px; display: inline-flex; align-items: center; justify-content: center; font: 700 15px var(--display); background: #2a3b5c; }
+  .chip.dot { background: #24344f; color: var(--muted); }
+  .chip.four { background: var(--four); }
+  .chip.six { background: var(--six); }
+  .chip.wicket { background: var(--red); }
+  .chip.extra { background: #5c6b80; }
+
+  .pad { margin-top: 12px; }
+  .mods { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .mods button { min-height: 52px; font-size: 16px; }
+  .mods button.active { background: var(--amber); border-color: var(--amber); color: #201400; }
+  .runs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+  .runs button { min-height: 86px; font: 800 38px var(--display); }
+  .runs button.b4 { background: #12365f; border-color: var(--four); }
+  .runs button.b6 { background: #2b1d5e; border-color: var(--six); }
+  .more { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-top: 8px; }
+  .more button { min-height: 44px; }
+  .act { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+  .act button { min-height: 64px; font: 800 24px var(--display); letter-spacing: .04em; }
+  .act .wk { background: #4a1820; border-color: var(--red); }
+  .btn kbd, button kbd { margin-left: 6px; vertical-align: middle; }
+  .hint { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 18px; }
+
+  .prompt { border: 2px solid var(--amber); background: #2a2210; }
+  .prompt h2 { color: #ffd27a; }
+  .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .choices button { text-align: left; min-height: 54px; display: flex; gap: 10px; align-items: center; }
+  .choices button .k { font: 800 18px var(--display); background: #0006; border-radius: 6px; padding: 2px 8px; }
+  .choices button small { display: block; color: var(--muted); font-weight: 400; }
+
+  .log { max-height: 560px; overflow: auto; }
+  .log .ev { display: grid; grid-template-columns: 52px 1fr auto; gap: 8px; align-items: center; padding: 7px 4px; border-bottom: 1px solid var(--line); }
+  .log .ev .ov { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .log .ev .tools { display: flex; gap: 4px; opacity: .55; }
+  .log .ev:hover .tools, .log .ev:focus-within .tools { opacity: 1; }
+  .log .ev.sys { color: var(--muted); font-size: 13px; }
+  .tools-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .keys { font-size: 12px; color: var(--muted); line-height: 1.9; }
+  .error-box { border-color: var(--red); background: #3a1b22; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <span id="status" class="pill">—</span>
+    <span class="title" id="title">No live match</span>
+    <span class="muted" id="subtitle"></span>
+    <div class="air">
+      <span id="airState" class="pill ok" title="What the stream shows">On air</span>
+      <label class="inline" title="Score changes reach the graphics after this delay. An undo inside it never shows on air.">
+        Air delay
+        <select id="delay" style="width:auto;min-height:32px;padding:4px 8px">
+          <option value="0">0 s</option><option value="1000">1 s</option><option value="1500">1.5 s</option>
+          <option value="2000">2 s</option><option value="3000">3 s</option><option value="5000">5 s</option>
+        </select>
+      </label>
+      <button id="hold" class="small" title="Freeze the graphics (for a replay or a review)">Hold air</button>
+      <button id="flush" class="small" title="Send the current score to air now">Send now</button>
+    </div>
+  </div>
+
+  <div id="noMatch" class="empty hidden">No match is live. Pick one in the <b>Matches</b> workspace, or press the button.<br><br><button class="primary" id="pickNext">Go live with the next scheduled match</button></div>
+
+  <div class="layout" id="main">
+    <div class="col">
+      <div class="card" id="boardCard">
+        <div class="board">
+          <div class="team" id="batTeam"></div>
+          <div class="row"><div class="score tnum" id="score">0/0</div><span id="fh" class="badge-fh hidden">FREE HIT</span></div>
+          <div class="line tnum" id="line"></div>
+        </div>
+        <div class="crease">
+          <button class="bat" id="bat1" title="Click to give this batter the strike"></button>
+          <button class="bat" id="bat2" title="Click to give this batter the strike"></button>
+          <button id="swap" title="Swap strike (S)">⇄ Swap <kbd>S</kbd></button>
+        </div>
+        <div class="bowl">
+          <div class="grow"><span class="muted">Bowling</span> <b id="bowlerName">—</b> <span class="tnum" id="bowlerFig"></span></div>
+          <div class="chips" id="thisOver"></div>
+          <button class="small" id="changeBowler">Change bowler</button>
+        </div>
+      </div>
+
+      <div class="card prompt hidden" id="prompt"></div>
+
+      <div class="card pad" id="pad">
+        <div class="mods">
+          <button data-mod="wd">Wide <kbd>W</kbd></button>
+          <button data-mod="nb">No-ball <kbd>N</kbd></button>
+          <button data-mod="b">Bye <kbd>B</kbd></button>
+          <button data-mod="lb">Leg-bye <kbd>L</kbd></button>
+          <button data-mod="ran" title="The batters ran four, it wasn't a boundary">Ran 4+ <kbd>R</kbd></button>
+        </div>
+        <div class="runs">
+          <button data-runs="0">0</button><button data-runs="1">1</button><button data-runs="2">2</button>
+          <button data-runs="3">3</button><button data-runs="4" class="b4">4</button><button data-runs="6" class="b6">6</button>
+        </div>
+        <div class="more">
+          <button data-runs="5">5</button><button data-runs="7">7</button>
+          <button id="penalty">Penalty 5</button><button id="retire">Retire</button>
+          <button id="revise">Revise</button><button id="endInnings">End innings</button>
+        </div>
+        <div class="act">
+          <button class="wk" id="wicket">WICKET <kbd>X</kbd></button>
+          <button id="undo">Undo <kbd>U</kbd></button>
+          <button id="conclude" class="ghost" title="Abandoned, walkover or a result the umpires gave">Result…</button>
+        </div>
+        <div class="hint" id="hint" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card">
+        <div class="row"><h3 class="grow">Ball log</h3><span class="muted" style="font-size:12px">Fix any entry: the score after it recalculates</span></div>
+        <div class="log" id="log"></div>
+      </div>
+      <div class="card keys">
+        <b>Keys</b> · <kbd>0</kbd>–<kbd>7</kbd> runs (4 and 6 are boundaries) · <kbd>W</kbd> wide · <kbd>N</kbd> no-ball · <kbd>B</kbd> bye · <kbd>L</kbd> leg-bye,
+        then the runs · <kbd>R</kbd> then <kbd>4</kbd> for an all-run four · <kbd>X</kbd> wicket · <kbd>S</kbd> swap strike · <kbd>U</kbd> or <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo ·
+        <kbd>Esc</kbd> cancel · in a list, <kbd>1</kbd>–<kbd>9</kbd> picks.
+      </div>
+    </div>
+  </div>
+
+  <dialog id="dlg"></dialog>
+
+  <script src="../shared/engine.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/scorer.js"></script>
+</body>
+</html>

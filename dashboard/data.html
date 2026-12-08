@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backup & settings</title>
+<link rel="stylesheet" href="css/panel.css">
+<style>
+  .urls code { display: block; font-size: 12px; word-break: break-all; background: #0b1220; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; margin: 4px 0 8px; }
+  .col > button { width: 100%; }
+</style>
+</head>
+<body>
+  <div class="card col">
+    <h3>Backup</h3>
+    <button id="export" class="primary">Download a backup</button>
+    <label class="btn" style="text-align:center;cursor:pointer">Restore from a backup…<input type="file" id="import" accept=".json,application/json" style="display:none"></label>
+    <p class="muted" style="font-size:13px">The app also saves a copy to the <b>backups</b> folder every 2 minutes while scoring and at every innings break.</p>
+  </div>
+  <div class="card col">
+    <h3>Sources for OBS / vMix</h3>
+    <div class="urls" id="urls"></div>
+  </div>
+  <div class="card col">
+    <h3>Standalone screens</h3>
+    <p class="muted" style="font-size:13px">Scores and tables without the video, for TVs, laptops and phones on the same network. No login needed.</p>
+    <div class="urls" id="screens"></div>
+  </div>
+  <div class="card col">
+    <h3>API keys</h3>
+    <p class="muted" style="font-size:13px">Programs that add ticker messages through the API (for example an AI commentary service) need a key. Reading scores needs no key. Each key's name shows next to the messages it adds; revoking a key stops that program at once.</p>
+    <div class="row"><input id="keyName" class="grow" maxlength="40" placeholder="Name, e.g. ai-commentary"><button id="keyCreate" class="primary">Create key</button></div>
+    <div id="keys"></div>
+  </div>
+  <div class="card col">
+    <h3>Try it out</h3>
+    <button id="sample">Add sample squads to empty teams</button>
+    <button id="reset" class="danger">Reset the tournament…</button>
+  </div>
+  <dialog id="dlg"></dialog>
+  <script src="js/common.js"></script>
+  <script>
+    "use strict";
+    const origin = location.origin;
+    const urls = [
+      ["Overlay (transparent, 1920×1080)", graphicUrl("overlay.html")],
+      ["Overlay: scorebug only", graphicUrl("overlay.html", "layers=scorebug,flash")],
+      ["Overlay: cards and ticker only", graphicUrl("overlay.html", "layers=cards,ticker,brand")],
+      ["Big screen (lawn TVs)", graphicUrl("bigscreen.html")],
+      ["Live JSON (vMix Data Source, websites)", "/asl-cricket/api/v1/live"],
+      ["API: list of endpoints", "/asl-cricket/api/v1"],
+    ];
+    fill($("#urls"), urls.map(([label, u]) => [h("span", { class: "muted", style: { fontSize: "13px" } }, label), h("code", {}, origin + u),
+      h("button", { class: "small", onclick: () => navigator.clipboard.writeText(origin + u).then(() => toast("Copied.", "ok")) }, "Copy")]));
+    const screens = [
+      ["All screens, with links", "/asl-cricket/screens/"],
+      ["Live score", "/asl-cricket/screens/score?kiosk=1"],
+      ["Points table", "/asl-cricket/screens/table?kiosk=1"],
+      ["Rotating, for lawn TVs", "/asl-cricket/screens/rotate?show=score,table,fixtures,leaders&every=20&kiosk=1"],
+    ];
+    fill($("#screens"), screens.map(([label, u]) => [h("span", { class: "muted", style: { fontSize: "13px" } }, label), h("code", {}, origin + u),
+      h("div", { class: "row" },
+        h("button", { class: "small", onclick: () => navigator.clipboard.writeText(origin + u).then(() => toast("Copied.", "ok")) }, "Copy"),
+        h("a", { href: u, target: "_blank", rel: "noopener", style: { fontSize: "13px" } }, "Open"))]));
+
+    // ---- API keys
+    useReplicants(["apiKeys"], () => {
+      const keys = R.apiKeys.value || [];
+      fill($("#keys"), keys.length ? h("table", {}, h("tbody", {}, keys.map((k) => h("tr", {},
+        h("td", {}, h("b", {}, k.name), h("br"), h("small", {}, `…${k.hint} · ${k.lastUsedAt ? `last used ${new Date(k.lastUsedAt).toLocaleString()}` : "not used yet"}`)),
+        h("td", { class: "n" }, h("button", { class: "small danger", onclick: () => confirm(`Revoke ${k.name}? Programs using it stop working at once.`) && send("apikey:revoke", { id: k.id }).then(() => toast("Revoked.", "ok")) }, "Revoke")))))) : h("p", { class: "muted", style: { fontSize: "13px" } }, "No keys yet."));
+    });
+    $("#keyCreate").onclick = async () => {
+      const res = await send("apikey:create", { name: $("#keyName").value });
+      $("#keyName").value = "";
+      const dlg = $("#dlg");
+      fill(dlg, h("h2", {}, `Key for ${res.name}`),
+        h("p", {}, "Copy it now and give it to the program's owner. It is shown only once; if it's lost, revoke it and make a new one."),
+        h("code", { style: { display: "block", padding: "10px", background: "#0b1220", border: "1px solid var(--line)", borderRadius: "6px", wordBreak: "break-all", fontSize: "14px" } }, res.key),
+        h("p", { class: "muted", style: { marginTop: "10px", fontSize: "13px" } }, "The program sends it in a header: Authorization: Bearer <key>. See docs/API.md."),
+        h("div", { class: "row", style: { marginTop: "12px" } },
+          h("button", { class: "primary", onclick: () => navigator.clipboard.writeText(res.key).then(() => toast("Copied.", "ok")) }, "Copy key"),
+          h("button", { class: "ghost", onclick: () => dlg.close() }, "Done")));
+      dlg.showModal();
+    };
+
+    $("#export").onclick = async () => {
+      const data = await send("data:export");
+      download(`asl-cricket-backup-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.json`, JSON.stringify(data, null, 2));
+    };
+    $("#import").onchange = async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      let data;
+      try { data = JSON.parse(await file.text()); } catch (_) { return toast("That file isn't valid JSON.", "error"); }
+      if (!confirm(`Replace all teams, matches and designs with the backup from ${data.exportedAt || "this file"}?`)) return;
+      const res = await send("data:import", { data });
+      toast(`Restored ${res.teams} teams and ${res.matches} matches.`, "ok");
+      e.target.value = "";
+    };
+    $("#sample").onclick = async () => {
+      const res = await send("data:sampleSquads");
+      toast(res.teams ? `Added sample squads to ${res.teams} teams.` : "Every team already has players.", "ok");
+    };
+    $("#reset").onclick = () => {
+      const dlg = $("#dlg");
+      fill(dlg, h("h2", {}, "Reset the tournament?"), h("p", {}, "Teams, squads and every score go back to the first-run ASL 2027 set-up. Designs are kept. Download a backup first."),
+        h("label", {}, "Type RESET to confirm", h("input", { id: "rw", autocomplete: "off" })),
+        h("div", { class: "row", style: { marginTop: "12px" } },
+          h("button", { class: "danger", onclick: async () => { try { await send("data:resetTournament", { confirm: $("#rw").value.trim() }); dlg.close(); toast("Reset.", "ok"); } catch (_) {} } }, "Reset"),
+          h("button", { class: "ghost", onclick: () => dlg.close() }, "Cancel")));
+      dlg.showModal();
+    };
+  </script>
+</body>
+</html>

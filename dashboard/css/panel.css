@@ -1,0 +1,113 @@
+/* Shared look for every dashboard panel. Dark, high-contrast, big targets: it is used in a
+   tent, on tablets, under pressure. */
+@import url("../../shared/fonts/fonts.css");
+
+:root {
+  --bg: #0f1724;
+  --s1: #162033;
+  --s2: #1d2a42;
+  --s3: #26365470;
+  --line: #2c3b57;
+  --text: #eef3fa;
+  --muted: #9aabc4;
+  --blue: #2f7be0;
+  --blue-d: #1f5fb8;
+  --green: #3fae4a;
+  --green-d: #2f8f39;
+  --red: #e5484d;
+  --amber: #f5a524;
+  --purple: #8b5cf6;
+  --four: #1e88e5;
+  --six: #7c4dff;
+  --radius: 10px;
+  --font: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --display: "Barlow Condensed", "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 var(--font); }
+body { padding: 14px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: .02em; margin: 0 0 8px; }
+h2 { font-size: 20px; }
+h3 { font-size: 16px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+p { margin: 0 0 8px; }
+small, .muted { color: var(--muted); }
+a { color: #7fb2ff; }
+.tnum { font-variant-numeric: tabular-nums; }
+.hidden { display: none !important; }
+
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; gap: 8px; }
+.grow { flex: 1 1 auto; min-width: 0; }
+.grid { display: grid; gap: 12px; }
+.card { background: var(--s1); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+.card + .card { margin-top: 12px; }
+.sep { height: 1px; background: var(--line); margin: 12px 0; border: 0; }
+
+button, .btn {
+  font: 600 15px/1 var(--font); color: var(--text); background: var(--s2); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 14px; min-height: 40px; cursor: pointer; touch-action: manipulation;
+  transition: background .12s, border-color .12s, transform .06s;
+}
+button:hover { border-color: #46608c; background: #22324f; }
+button:active { transform: translateY(1px); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #7fb2ff; outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.primary { background: var(--blue); border-color: var(--blue); }
+button.primary:hover { background: var(--blue-d); }
+button.go { background: var(--green); border-color: var(--green); }
+button.go:hover { background: var(--green-d); }
+button.danger { background: transparent; border-color: var(--red); color: #ff8a8e; }
+button.danger:hover { background: #e5484d22; }
+button.ghost { background: transparent; }
+button.on { background: var(--green); border-color: var(--green); color: #fff; }
+button.small { min-height: 30px; padding: 6px 10px; font-size: 13px; }
+kbd { font: 600 11px/1 var(--font); background: #0007; border: 1px solid #fff3; border-radius: 4px; padding: 2px 5px; color: var(--muted); }
+
+label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+label.inline { flex-direction: row; align-items: center; gap: 8px; color: var(--text); font-size: 14px; }
+input, select, textarea {
+  font: 15px var(--font); color: var(--text); background: #0b1220; border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; min-height: 38px; width: 100%;
+}
+input[type="checkbox"] { width: 18px; height: 18px; min-height: 0; accent-color: var(--green); }
+input[type="color"] { padding: 2px; width: 44px; height: 36px; }
+input[type="range"] { padding: 0; accent-color: var(--blue); }
+textarea { min-height: 90px; resize: vertical; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: var(--s2); border: 1px solid var(--line); }
+.pill.live { background: #e5484d22; border-color: var(--red); color: #ff9da0; }
+.pill.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: blink 1.2s infinite; }
+.pill.ok { border-color: var(--green); color: #8fe39a; }
+.pill.warn { border-color: var(--amber); color: #ffd27a; }
+@keyframes blink { 50% { opacity: .25; } }
+
+.swatch { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid #fff4; vertical-align: -2px; }
+.logo-sm { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; background: #fff1; }
+.empty { color: var(--muted); padding: 18px; text-align: center; border: 1px dashed var(--line); border-radius: var(--radius); }
+
+#toasts { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 99; pointer-events: none; }
+.toast { pointer-events: auto; max-width: 420px; padding: 10px 14px; border-radius: 8px; background: #22324f; border: 1px solid var(--line); box-shadow: 0 6px 24px #0008; animation: toast-in .18s ease-out; }
+.toast.error { border-color: var(--red); background: #3a1b22; }
+.toast.ok { border-color: var(--green); background: #183323; }
+@keyframes toast-in { from { transform: translateY(8px); opacity: 0; } }
+
+dialog { background: var(--s1); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 18px; max-width: min(720px, 94vw); }
+dialog::backdrop { background: #000a; }
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--muted); }
+.tabs button.active { color: var(--text); border-bottom-color: var(--blue); }
+
+/* asset picker (logos, photos, brand marks, backgrounds) */
+.picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; max-height: 300px; overflow: auto; padding: 6px; background: #0b1220; border: 1px solid var(--line); border-radius: 8px; }
+.pick { height: 84px; padding: 4px; display: flex; align-items: center; justify-content: center; background: #ffffff10; }
+.pick img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pick.sel { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -1,0 +1,148 @@
+{
+  "name": "asl-cricket",
+  "version": "1.0.0",
+  "description": "Live cricket scoring console and broadcast overlay for ASL 2027, built as a NodeCG bundle. Feeds OBS, vMix or any browser-source switcher.",
+  "private": true,
+  "license": "MIT",
+  "type": "commonjs",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "start": "nodecg start",
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "nodecg": "2.8.2"
+  },
+  "allowScripts": {
+    "better-sqlite3@12.11.1": true,
+    "@vaadin/vaadin-usage-statistics": false,
+    "msgpackr-extract": false
+  },
+  "nodecg": {
+    "compatibleRange": "^2.0.0",
+    "dashboardPanels": [
+      {
+        "name": "scorer",
+        "title": "Scorer",
+        "file": "scorer.html",
+        "fullbleed": true,
+        "headerColor": "#0B4EA2"
+      },
+      {
+        "name": "onair",
+        "title": "On air",
+        "file": "onair.html",
+        "fullbleed": true,
+        "headerColor": "#2F9A44"
+      },
+      {
+        "name": "matches",
+        "title": "Matches",
+        "file": "matches.html",
+        "fullbleed": true,
+        "headerColor": "#0B4EA2"
+      },
+      {
+        "name": "teams",
+        "title": "Teams & players",
+        "file": "teams.html",
+        "fullbleed": true,
+        "headerColor": "#0B4EA2"
+      },
+      {
+        "name": "design",
+        "title": "Design studio",
+        "file": "design.html",
+        "fullbleed": true,
+        "headerColor": "#6A1B9A"
+      },
+      {
+        "name": "tournament",
+        "title": "Points table & fixtures",
+        "file": "tournament.html",
+        "width": 6,
+        "workspace": "Tournament",
+        "headerColor": "#0B4EA2"
+      },
+      {
+        "name": "data",
+        "title": "Backup & settings",
+        "file": "data.html",
+        "width": 3,
+        "workspace": "Tournament",
+        "headerColor": "#5C6B80"
+      }
+    ],
+    "graphics": [
+      {
+        "file": "overlay.html",
+        "width": 1920,
+        "height": 1080,
+        "singleInstance": false
+      },
+      {
+        "file": "bigscreen.html",
+        "width": 1920,
+        "height": 1080,
+        "singleInstance": false
+      }
+    ],
+    "assetCategories": [
+      {
+        "name": "logos",
+        "title": "Team logos",
+        "allowedTypes": [
+          "png",
+          "jpg",
+          "jpeg",
+          "webp",
+          "svg"
+        ]
+      },
+      {
+        "name": "photos",
+        "title": "Player photos",
+        "allowedTypes": [
+          "png",
+          "jpg",
+          "jpeg",
+          "webp"
+        ]
+      },
+      {
+        "name": "brand",
+        "title": "Brand marks",
+        "allowedTypes": [
+          "png",
+          "jpg",
+          "jpeg",
+          "webp",
+          "svg"
+        ]
+      },
+      {
+        "name": "backgrounds",
+        "title": "Backgrounds",
+        "allowedTypes": [
+          "png",
+          "jpg",
+          "jpeg",
+          "webp"
+        ]
+      },
+      {
+        "name": "fonts",
+        "title": "Fonts",
+        "allowedTypes": [
+          "woff2",
+          "woff",
+          "ttf",
+          "otf"
+        ]
+      }
+    ]
+  }
+}

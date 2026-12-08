@@ -1,0 +1,54 @@
+"use strict";
+/*
+ * Server side of the ASL cricket graphics: the NodeCG extension. NodeCG calls this once at
+ * start. It wires the parts together; each part lives in its own file and has a comment at
+ * the top saying what it does. docs/ARCHITECTURE.md shows how they fit.
+ *
+ *   store.js       all state (NodeCG Replicants): teams, matches, theme, ticker…
+ *   views.js       read models: live match view, scorecards, ball log, fixtures
+ *   publisher.js   live view → air (after the air delay), points table, player stats
+ *   ticker.js      the ticker queue and its playback clock
+ *   feed.js        live events (ball, status, …) for the API's stream
+ *   apikeys.js     keys for programs that write through the API
+ *   backups.js     backup files
+ *   actions/       what the dashboard panels can ask the server to do
+ *   api/           HTTP API, standalone screens and public media
+ *
+ * Data flows one way: an action changes stored data → publisher rebuilds live and air →
+ * graphics, screens and the feed follow air.
+ */
+const createStore = require("./store.js");
+const createViews = require("./views.js");
+const createPublisher = require("./publisher.js");
+const createTicker = require("./ticker.js");
+const { createFeed } = require("./feed.js");
+const createApiKeys = require("./apikeys.js");
+const createBackups = require("./backups.js");
+const createPublic = require("./api/public.js");
+const registerActions = require("./actions/index.js");
+const mountHttp = require("./api/index.js");
+
+module.exports = function (nodecg) {
+  const log = nodecg.log;
+
+  const store = createStore(nodecg);
+  const views = createViews(store, log);
+  const publisher = createPublisher({ store, views, log });
+  const ticker = createTicker({ store, log });
+  const shapes = createPublic({ store, views });
+  const feed = createFeed({ store, views, publicLive: shapes.live });
+  const apiKeys = createApiKeys({ store });
+  const backups = createBackups({ store, log });
+
+  store.ticker.on("change", (nv, ov) => {
+    if (ov) feed.emit("ticker", shapes.ticker());
+  });
+
+  const ctx = { nodecg, log, store, views, publisher, ticker, feed, apiKeys, backups, shapes };
+  registerActions(ctx);
+  mountHttp(ctx);
+
+  log.info("ASL cricket ready: %d teams, %d matches, live match %s. API and screens at /asl-cricket/api/v1 and /asl-cricket/screens",
+    store.teams.value.length, store.matches.value.length, store.liveMatchId.value || "none");
+  return ctx; // for tests
+};

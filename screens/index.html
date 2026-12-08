@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASL 2027 live scores</title>
+<!-- Standalone screens for TVs, laptops and phones. Served by the app at /asl-cricket/screens/<name>,
+     with no login. They read only the public API (/asl-cricket/api/v1), so they work from any
+     device that can reach the app on the network. See screens/screens.js for the options. -->
+<link rel="stylesheet" href="/asl-cricket/screens/fonts/fonts.css">
+<link rel="stylesheet" href="/asl-cricket/screens/assets/screens.css">
+</head>
+<body>
+  <header class="top">
+    <img id="logo" alt="" hidden>
+    <div class="t"><b id="tname">ASL</b><small id="sub"></small></div>
+    <span class="conn" id="conn" hidden>Reconnecting…</span>
+    <time class="clock" id="clock"></time>
+  </header>
+  <main id="main" class="main"></main>
+  <footer class="foot" id="foot"></footer>
+  <script src="/asl-cricket/screens/assets/screens.js"></script>
+</body>
+</html>

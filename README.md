@@ -1,0 +1,163 @@
+# ASL 2027 live cricket score overlay
+
+A scoring console and broadcast graphics for ASL 2027. The scorer enters each ball, and the score appears on top of the camera feed in OBS (or vMix, or any switcher that takes a web page). From there it streams to YouTube or any other platform.
+
+It's built on **[NodeCG](https://github.com/nodecg/nodecg)** 2.8.2, an open-source framework for live broadcast graphics (MIT licence, about 1.3k GitHub stars, used for esports and speedrun broadcasts). NodeCG supplies:
+- the dashboard
+- live sync to every screen
+- saving to disk
+- logins
+- uploads
+
+This project adds the cricket parts:
+- the scoring engine
+- the consoles
+- the graphics
+- the design system
+
+> How the cameras reach the switcher, where the overlay is added, and how the stream gets to YouTube: **[docs/BROADCAST-GUIDE.md](docs/BROADCAST-GUIDE.md)**.
+>
+> **For developers:** how the code is organised and where new features plug in: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. The HTTP API (scores, live stream, ticker): **[docs/API.md](docs/API.md)**.
+>
+> **Crew handbook (roles, set-up, scoring, presenting, match-day runbook):** [docs/ASL-Cricket-Crew-Handbook.html](docs/ASL-Cricket-Crew-Handbook.html), interactive, or [the PDF](docs/ASL-Cricket-Crew-Handbook.pdf) for print.
+> - **To rebuild it** after editing `docs/handbook/template.html`: run `python docs/handbook/build.py`.
+> - **For the PDF:** open the HTML with `?print` added to the address, then print to PDF.
+
+## Quick start
+
+```bash
+npm install          # once; needs Node.js 20 or newer
+npm run setup        # once; turns on the dashboard login and prints the password (shown once)
+npm start            # every time
+```
+
+Open **http://localhost:9090**. From a tablet on the same network, use `http://<this-pc-ip>:9090`.
+
+Other setup options:
+- `npm run setup -- --password "your own password"` sets a password you choose instead of a generated one.
+- `npm run setup -- --no-login` turns the login off. Use it only for local development.
+
+## What's in the dashboard
+
+| Tab | Who uses it | What it does |
+|---|---|---|
+| **Scorer** | Scorer | Ball-by-ball entry from the keyboard (see the keys below). Asks for the new batter and the next bowler with numbered choices. The ball log can edit, insert or delete any earlier entry. Also: air delay, Hold air, and tools for retire, penalty, revised target, end of innings and result. |
+| **On air** | Graphics operator | A live program monitor and one-click graphics: <ul><li>lower thirds: striker, non-striker, bowler, partnership, chase, toss, any player, custom message</li><li>full-screen cards: intro, toss, batting and bowling cards per innings, summary, result with player of the match, points table, playing XI, coming up, leaders</li><li>the ticker queue: messages that **repeat** or play **once**, play next, remove, speed; messages from other programs show where they came from</li><li>the brand mark, flashes on or off, and **TAKE ALL OFF**</li></ul>Keyboard too. |
+| **Matches** | Tournament lead | Fixtures, teams, start time, toss, playing XI and rules (overs, players per side, wides and no-balls, free hit, bowler quota, consecutive overs, last man stands, super over). Also: go live, fill the knockouts from the table. |
+| **Teams & players** | Comms / Tournament | Team names, scorebug codes, three colours and logo. Squads with photos, roles, captain and keeper. Paste a whole squad at once. |
+| **Design studio** | Graphics operator | The whole look, edited live on a draft with a preview: <ul><li>3 scorebug skins and their position and size</li><li>14 colours, fonts (including uploaded ones), corners, opacity, shadow and motion</li><li>flash texts and milestones, what the scorebug shows, the brand mark, card background, and custom CSS</li></ul>Save, load, export and import designs, then **Apply to air**. |
+| **Tournament** | Everyone | Points table with net run rate, results, points for a win, tie and no result. **Backup & settings**: download or restore a backup, copy source and screen URLs, API keys, add sample squads, reset. |
+| **Assets** (NodeCG) | Comms | Upload team logos, player photos, brand marks, backgrounds and fonts. They appear in the pickers straight away. |
+
+### Scorer keys
+
+| Key | Does |
+|---|---|
+| `0`–`7` | Runs. `4` and `6` count as boundaries. |
+| `W` / `N` / `B` / `L`, then the runs | Wide / no-ball / byes / leg-byes. For a no-ball with byes or leg-byes, press `N`, then `B` or `L`. |
+| `R`, then `4` | All-run four (not a boundary). |
+| `X` | Wicket. Then use the numbered choices: how out, which batter, runs, fielder. |
+| `S` | Swap strike. |
+| `U` or `Ctrl`+`Z` | Undo. |
+| `1`–`9` | Pick from a list (next batter, next bowler, wicket choices). |
+| `Esc` | Cancel. |
+
+### Safeguards
+
+The scoring works the way TV scoring does:
+- **Laws enforced.** Every entry is checked by the engine on the server before it's stored. Impossible entries are refused with a plain message, for example a bowler bowling consecutive overs, being out "bowled" on a free hit or off a wide, or runs off a catch.
+- **Air delay.** Changes reach the graphics after 1.5 s by default (0–5 s). A slip that is undone inside that window never reaches the stream. **Hold air** freezes the graphics during a review; **Send now** pushes the score at once.
+- **Fixes recalculate.** Every match is stored as its list of entries and replayed from the start. Fixing a ball from three overs ago recalculates strike, figures, rates and the result.
+- **No double entries.**
+  - A double press within 350 ms is ignored.
+  - Each entry carries the ball count it expects, so two devices can't score the same ball twice.
+  - Keypresses are queued, so fast typing never races itself.
+- **Flashes play once.** FOUR, SIX and WICKET flashes play once. Reloading the overlay or undoing a ball never replays one.
+- **Backups.** A backup goes to `backups/` every 2 minutes while scoring and at each innings break or result. The newest 200 are kept.
+
+## Graphics (browser sources)
+
+All are 1920 × 1080. With login on, copy each URL from the dashboard's **Graphics** tab, because it carries `?key=…`. The **Backup & settings** panel lists them too.
+
+| URL | Use |
+|---|---|
+| `/bundles/asl-cricket/graphics/overlay.html` | **The on-air overlay** (transparent): <ul><li>scorebug (strip, corner or ribbon)</li><li>flashes: FOUR, SIX, WICKET, milestones, FREE HIT</li><li>lower thirds and full-screen cards</li><li>ticker and brand mark</li></ul> |
+| `…/overlay.html?layers=scorebug,flash` | Split the overlay across OBS sources. The layers are `scorebug`, `flash`, `lower`, `cards` (which includes lower thirds), `ticker` and `brand`. |
+| `…/overlay.html?sample=1&bg=checker` | Sample data on a checkerboard, for design checks. Never use it on air. |
+| `/bundles/asl-cricket/graphics/bigscreen.html` | Opaque full scoreboard for the lawn TVs. Shows the points tables and the next matches between games. |
+
+## Standalone screens, API and ticker
+
+These need no dashboard login.
+
+| URL | Use |
+|---|---|
+| `/asl-cricket/screens/` | Standalone screens for TVs, laptops and phones, without the video. The screens are `score`, `scorecard`, `table`, `fixtures`, `leaders`, and `rotate`, which takes turns through them. Add `?kiosk=1` on TVs to hide the mouse pointer. |
+| `/asl-cricket/api/v1` | The HTTP API: live score, matches, scorecards, ball by ball, teams, players, standings, leaders. It also has a **live event stream** (`/stream`: one event per ball). |
+| `POST /asl-cricket/api/v1/ticker` | Adds messages to the ticker queue from another program, for example a future AI commentary service. It needs an API key from **Backup & settings → API keys**. |
+
+Everything is documented in [docs/API.md](docs/API.md), with a worked example of a commentary service. The first version's `/asl-cricket/api/live`, `/fixtures` and `/standings` still work.
+
+## First-run data
+
+The first run loads ASL 2027 from the event blueprint:
+- 8 teams in groups A and B, with placeholder names: **rename them** and add logos and squads in Teams & players
+- 12 interleaved group matches at 4 overs
+- semi-finals at 4 overs, filled from the table: A1st v B2nd, B1st v A2nd
+- a final at 5 overs
+
+The overlay's brand mark is the Abacus logo.
+
+## Project layout
+
+```
+shared/engine.js        cricket scoring engine: event-sourced, pure, runs in Node and the browser
+shared/tournament.js    points table, NRR, knockout slots, player statistics
+shared/themes.js        design tokens, presets, validation of every design value
+shared/fonts/           Barlow Condensed, Bebas Neue, Source Sans 3 (SIL OFL), bundled so nothing loads from the internet
+extension/index.js      server entry point: wires the parts below together
+extension/store.js      all state (NodeCG replicants)
+extension/views.js      live match view, scorecards, ball log, fixtures
+extension/publisher.js  live → air delay → air; points table and stats
+extension/ticker.js     the ticker queue and its clock
+extension/feed.js       live events for the API stream
+extension/apikeys.js    API keys for programs that write
+extension/backups.js    backup files
+extension/actions/      what the dashboard can ask the server to do, one file per area
+extension/api/          HTTP API, live stream, standalone screens, public media
+extension/seed.js       ASL 2027 first-run data
+dashboard/              the consoles (plain HTML, CSS, JS)
+graphics/               overlay.html, bigscreen.html
+screens/                standalone screens (TVs, phones), built on the public API
+scripts/setup.mjs       writes cfg/nodecg.json (login, port)
+tests/                  npm test: engine, tournament, and the whole server on a NodeCG stand-in
+docs/                   architecture, API, broadcast guide, crew handbook
+```
+
+Saved data lives in `db/` (NodeCG's database), uploads in `assets/` and backups in `backups/`. Copy those three folders to move everything to another PC, or use **Download a backup**.
+
+## Tests
+
+`npm test` runs every test (node:test, no extra packages). They cover:
+- **The engine:**
+  - strike rotation and overs
+  - extras and free hits
+  - every dismissal rule, including the 2022 caught law
+  - all out, chases, ties and super overs
+  - last man stands, retirements, revised targets
+  - the playing XI
+  - editing history
+- **The tournament:** points, net run rate, knockout slots, statistics.
+- **The server:**
+  - scoring through the dashboard actions and the air delay
+  - every API endpoint
+  - the live stream (one event per ball, undo as a correction)
+  - API keys
+  - the ticker queue: once and loop, play next, expiry
+
+## Security notes
+
+- **Logins.** `npm run setup` turns on NodeCG's login and stores only an HMAC of the password in `cfg/nodecg.json`, which is git-ignored. Graphics use a per-install key in their URL; treat it like a password.
+- **Network.** The server listens on port 9090 on every network interface so tablets can connect. Keep it on the production LAN, not guest Wi-Fi.
+- **Public data.** Reading `/asl-cricket/api/*` and the screens needs no login; they show what's on air, fixtures, squads and tables.
+- **Writing through the API** (the ticker) needs an API key. Only a hash of each key is stored, a key can remove only its own messages, each key is limited to 120 changes a minute, and revoking a key stops it at once. The operator sees every API message, marked with the key's name, and can remove it or switch the ticker off.

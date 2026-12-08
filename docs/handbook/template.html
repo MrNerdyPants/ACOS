@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASL Cricket Crew Handbook</title>
+<style>
+/* VOICE  work: a crew handbook for a live sports broadcast, calm and exact, every step and owner kept
+   IDEA   the production's own run sheet: who stands where, what each key does, what airs when
+   PICTURE the journey of one ball, from the scorer's key to the viewer's screen, with the crew at each station
+   COLOUR Abacus blue #0B4EA2 leads in full-width bands, green #4DB848 supports, lime #8DC73F marks what matters
+   TYPE   Barlow Condensed (the scorebug's own face) for headings, Source Sans 3 for reading
+   LAYOUT title band, journey picture full width under it, role picker, then sections in one reading column with wide figures */
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url({{font:BarlowCondensed-700}}) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url({{font:BarlowCondensed-800}}) format("woff2");font-display:swap}
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url({{font:BarlowCondensed-600}}) format("woff2");font-display:swap}
+@font-face{font-family:"Source Sans 3";font-weight:400 700;src:url({{font:SourceSans3}}) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1424);--ink:light-dark(#0f1b2d,#e8eef7);--soft:light-dark(#4a5b73,#a9b8cc);--panel:light-dark(#f2f6fb,#121f35);--line:light-dark(#d9e2ee,#24344f);--blue:light-dark(#0B4EA2,#4C8FE6);--blue-deep:#0B4EA2;--green:light-dark(#2F8F39,#4DB848);--lime:#8DC73F;--warn:light-dark(#a15c00,#f5b14c);--red:light-dark(#c62828,#ff7a7a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Source Sans 3","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.4vw,40px);font-weight:800;margin-bottom:10px}
+h3{font-size:24px;font-weight:700;margin:26px 0 8px}
+h4{font-size:19px;font-weight:700;margin:16px 0 4px}
+p{margin:0 0 12px;max-width:72ch}
+a{color:var(--blue)}
+img{max-width:100%;display:block}
+kbd{font:700 13px/1 "Source Sans 3",sans-serif;display:inline-block;min-width:24px;text-align:center;padding:4px 6px;border-radius:6px;background:var(--panel);border:1px solid var(--line);border-bottom-width:3px;color:var(--ink)}
+code{font-family:Consolas,ui-monospace,monospace;font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.top{display:flex;align-items:center;gap:16px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:5}
+.top .logo{height:38px;width:auto;background:#fff;border-radius:6px;padding:4px 8px}
+.top .name{font:700 20px "Barlow Condensed",sans-serif}
+.top .ver{margin-left:auto;color:var(--soft);font-size:14px}
+.nav{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:thin}
+.nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 12px;border-radius:8px}
+.nav a:hover,.nav a:focus-visible{background:var(--panel)}
+.nav a.mine{box-shadow:inset 0 -3px 0 var(--lime)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:10}}
+.hero{background:var(--blue-deep);color:#fff}
+.hero p{color:#dfe9f8;font-size:18px}
+.hero .intro{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:end}
+.hero h1{max-width:24ch}
+.hero .intro p{margin:0}
+@media(max-width:820px){.hero .intro{grid-template-columns:minmax(0,1fr);gap:12px}}
+.journey{margin-top:26px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.9fr);gap:10px;position:relative;align-items:stretch}
+.st{background:#ffffff14;border:1px solid #ffffff2e;border-radius:12px;padding:14px 14px 16px;color:#fff;cursor:pointer;text-align:left;font:inherit;transition:background .2s,border-color .2s}
+.st:hover,.st:focus-visible{background:#ffffff24;outline:none;border-color:#fff8}
+.st.on{background:#fff;color:#0f1b2d;border-color:#fff}
+.st .n{font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--lime)}
+.st.on .n{color:#0B4EA2}
+.st b{display:block;font:700 19px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 4px}
+.st small{display:block;font-size:13.5px;line-height:1.35;opacity:.9}
+.st .who{display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;background:#8DC73F;color:#14250a;border-radius:99px;padding:2px 9px}
+.tv{grid-column:6;grid-row:1;border-radius:12px;overflow:hidden;border:4px solid #fff;background:#000;position:relative;box-shadow:0 14px 40px #0006;align-self:center}
+.tv img{width:100%;height:auto}
+.tv span{position:absolute;left:8px;top:8px;background:#e53935;color:#fff;font:700 12px "Source Sans 3",sans-serif;padding:2px 8px;border-radius:4px}
+.ball{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff6b6b,#c62828 60%,#7f1010);box-shadow:0 3px 8px #0007;top:-11px;left:0;transition:transform .7s cubic-bezier(.4,.1,.2,1);pointer-events:none}
+.caption{margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.caption p{margin:0;color:#fff;font-size:17px;flex:1 1 320px}
+.btn{font:700 15px "Source Sans 3",sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--blue)}
+.btn:focus-visible,.chip:focus-visible,.key:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.hero .btn{background:#fff;color:#0B4EA2;border-color:#fff}
+.roles{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.chip{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.job{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.job h3{margin:0 0 6px}
+.job ul{margin:0;padding-left:20px}
+.job li{margin:3px 0}
+.job .meta{display:grid;gap:8px;align-content:start}
+.job .meta div{display:grid;grid-template-columns:6.5em 1fr;gap:8px;font-size:15px}
+.job .meta b{color:var(--soft);font-weight:600}
+section.sec{border-top:1px solid var(--line)}
+section.sec.dim>.wrap>*:not(.sechead){opacity:.38;transition:opacity .25s}
+.sechead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--panel);border:1px solid var(--line);color:var(--soft)}
+.tag.me{background:var(--lime);border-color:var(--lime);color:#14250a}
+.lead{font-size:18px;color:var(--soft);max-width:70ch}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.cols.r{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h4{margin-top:0}
+.card p,.card li{font-size:15.5px}
+.card ul{margin:6px 0 0;padding-left:18px}
+.card .who{font-size:13.5px;color:var(--soft);margin-bottom:6px}
+figure{margin:16px 0}
+figure img{border-radius:10px;border:1px solid var(--line)}
+figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.shot-dark{background:#0f1724;border-radius:12px;padding:8px}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:10px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:0 0 14px 46px;max-width:76ch}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 18px "Barlow Condensed",sans-serif}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--soft);font-weight:700;background:var(--panel)}
+td.c,th.c{text-align:center}
+.matrix td.c{font-weight:800;font-family:"Barlow Condensed",sans-serif;font-size:18px}
+.d{color:var(--blue)}
+.a{color:var(--green)}
+.hl{color:var(--soft)}
+.note{border-left:4px solid var(--lime);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0;max-width:80ch}
+.note.warn{border-left-color:var(--warn)}
+.timeline{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:0 22px;margin:12px 0}
+.timeline .t{font:800 20px/1.2 "Barlow Condensed",sans-serif;color:var(--blue);padding:10px 0;border-top:1px solid var(--line);white-space:nowrap}
+.timeline .w{padding:10px 0;border-top:1px solid var(--line)}
+.timeline .w p{margin:0}
+.timeline .w .by{font-size:14px;color:var(--soft)}
+.check{list-style:none;padding:0;margin:8px 0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:#2F8F39;flex:none}
+.check label{cursor:pointer}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;max-width:760px}
+.key{min-height:56px;border-radius:10px;border:1px solid var(--line);border-bottom-width:4px;background:var(--panel);color:var(--ink);font:800 22px "Barlow Condensed",sans-serif;cursor:pointer}
+.key.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.keyinfo{margin-top:10px;min-height:52px;font-size:16px;background:var(--panel);border-radius:10px;padding:12px 14px;max-width:760px}
+.gallery{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.gallery figure{flex:0 0 min(560px,86%);scroll-snap-align:start;margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.gallery figure .im{background:#0c160f;border-radius:8px;display:grid;place-items:center;min-height:150px;padding:8px}
+.gallery figure img{border:0;border-radius:6px}
+.gallery figcaption{color:var(--ink);font-size:15px}
+.gallery figcaption b{display:block;font:700 19px "Barlow Condensed",sans-serif}
+.galnav{display:flex;gap:8px;margin:8px 0}
+.prac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;outline:none}
+.prac:focus-within{border-color:var(--blue)}
+.pboard{background:#0B1E3F;color:#fff;border-radius:10px;padding:14px 16px}
+.pboard .sc{font:800 46px/1 "Barlow Condensed",sans-serif}
+.pboard .sc small{font-size:20px;color:#b9c7dd;font-weight:600;margin-left:8px}
+.pboard .bt{display:flex;justify-content:space-between;font-size:16px;margin-top:4px}
+.pboard .fh{background:#FFD23F;color:#201400;font:800 14px "Barlow Condensed",sans-serif;padding:2px 8px;border-radius:4px;margin-left:8px;letter-spacing:.05em}
+.pchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;min-height:30px}
+.pchip{min-width:30px;height:30px;border-radius:15px;padding:0 6px;display:inline-grid;place-items:center;font:700 14px "Barlow Condensed",sans-serif;background:#2a3b5c}
+.pchip.four{background:#1E88E5}.pchip.six{background:#7C4DFF}.pchip.wicket{background:#E53935}.pchip.extra{background:#5c6b80}.pchip.dot{background:#24344f;color:#9aabc4}
+.ppad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.ppad button{min-height:48px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:800 20px "Barlow Condensed",sans-serif;cursor:pointer}
+.ppad button.on{background:#f5b14c;border-color:#f5b14c;color:#201400}
+.ppad button.wk{background:#4a1820;color:#fff;border-color:#e5484d}
+.pmsg{min-height:46px;margin-top:10px;font-size:15px}
+.pmsg .err{color:var(--red);font-weight:700}
+.pchoose{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.plog{font-size:14px;color:var(--soft);margin-top:8px;max-height:120px;overflow:auto}
+details{border:1px solid var(--line);border-radius:12px;margin:8px 0;background:var(--bg)}
+details summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details summary::after{content:"+";color:var(--soft);font-weight:800}
+details[open] summary::after{content:"–"}
+details>div{padding:0 16px 14px}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px 24px}
+.gloss div{padding:8px 0;border-top:1px solid var(--line)}
+.gloss b{font:700 18px "Barlow Condensed",sans-serif;display:block}
+footer{background:var(--blue-deep);color:#dfe9f8;font-size:14.5px}
+footer a{color:#fff}
+footer .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
+@media(max-width:1000px){.journey{grid-template-columns:repeat(3,minmax(0,1fr))}.tv{grid-column:1/-1;grid-row:auto;max-width:620px}.ball{display:none}}
+@media(max-width:820px){.cols,.cols.r,.job,.prac{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.journey{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.top .ver{display:none}table{font-size:13.5px}th,td{padding:7px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);font-weight:700;color:var(--soft);flex:none}.timeline{grid-template-columns:minmax(0,1fr)}.timeline .w{border-top:0;padding-top:0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ball{transition:none}}
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  body{font-size:11.5pt;background:#fff;color:#0f1b2d}
+  .nav,.roles,.btn,.galnav,.prac,.keys,.keyinfo,.ball,#youJob{display:none!important}
+  .top{border:0}
+  .hero{background:#0B4EA2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  section.sec{break-before:page;border:0}
+  section.sec.dim>.wrap>*{opacity:1!important}
+  .gallery{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+  .gallery figure{flex:none;break-inside:avoid}
+  figure,.card,table,tr,.timeline .w,details{break-inside:avoid}
+  details summary::after{content:""}
+  footer{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .st,.tv,.pboard,.chip,.tag.me,ol.steps>li::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .journey{grid-template-columns:repeat(3,1fr)}.tv{grid-column:1/-1;grid-row:auto;max-width:70%}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top">
+  <img class="logo" src="{{img:abacus-logo}}" alt="Abacus">
+  <span class="name">ASL 2027 · Live cricket graphics</span>
+  <span class="ver">Crew handbook · version 1.0 · December 2026</span>
+</header>
+<nav class="nav" aria-label="Sections">
+  <a href="#crew" data-sec="crew">The crew</a><a href="#setup" data-sec="setup">Before the event</a><a href="#scoring" data-sec="scoring">Scoring</a><a href="#presenting" data-sec="presenting">Presenting</a><a href="#design" data-sec="design">Look and branding</a><a href="#broadcast" data-sec="broadcast">Stream</a><a href="#runbook" data-sec="runbook">Match day</a><a href="#fewer" data-sec="fewer">Fewer people</a><a href="#help" data-sec="help">Problems</a><a href="#glossary" data-sec="glossary">Words</a><a href="#credits" data-sec="credits">References</a>
+</nav>
+
+<section class="hero band" id="start">
+  <div class="wrap">
+    <div class="intro"><h1>How the ASL live score gets from a key press to YouTube, and who does what</h1>
+    <p>One app runs the live cricket graphics for ASL 2027. A scorer enters each ball, the app checks it, and the score appears on the stream over the camera picture. This handbook explains every screen and every job, so each person on the crew knows exactly what is theirs.</p></div>
+    <div class="journey" id="journey">
+      <span class="ball" id="ball" aria-hidden="true"></span>
+    </div>
+    <div class="caption"><p id="jcap"></p><button class="btn" id="jplay" type="button">Play the journey of a ball</button></div>
+  </div>
+</section>
+
+<section class="band" id="you">
+  <div class="wrap">
+    <h2>Who are you on the day?</h2>
+    <p class="lead">Pick your role. Your job appears below, and the sections that are yours stay highlighted while the rest of the handbook fades back.</p>
+    <div class="roles" id="roles" role="group" aria-label="Pick your role"></div>
+    <div class="job" id="youJob" aria-live="polite"></div>
+  </div>
+</section>
+
+<section class="sec band" id="crew" data-roles="all">
+  <div class="wrap">
+    <div class="sechead"><h2>The crew: seven roles, two to four people at the desk</h2><div class="tags"></div></div>
+    <p class="lead">Scoring and presentation are separate jobs, as they are on TV. The scorer records what happened; the graphics operator decides what viewers see and when. Keeping them apart means a slip in one never damages the other.</p>
+    <div class="cards" id="roleCards"></div>
+
+    <h3>How many people</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Set-up</th><th>At the graphics desk</th><th>Good for</th><th>What you give up</th></tr></thead>
+      <tbody>
+        <tr><td><b>Practice or a small event</b></td><td>1 person who scores and puts up a card between innings</td><td>One match, scorebug only</td><td>Player cards during play, a second pair of eyes on the score</td></tr>
+        <tr><td><b>ASL minimum</b></td><td>2: Scorer, and a Graphics operator who also watches the stream; vendor runs cameras</td><td>Possible for the whole day</td><td>Breaks: nobody can relieve the scorer</td></tr>
+        <tr><td><b>ASL recommended</b></td><td>3: Scorer, Relief scorer and checker, Graphics operator; vendor director and stream engineer; App admin on call</td><td>15 matches over about 10 hours, prayers and meals included</td><td>Nothing</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">Rotate the scorer every four matches, and at lunch and prayer breaks. The relief scorer sits beside the scorer as the <b>checker</b> the rest of the time, comparing the ball log with the official scorebook, so the hand-over is instant.</div>
+
+    <h3>Who does what</h3>
+    <p><span class="d"><b>D</b></span> does it · <span class="a"><b>A</b></span> approves or calls it · <span class="hl"><b>H</b></span> helps</p>
+    <div class="scroll"><table class="matrix" id="matrix"></table></div>
+  </div>
+</section>
+
+<section class="sec band" id="setup" data-roles="admin lead comms">
+  <div class="wrap">
+    <div class="sechead"><h2>Before the event: install, teams, squads and fixtures</h2><div class="tags"></div></div>
+    <p class="lead">Everything here is done once, in the weeks before, and checked at the dry run. On match day these screens stay closed.</p>
+
+    <h3>1. Start the app (App admin)</h3>
+    <div class="cols">
+      <div>
+        <ol class="steps">
+          <li>On the Graphics &amp; Stream PC, open a terminal in <code>ASL\cricket-overlay</code>.</li>
+          <li>First time only: run <code>npm install</code>, then <code>npm run setup</code>. Setup turns the dashboard login on and prints the password once. Keep it in the password manager; it is not stored anywhere.</li>
+          <li>Every time: run <code>npm start</code> and leave the window open.</li>
+          <li>Open the dashboard at <code>http://localhost:9090</code>, or <code>http://&lt;this PC's address&gt;:9090</code> from a tablet on the production network. Log in as <b>asl</b>.</li>
+          <li>Give the PC a fixed network address, keep it on the UPS, and turn off sleep.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4>What the app is made of</h4>
+        <ul>
+          <li><b>Dashboard:</b> the screens the crew uses (tabs along the top).</li>
+          <li><b>Overlay:</b> a transparent web page OBS lays over the camera.</li>
+          <li><b>Big screen:</b> a full scoreboard for the lawn TVs.</li>
+          <li><b>Assets tab:</b> where logos, photos and fonts are uploaded.</li>
+          <li><b>Backups:</b> a copy every 2 minutes while scoring, kept in <code>backups</code>.</li>
+        </ul>
+        <p style="margin-top:8px">It needs no internet to score: only the stream does.</p>
+      </div>
+    </div>
+
+    <h3>2. Upload logos and photos (Comms)</h3>
+    <p>In the dashboard's <b>Assets</b> tab, upload into the matching box. They appear in every picker straight away.</p>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Box</th><th>What</th><th>Best format</th></tr></thead>
+      <tbody>
+        <tr><td>Team logos</td><td>One per team</td><td>Square PNG or SVG with a transparent background</td></tr>
+        <tr><td>Player photos</td><td>Head and shoulders</td><td>Square JPG, at least 400 × 400, face centred</td></tr>
+        <tr><td>Brand marks</td><td>The Abacus and ASL marks (already loaded)</td><td>PNG; only Abacus branding is used on air</td></tr>
+        <tr><td>Backgrounds</td><td>Behind full-screen cards</td><td>1920 × 1080 JPG, calm and dark</td></tr>
+        <tr><td>Fonts</td><td>Only if the design needs one</td><td>WOFF2 or TTF</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>3. Teams and squads (Tournament lead)</h3>
+    <div class="cols r">
+      <div>
+        <ol class="steps">
+          <li>Open <b>Teams &amp; players</b>. Eight teams are already there as Team A1 to Team B4, in Groups A and B, so every fixture already points at them.</li>
+          <li>Pick a team and replace the placeholder with the department's name.</li>
+          <li>Set the <b>scorebug code</b>: 2 to 5 capital letters, unique (for example FIN, TECH). It is what viewers read on the score strip.</li>
+          <li>Choose the three colours: the main colour fills the team's block on air, the text colour must read on it.</li>
+          <li>Pick the logo from those uploaded.</li>
+          <li>Add the squad: <b>+ Add player</b> one by one, or <b>Paste a list</b> of up to 16 names. Tick the captain (C) and wicketkeeper (WK), and pick each photo.</li>
+          <li>Press <b>Save team</b>. The overlay uses it at once.</li>
+        </ol>
+        <div class="note"><b>Paste a list</b> takes one player per line: name, role, shirt number. Example: <code>Ali Raza (c), bat, 7</code>. Roles are bat, bowl, all or wk.</div>
+        <div class="note warn">A player who has already batted or bowled can't be deleted. Removing them hides them from the squad but keeps their name on old scorecards.</div>
+      </div>
+      <figure class="shot-dark"><img src="{{img:teams}}" alt="Teams list in the dashboard with eight placeholder teams"><figcaption style="color:#9aabc4;padding:4px">The teams list. Sample squads are shown; real squads are due 15 January.</figcaption></figure>
+    </div>
+
+    <h3>4. Fixtures, rules and playing XI (Tournament lead)</h3>
+    <div class="cols r">
+      <div>
+        <p>The <b>Matches</b> screen already holds all 15 ASL fixtures: 12 group matches of 4 overs, interleaved so no team plays twice in a row, two 4-over semi-finals and a 5-over final.</p>
+        <ol class="steps">
+          <li>Click a match to edit its title, start time, venue and teams.</li>
+          <li>Check the <b>rules</b> (table below). They're copied from the tournament defaults; change them per match only when the Committee says so.</li>
+          <li>Tick each side's <b>playing XI</b>. The scorer is then only offered those players. Leave it empty to let the whole squad play.</li>
+          <li>Press <b>Save</b>.</li>
+          <li>When both groups are finished, press <b>Fill knockouts from the table</b>: the semi-finals get the top two of each group, the final gets the semi-final winners.</li>
+        </ol>
+        <div class="note warn">Once a match has been scored, its teams and toss are locked. <b>Reset scoring</b> (you must type RESET) clears it; the backups folder keeps the old copy.</div>
+      </div>
+      <figure class="shot-dark"><img src="{{img:matches}}" alt="Fixtures list showing Match 1 live and the other matches scheduled"><figcaption style="color:#9aabc4;padding:4px">Fixtures, with Match 1 live. The red bar marks the live match.</figcaption></figure>
+    </div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Rule</th><th>ASL setting</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><td>Overs per innings</td><td>4 (final 5)</td><td>The innings ends when the overs are bowled</td></tr>
+        <tr><td>Players per side</td><td>11 until confirmed</td><td>Sets when a side is all out (one fewer wickets than players)</td></tr>
+        <tr><td>Runs for a wide / no-ball</td><td>1 / 1</td><td>Added before any runs the batters take</td></tr>
+        <tr><td>Free hit after a no-ball</td><td>On</td><td>Next ball only allows run out or obstructing</td></tr>
+        <tr><td>New batter faces after a catch</td><td>On</td><td>The 2022 law; off swaps ends as before</td></tr>
+        <tr><td>Max overs per bowler</td><td>0 = no limit, to confirm</td><td>Stops a bowler going past their quota</td></tr>
+        <tr><td>Consecutive overs</td><td>Not allowed</td><td>A bowler can't bowl two overs in a row</td></tr>
+        <tr><td>Last man stands</td><td>Off, to confirm</td><td>Lets the last batter carry on alone</td></tr>
+        <tr><td>Super over</td><td>1 over, 2 wickets</td><td>Used when a knockout match is tied</td></tr>
+      </tbody>
+    </table></div>
+    <p class="hl" style="margin-top:8px">Players per side, bowler quota and last man stands are open questions for the ASL Committee; set them in Matches once decided.</p>
+  </div>
+</section>
+
+<section class="sec band" id="scoring" data-roles="scorer lead">
+  <div class="wrap">
+    <div class="sechead"><h2>Scoring: one key per ball, checked before it airs</h2><div class="tags"></div></div>
+    <p class="lead">The Scorer screen works like a TV scoring keypad. Most balls take one key. Every entry is checked against the laws before it is stored, and a short delay keeps quick corrections off the stream.</p>
+    <figure class="shot-dark"><img src="{{img:scorer}}" alt="The Scorer screen: score and batters at the top left, the keypad below, the ball log on the right"><figcaption style="color:#9aabc4;padding:4px">The Scorer screen. Left: score, batters (green border = on strike), bowler and this over; the keypad below. Right: the ball log, where any ball can be fixed.</figcaption></figure>
+
+    <h3>Starting a match</h3>
+    <ol class="steps">
+      <li>The Tournament lead (or you) presses <b>Go live</b> on the match in Matches, or <b>Go live with the next match</b> on the Scorer.</li>
+      <li>Enter the toss: who won, and whether they chose to bat or bowl.</li>
+      <li>Pick the striker, the non-striker and the opening bowler, then press <b>Start the match</b>.</li>
+      <li>Score. The app asks for a new batter after a wicket and a new bowler after each over; answer with <kbd>1</kbd>–<kbd>9</kbd>.</li>
+    </ol>
+
+    <h3>The keys</h3>
+    <p>Click a key to see what it does. On the real Scorer, keys only work when no text box is selected.</p>
+    <div class="keys" id="keys"></div>
+    <div class="keyinfo" id="keyinfo" aria-live="polite">Pick a key.</div>
+
+    <h3>Extras, step by step</h3>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>What happened</th><th>Press</th><th>Recorded as</th></tr></thead>
+      <tbody>
+        <tr><td>Wide, nothing else</td><td><kbd>W</kbd> <kbd>0</kbd></td><td>1 wide, ball not counted</td></tr>
+        <tr><td>Wide, batters ran one</td><td><kbd>W</kbd> <kbd>1</kbd></td><td>2 wides</td></tr>
+        <tr><td>Wide that went for four</td><td><kbd>W</kbd> <kbd>4</kbd></td><td>5 wides</td></tr>
+        <tr><td>No-ball hit for four</td><td><kbd>N</kbd> <kbd>4</kbd></td><td>1 no-ball + 4 to the batter; next ball is a free hit</td></tr>
+        <tr><td>No-ball, they ran a bye</td><td><kbd>N</kbd> <kbd>B</kbd> <kbd>1</kbd></td><td>1 no-ball + 1 bye</td></tr>
+        <tr><td>Two leg-byes</td><td><kbd>L</kbd> <kbd>2</kbd></td><td>2 leg-byes, a legal ball</td></tr>
+        <tr><td>They ran all four</td><td><kbd>R</kbd> <kbd>4</kbd></td><td>4 runs, not a boundary</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Wickets</h3>
+    <div class="cols">
+      <div>
+        <ol class="steps">
+          <li>Press <kbd>X</kbd> (after <kbd>W</kbd> or <kbd>N</kbd> if it was a wide or a no-ball).</li>
+          <li>How out: <kbd>1</kbd> bowled, <kbd>2</kbd> caught, <kbd>3</kbd> LBW, <kbd>4</kbd> run out, <kbd>5</kbd> stumped, <kbd>6</kbd> hit wicket, <kbd>7</kbd> obstructing.</li>
+          <li>Caught or stumped: pick the fielder (<kbd>0</kbd> if you didn't see).</li>
+          <li>Run out: pick which batter, the runs completed, then the fielder.</li>
+          <li>Pick the new batter with <kbd>1</kbd>–<kbd>9</kbd>.</li>
+        </ol>
+      </div>
+      <div class="scroll"><table>
+        <thead><tr><th>Out</th><th class="c">Off a wide</th><th class="c">Off a no-ball</th><th class="c">On a free hit</th></tr></thead>
+        <tbody>
+          <tr><td>Bowled, caught, LBW</td><td class="c">no</td><td class="c">no</td><td class="c">no</td></tr>
+          <tr><td>Stumped, hit wicket</td><td class="c">yes</td><td class="c">no</td><td class="c">no</td></tr>
+          <tr><td>Run out, obstructing</td><td class="c">yes</td><td class="c">yes</td><td class="c">yes</td></tr>
+        </tbody>
+      </table><p class="hl" style="margin-top:6px">Options that aren't allowed are greyed out, so you can't pick them by mistake.</p></div>
+    </div>
+
+    <h3>Fixing mistakes and the safety nets</h3>
+    <div class="cards">
+      <div class="card"><h4>Wrong key just now</h4><p>Press <kbd>U</kbd> or <kbd>Ctrl</kbd>+<kbd>Z</kbd> and enter the right one. Inside the air delay, viewers never see the slip.</p></div>
+      <div class="card"><h4>An older ball is wrong</h4><p>In the ball log use <b>Edit</b>, <b>+</b> (insert a missed ball before this one) or <b>×</b> (delete). Strike, overs, figures and the result are recalculated. If the change wouldn't add up, nothing is changed.</p></div>
+      <div class="card"><h4>Pressed twice</h4><p>A second identical press within a third of a second is ignored. Two devices can't record the same ball: the second is refused with a message.</p></div>
+      <div class="card"><h4>Umpire unsure, or a review</h4><p>Press <b>Hold air</b> to freeze the graphics. Score as normal, then <b>Release air</b>. <b>Send now</b> skips the delay once.</p></div>
+      <div class="card"><h4>Air delay</h4><p>Set in the Scorer's top bar: 0, 1, 1.5 (default), 2, 3 or 5 seconds. The pill shows <b>On air ✓</b> when the stream matches your screen.</p></div>
+      <div class="card"><h4>Other tools</h4><p><b>Penalty 5</b>, <b>Retire</b> (hurt or out), <b>Revise</b> (overs or target for rain), <b>End innings</b>, and <b>Result…</b> for no result, abandoned or walkover.</p></div>
+    </div>
+    <div class="note">A tie asks you to choose: <b>Start a super over</b> (knockouts) or <b>Accept the tie</b> (group matches, a point each). At the result, press <b>Go live with the next match</b>.</div>
+
+    <h3>Practise here</h3>
+    <p>This is the app's own scoring engine, running in this page: a 2-over match, five players a side. Click the box, then use the same keys.</p>
+    <div class="prac" id="prac" tabindex="0" aria-label="Practice scorer: click, then use the scoring keys">
+      <div>
+        <div class="pboard"><div class="sc" id="pScore"></div><div id="pBats"></div><div class="bt" id="pBowl"></div><div class="pchips" id="pOver"></div></div>
+        <div class="pmsg" id="pMsg"></div>
+        <div class="pchoose" id="pChoose"></div>
+      </div>
+      <div>
+        <div class="ppad" id="pPad"></div>
+        <div class="plog" id="pLog"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="presenting" data-roles="gfx dir comms">
+  <div class="wrap">
+    <div class="sechead"><h2>Presenting: what goes on screen, and when</h2><div class="tags"></div></div>
+    <p class="lead">The scorebug, the FOUR, SIX and WICKET flashes, run rates and the chase line all update on their own. The Graphics operator adds the rest from the <b>On air</b> screen, on the director's call, when play allows.</p>
+    <figure class="shot-dark"><img src="{{img:onair}}" alt="The On air screen: a live program monitor on the left, graphics buttons on the right"><figcaption style="color:#9aabc4;padding:4px">On air. Left: exactly what the overlay shows now. Right: one-click lower thirds, full-screen cards and the ticker. A red button is on air; click it again to take it off.</figcaption></figure>
+
+    <h3>The graphics</h3>
+    <div class="galnav"><button class="btn" type="button" id="gPrev">Previous</button><button class="btn" type="button" id="gNext">Next</button></div>
+    <div class="gallery" id="gallery"></div>
+
+    <h3>A running order for each match</h3>
+    <div class="timeline">
+      <div class="t">Before the toss</div><div class="w"><p><b>Match intro</b> card <kbd>I</kbd>, about 15 seconds, then the <b>Toss</b> lower third <kbd>6</kbd> once it's in.</p></div>
+      <div class="t">First ball</div><div class="w"><p>Scorebug on <kbd>G</kbd>. Flashes run by themselves.</p></div>
+      <div class="t">New batter</div><div class="w"><p><b>Striker</b> card <kbd>1</kbd> as they take guard. It goes off after 8 seconds.</p></div>
+      <div class="t">New bowler</div><div class="w"><p><b>Bowler</b> card <kbd>3</kbd> at the start of their first over.</p></div>
+      <div class="t">Good stand</div><div class="w"><p><b>Partnership</b> <kbd>4</kbd> when two batters are building one.</p></div>
+      <div class="t">Innings break</div><div class="w"><p><b>Batting card</b> <kbd>B</kbd>, then <b>Bowling card</b> <kbd>O</kbd>. The strip shows the target by itself.</p></div>
+      <div class="t">Last 2 overs</div><div class="w"><p><b>Chase equation</b> <kbd>5</kbd> between balls.</p></div>
+      <div class="t">Result</div><div class="w"><p><b>Result</b> <kbd>R</kbd> with the player of the match, then <b>Summary</b> <kbd>M</kbd> and <b>Points table</b> <kbd>P</kbd>.</p></div>
+      <div class="t">Between matches</div><div class="w"><p><b>Coming up</b> <kbd>F</kbd>, <b>Leaders</b> <kbd>L</kbd>, and the ticker with fan-zone notes.</p></div>
+    </div>
+    <div class="note"><b>Panic button:</b> <kbd>Esc</kbd> or <b>TAKE ALL OFF</b> clears every card and lower third at once; the scorebug stays.</div>
+
+    <h3>House rules on air</h3>
+    <div class="cards">
+      <div class="card"><h4>Never show prize values</h4><p>Not on the ticker, a card or a custom message. Last year's lesson.</p></div>
+      <div class="card"><h4>Abacus branding only</h4><p>No sponsor or vendor logos on any graphic.</p></div>
+      <div class="card"><h4>Names and roles only</h4><p>No phone numbers, employee IDs or personal details in custom messages.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="design" data-roles="comms gfx">
+  <div class="wrap">
+    <div class="sechead"><h2>Look and branding: change the design without touching the stream</h2><div class="tags"></div></div>
+    <div class="cols r">
+      <div>
+        <p class="lead">The <b>Design studio</b> edits a draft with its own preview. Nothing reaches the stream until someone presses <b>Apply to air</b>.</p>
+        <ul>
+          <li><b>Scorebug style:</b> broadcast strip, corner box or floating ribbon, with position and size.</li>
+          <li><b>Colours:</b> 14 of them, and whether each team's block uses its own colours.</li>
+          <li><b>Type:</b> fonts (including uploaded ones), capitals, corner rounding, opacity, shadow.</li>
+          <li><b>Motion:</b> slide, fade, pop or cut, and how long flashes stay up.</li>
+          <li><b>Flashes:</b> on or off one by one, their words, and the batting milestones (25, 50, 100).</li>
+          <li><b>What the scorebug shows:</b> logos, this over, bowler, run rates, projected score, partnership.</li>
+          <li><b>Brand mark</b>, card background, and custom CSS for anything else.</li>
+        </ul>
+        <p>Save a look as a design, load it later, or export it to share. Four come built in: ASL Blue (on air now), Night Final, Clean Light and Pitch Green.</p>
+        <div class="note">Comms (CC&amp;B) approves the look at the dry run, seven days before. On match day the design is locked; change it only between matches, and only through <b>Apply to air</b>.</div>
+      </div>
+      <figure class="shot-dark"><img src="{{img:design}}" alt="Design studio with layout controls on the left and a live preview on the right"><figcaption style="color:#9aabc4;padding:4px">Design studio: controls left, live preview right, Apply to air at the top.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="broadcast" data-roles="stream admin dir">
+  <div class="wrap">
+    <div class="sechead"><h2>The stream: cameras, OBS and YouTube</h2><div class="tags"></div></div>
+    <div class="cols r">
+      <div>
+        <p class="lead">The five cameras go into the switcher, the switcher's programme goes into OBS, and OBS lays the overlay on top and streams to YouTube. A backup laptop does the same over its own 4G.</p>
+        <h4>OBS, as set up on the Graphics &amp; Stream PC</h4>
+        <ul>
+          <li>Profile and scenes <b>ASL Live Demo</b>: 1920 × 1080 at 30 fps, Intel QuickSync at 6 Mbps; raise to 9–14 Mbps on a good line.</li>
+          <li>Scene <b>ASL Live</b>, bottom to top: Camera, the test feeds (hidden), Camera audio, ASL overlay.</li>
+          <li>Scene <b>Starting soon</b>: the full-screen scoreboard.</li>
+          <li>Overlay source: 1920 × 1080, 30 fps, <i>Shutdown when not visible</i> and <i>Refresh when active</i> both off.</li>
+        </ul>
+        <h4>YouTube settings</h4>
+        <ul>
+          <li>Audience: <b>No, it's not made for kids</b>. Category: <b>Sports</b>. Age restriction: none.</li>
+          <li>Visibility: <b>Private</b> for tests, <b>Unlisted</b> or <b>Public</b> for ASL, as Comms decides.</li>
+          <li>Low latency and DVR on. The backup laptop uses YouTube's backup server with the same key.</li>
+          <li>The stream key lives in OBS and the password manager only.</li>
+        </ul>
+      </div>
+      <figure><img src="{{img:program}}" alt="Stream picture: club cricket footage with the ASL scorebug and Abacus mark"><figcaption>The OBS programme in a test: licensed club-cricket footage with the live scorebug on top.</figcaption></figure>
+    </div>
+    <div class="scroll"><table class="stack">
+      <thead><tr><th>Upload measured on the line</th><th>Stream at</th><th>YouTube's figures (H.264)</th></tr></thead>
+      <tbody>
+        <tr><td>20 Mbps or more</td><td>1080p30 at about 12 Mbps</td><td>1080p30: 14 recommended, 5 minimum</td></tr>
+        <tr><td>About 15 Mbps</td><td>1080p30 at about 9 Mbps</td><td>Stay under about 60% of the upload</td></tr>
+        <tr><td>Under about 9 Mbps</td><td>720p30 at 5–6 Mbps</td><td>720p30: 8 recommended, 3 minimum</td></tr>
+      </tbody>
+    </table></div>
+    <div class="note">For tests without a camera there are two looping stand-ins: <b>Demo footage</b> (real club cricket with sound, CC BY-SA 4.0, credit in the description, tests only) and <b>Dummy animation</b> (drawn by the app, with a clock to measure the stream's delay). The full cabling and failover plan is in <code>docs/BROADCAST-GUIDE.md</code>.</div>
+  </div>
+</section>
+
+<section class="sec band" id="runbook" data-roles="all">
+  <div class="wrap">
+    <div class="sechead"><h2>Match day, from the dry run to close-down</h2><div class="tags"></div></div>
+    <div class="timeline">
+      <div class="t">T−14 days</div><div class="w"><p>Squads in: teams, codes, colours and squads entered. Logos and photos uploaded.</p><p class="by">Tournament lead, Comms</p></div>
+      <div class="t">T−7 days</div><div class="w"><p>Dry run: a full practice match scored and streamed to an unlisted test event. Look approved and locked. Backup and restore tried once.</p><p class="by">Everyone</p></div>
+      <div class="t">T−1 day</div><div class="w"><p>PCR set up: app password set, fixed address, firewall, OBS on the main PC and the backup laptop, YouTube events created.</p><p class="by">App admin, Stream engineer</p></div>
+      <div class="t">Morning</div><div class="w"><p>Morning checklist below, before the gates open.</p><p class="by">App admin, Graphics operator</p></div>
+      <div class="t">Each match</div><div class="w"><p>Ten minutes before: the pre-match checklist. After: the between-matches checklist.</p><p class="by">Scorer, Graphics operator</p></div>
+      <div class="t">Final</div><div class="w"><p>Overs set to 5 before the walk-out; intro and toss during it.</p><p class="by">Tournament lead, Graphics operator</p></div>
+      <div class="t">Awards</div><div class="w"><p>Result, summary, player of the match. Scorebug off for the Chairman's address.</p><p class="by">Graphics operator, Director</p></div>
+      <div class="t">Close-down</div><div class="w"><p>Close-down checklist below.</p><p class="by">App admin, Stream engineer</p></div>
+    </div>
+    <div class="cards" id="checks"></div>
+    <p style="margin-top:10px"><button class="btn" type="button" id="resetChecks">Clear all ticks</button> <span class="hl">Ticks are kept in this browser only.</span></p>
+  </div>
+</section>
+
+<section class="sec band" id="fewer" data-roles="all">
+  <div class="wrap">
+    <div class="sechead"><h2>Running it with fewer people</h2><div class="tags"></div></div>
+    <div class="cols">
+      <div>
+        <p class="lead">One person can run a practice match or a small event today. The scorebug, flashes and chase line need no one; only the extra cards wait for a quiet moment.</p>
+        <ol class="steps">
+          <li>Matches: <b>Go live</b>.</li>
+          <li>Scorer: toss, openers, bowler.</li>
+          <li>Scorer: one key per ball.</li>
+          <li>At the break, in On air: batting card, then off.</li>
+          <li>At the result: result card, then <b>Go live with the next match</b>.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4>Proposed, not built yet</h4>
+        <ul>
+          <li><b>Solo console:</b> the Scorer and the six most-used graphics on one screen.</li>
+          <li><b>Auto-director:</b> puts up the batter card, bowler card, chase equation and result card at the right moments, with a switch to turn it off.</li>
+          <li><b>Match-day mode:</b> hides the set-up screens during play.</li>
+        </ul>
+        <p style="margin-top:8px">With these, the ASL desk could run with two people instead of three.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec band" id="help" data-roles="all">
+  <div class="wrap">
+    <div class="sechead"><h2>When something goes wrong</h2><div class="tags"></div></div>
+    <div id="trouble"></div>
+  </div>
+</section>
+
+<section class="sec band" id="glossary" data-roles="all">
+  <div class="wrap">
+    <div class="sechead"><h2>Words used in this handbook</h2><div class="tags"></div></div>
+    <div class="gloss" id="gloss"></div>
+  </div>
+</section>
+
+<footer class="band" id="credits">
+  <div class="wrap">
+    <div class="row"><img src="{{img:abacus-logo}}" alt="Abacus"><h2 style="color:#fff;margin:0">References</h2></div>
+    <ul style="margin-top:14px">
+      <li>Built on <a href="https://github.com/nodecg/nodecg">NodeCG</a> 2.8.2 (MIT licence). Streaming with <a href="https://github.com/obsproject/obs-studio">OBS Studio</a> (GPL-2.0).</li>
+      <li>Fonts: Barlow Condensed and Source Sans 3, SIL Open Font License, bundled with the app.</li>
+      <li>Test footage: club cricket by Acabashi, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, via <a href="https://commons.wikimedia.org/wiki/User:Acabashi">Wikimedia Commons</a>; full list in <code style="background:#ffffff22;color:#fff">media/CREDITS.md</code>.</li>
+      <li>Stream figures: <a href="https://support.google.com/youtube/answer/2853702">YouTube Help, live encoder settings</a>.</li>
+      <li>In the project folder: <code style="background:#ffffff22;color:#fff">README.md</code> (set-up and URLs) and <code style="background:#ffffff22;color:#fff">docs/BROADCAST-GUIDE.md</code> (cabling, OBS, YouTube, failover).</li>
+    </ul>
+    <p style="margin-top:14px;color:#c9d8ee">The ASL 2027 live cricket graphics app was developed for DTS by Kashan Asim. Handbook version 1.0, December 2026. Screenshots show sample data.</p>
+  </div>
+</footer>
+
+<script>/*{{engine}}*/</script>
+<script>
+{
+const E = window.CricketEngine;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+const printing = /print/.test(location.search);
+if (printing) document.documentElement.dataset.theme = "light";
+
+// ---------- roles
+const ROLES = [
+  { id: "all", name: "Everyone" },
+  { id: "admin", name: "App admin", who: "DTS IT (the app's owner)", where: "Graphics & Stream PC", when: "Set-up week, match-day morning, close-down",
+    job: ["Install and start the app; set and keep the dashboard password", "Fixed network address, firewall, UPS, no sleep", "Backups during the day; restore if a PC fails", "On call all day for the crew"] },
+  { id: "lead", name: "Tournament lead", who: "DTS Tournament role", where: "Any dashboard, off the desk", when: "Weeks before, and between matches",
+    job: ["Teams, codes, colours and squads", "Fixtures, rules and playing XIs", "Puts each match live; toss information to the scorer", "Fills the knockouts; signs off every result against the official book"] },
+  { id: "scorer", name: "Scorer and relief scorer", who: "Two people who swap every four matches", where: "Scorer screen, with a clear view of the square", when: "Every ball of every match",
+    job: ["Toss, openers and bowler at the start", "One key per ball; next batter and bowler when asked", "Fixes mistakes in the ball log", "The relief scorer checks the ball log against the official scorebook"] },
+  { id: "gfx", name: "Graphics operator", who: "DTS Production crew", where: "On air screen, beside the director", when: "All day",
+    job: ["Lower thirds, full-screen cards and the ticker on the director's call", "Keeps house rules: no prize values, Abacus branding only", "TAKE ALL OFF when in doubt", "Watches the program monitor"] },
+  { id: "dir", name: "Production director", who: "Telecast vendor with DTS Production", where: "Video switcher in the production tent", when: "All day",
+    job: ["Cuts between the five cameras", "Calls graphics: when a card can go up, for example after a replay", "Decides when the scorebug comes off (awards, speeches)"] },
+  { id: "stream", name: "Stream engineer", who: "Telecast vendor", where: "OBS, YouTube Control Room, bonding router", when: "All day",
+    job: ["OBS on the main PC and the backup laptop", "Stream health, dropped frames, SIMs", "Keeps the backup streaming all day; records locally"] },
+  { id: "comms", name: "Comms and design", who: "CC&B with DTS Comms", where: "Assets tab and Design studio", when: "Before the event; ticker wording on the day",
+    job: ["Logos, photos and brand marks", "Approves the on-air look at the dry run", "Approves ticker messages and the YouTube title and description"] },
+];
+const roleName = (id) => (ROLES.find((r) => r.id === id) || {}).name || id;
+let role = printing ? "all" : store.get("asl-hb-role", "all");
+
+function drawRoles() {
+  $("#roles").innerHTML = ROLES.map((r) => `<button class="chip" type="button" data-r="${r.id}" aria-pressed="${r.id === role}">${esc(r.name)}</button>`).join("");
+  const r = ROLES.find((x) => x.id === role);
+  const box = $("#youJob");
+  if (!r || r.id === "all") {
+    box.innerHTML = `<div><h3>Everyone</h3><p>The whole handbook is shown. Pick a role above to see that person's job and the sections that are theirs.</p></div><div class="meta"><div><b>Sections</b><span>11, from the crew to references</span></div><div><b>Roles</b><span>7, two to four people at the desk</span></div></div>`;
+  } else {
+    box.innerHTML = `<div><h3>${esc(r.name)}</h3><ul>${r.job.map((j) => `<li>${esc(j)}</li>`).join("")}</ul></div><div class="meta"><div><b>Who</b><span>${esc(r.who)}</span></div><div><b>Where</b><span>${esc(r.where)}</span></div><div><b>When</b><span>${esc(r.when)}</span></div></div>`;
+  }
+  document.querySelectorAll("section.sec").forEach((s) => {
+    const rs = (s.dataset.roles || "").split(" ");
+    const mine = role === "all" || rs.includes("all") || rs.includes(role);
+    s.classList.toggle("dim", !mine);
+    const tags = s.querySelector(".tags");
+    if (tags) tags.innerHTML = rs.filter((x) => x !== "all").map((x) => `<span class="tag${x === role ? " me" : ""}">${esc(roleName(x))}</span>`).join("") || `<span class="tag${role !== "all" ? " me" : ""}">Everyone</span>`;
+    const link = document.querySelector(`.nav a[data-sec="${s.id}"]`);
+    if (link) link.classList.toggle("mine", role !== "all" && mine);
+  });
+}
+$("#roles").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-r]");
+  if (!b) return;
+  role = b.dataset.r;
+  store.set("asl-hb-role", role);
+  drawRoles();
+});
+$("#roleCards").innerHTML = ROLES.filter((r) => r.id !== "all").map((r) => `<div class="card"><h4>${esc(r.name)}</h4><div class="who">${esc(r.who)} · ${esc(r.where)}</div><ul>${r.job.map((j) => `<li>${esc(j)}</li>`).join("")}</ul></div>`).join("");
+
+// ---------- responsibility matrix
+const COLS = [["admin", "Admin"], ["lead", "Lead"], ["scorer", "Scorer"], ["gfx", "Graphics"], ["dir", "Director"], ["stream", "Stream"], ["comms", "Comms"]];
+const TASKS = [
+  ["Install, start, password, network", { admin: "D" }],
+  ["Upload logos, photos, brand marks", { comms: "D", lead: "H" }],
+  ["Teams and squads", { lead: "D", comms: "H" }],
+  ["Fixtures, rules, playing XIs", { lead: "D", scorer: "H" }],
+  ["The on-air look", { comms: "A", gfx: "D" }],
+  ["Put a match live, toss, openers", { lead: "H", scorer: "D" }],
+  ["Score every ball, fix mistakes", { scorer: "D", lead: "H" }],
+  ["Lower thirds, cards, ticker", { gfx: "D", dir: "A", comms: "H" }],
+  ["Camera cuts", { dir: "D" }],
+  ["OBS, YouTube, stream health", { stream: "D", admin: "H" }],
+  ["Knockouts from the table, result sign-off", { lead: "D", scorer: "H" }],
+  ["Backups and restore", { admin: "D" }],
+];
+$("#matrix").innerHTML = `<thead><tr><th>Task</th>${COLS.map(([, n]) => `<th class="c">${n}</th>`).join("")}</tr></thead><tbody>${TASKS.map(([t, m]) => `<tr><td>${esc(t)}</td>${COLS.map(([k]) => `<td class="c ${m[k] === "D" ? "d" : m[k] === "A" ? "a" : "hl"}">${m[k] || ""}</td>`).join("")}</tr>`).join("")}</tbody>`;
+
+// ---------- journey of a ball
+const STATIONS = [
+  ["Scorer presses 4", "One key on the Scorer screen, as the ball crosses the rope.", "Scorer"],
+  ["The app checks it", "Laws of cricket checked; an impossible entry is refused with a message.", "Automatic"],
+  ["Air delay", "1.5 seconds by default. An undo inside it never reaches viewers.", "Safety net"],
+  ["The overlay updates", "Scorebug and the FOUR flash. Cards when the operator chooses.", "Graphics operator"],
+  ["OBS mixes it", "Overlay on the camera picture, encoded and sent.", "Stream engineer"],
+];
+const jEl = $("#journey");
+jEl.insertAdjacentHTML("beforeend", STATIONS.map(([t, d, w], i) => `<button class="st" type="button" data-i="${i}"><span class="n">${i + 1}</span><b>${esc(t)}</b><small>${esc(d)}</small><span class="who">${esc(w)}</span></button>`).join("") +
+  `<div class="tv"><span>LIVE</span><img src="{{img:program}}" alt="What viewers see: cricket with the ASL scorebug"></div>`);
+let jStep = -1;
+let jTimer = null;
+function showStep(i) {
+  jStep = i;
+  document.querySelectorAll(".st").forEach((s, k) => s.classList.toggle("on", k === i));
+  const last = i >= STATIONS.length;
+  $("#jcap").textContent = last ? "6. Viewers see it: on YouTube a few seconds later, and on the lawn screens almost at once." : `${i + 1}. ${STATIONS[i][0]}: ${STATIONS[i][1]}`;
+  const target = last ? jEl.querySelector(".tv") : jEl.querySelectorAll(".st")[i];
+  const jr = jEl.getBoundingClientRect();
+  const tr = target.getBoundingClientRect();
+  $("#ball").style.transform = `translate(${tr.left - jr.left + tr.width / 2 - 11}px, 0)`;
+}
+function play() {
+  clearInterval(jTimer);
+  let i = 0;
+  showStep(0);
+  jTimer = setInterval(() => {
+    i += 1;
+    if (i > STATIONS.length) { clearInterval(jTimer); return; }
+    showStep(i);
+  }, 1500);
+}
+jEl.addEventListener("click", (e) => {
+  const s = e.target.closest(".st");
+  if (s) { clearInterval(jTimer); showStep(Number(s.dataset.i)); }
+});
+$("#jplay").addEventListener("click", play);
+const jro = new ResizeObserver(() => { if (jStep >= 0) showStep(jStep); });
+jro.observe(jEl);
+showStep(0);
+if (!printing && !matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(play, 900);
+
+// ---------- key map
+const KEYS = [
+  ["0", "No run (a dot ball)."], ["1", "One run; the batters swap ends."], ["2", "Two runs."], ["3", "Three runs; the batters swap ends."],
+  ["4", "Four: counted as a boundary and flashes FOUR on air."], ["6", "Six: a boundary, flashes SIX."], ["5", "Five runs (overthrows); also 7."],
+  ["W", "Wide: press it, then the runs the batters took (0 for just the wide)."], ["N", "No-ball: then the runs off the bat. The next ball is a free hit."],
+  ["B", "Byes: then the runs. After N, it means the no-ball runs were byes."], ["L", "Leg-byes: then the runs."], ["R", "All-run: then 4 or 6 when the batters ran them, so it isn't a boundary."],
+  ["X", "Wicket: opens the numbered wicket steps."], ["S", "Swap strike, if the wrong batter is on strike."], ["U", "Undo the last entry. Ctrl+Z does the same."],
+  ["Esc", "Cancel a half-entered extra or the wicket steps."], ["1–9", "In a list (next batter, bowler, wicket choices): pick that item."],
+];
+$("#keys").innerHTML = KEYS.map(([k], i) => `<button class="key" type="button" data-k="${i}">${esc(k)}</button>`).join("");
+$("#keys").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-k]");
+  if (!b) return;
+  document.querySelectorAll(".key").forEach((x) => x.classList.toggle("on", x === b));
+  const [k, d] = KEYS[Number(b.dataset.k)];
+  $("#keyinfo").innerHTML = `<b>${esc(k)}</b>: ${esc(d)}`;
+});
+
+// ---------- graphics gallery
+const GFX = [
+  ["bug-strip", "Scorebug: broadcast strip", "Always on during play. Batting team, score, overs, both batters, bowler, this over, and the chase line in green. Updates itself."],
+  ["bug-corner", "Scorebug: corner box", "The same information in a compact corner box, for a cleaner picture. Chosen in the Design studio."],
+  ["bug-ribbon", "Scorebug: floating ribbon", "A slim centred ribbon with team colours."],
+  ["flash-six", "SIX flash", "Plays by itself for about 3 seconds after a six. FOUR, WICKET, milestones and FREE HIT work the same way."],
+  ["flash-wicket", "WICKET flash", "Shows who is out, how, and their score."],
+  ["lower", "Player lower third", "Batter or bowler with photo, today's figures and tournament figures. Goes off after 8 seconds."],
+  ["card-intro", "Match intro", "Teams, match, overs, venue and the toss. Before the first ball."],
+  ["card-batting", "Batting card", "The full innings: how each batter got out, runs, balls, fours, sixes, strike rate, extras, yet to bat."],
+  ["card-summary", "Match summary", "Both innings with top batters and bowlers, and the result."],
+  ["card-result", "Result", "The winner's crest and the result, with the player of the match."],
+  ["card-points", "Points table", "Both groups with points and net run rate; the top two marked."],
+  ["bigscreen", "Big screen", "A full scoreboard for the lawn TVs; between matches it shows the tables and what's next."],
+  ["dummy", "Test feed", "A drawn stand-in for a camera, with a clock, for testing without footage."],
+];
+const IMG = { "bug-strip": "{{img:bug-strip}}", "bug-corner": "{{img:bug-corner}}", "bug-ribbon": "{{img:bug-ribbon}}", "flash-six": "{{img:flash-six}}", "flash-wicket": "{{img:flash-wicket}}", "lower": "{{img:lower}}", "card-intro": "{{img:card-intro}}", "card-batting": "{{img:card-batting}}", "card-summary": "{{img:card-summary}}", "card-result": "{{img:card-result}}", "card-points": "{{img:card-points}}", "bigscreen": "{{img:bigscreen}}", "dummy": "{{img:dummy}}" };
+const gal = $("#gallery");
+gal.innerHTML = GFX.map(([k, t, d]) => `<figure><div class="im"><img src="${IMG[k]}" alt="${esc(t)}"></div><figcaption><b>${esc(t)}</b>${esc(d)}</figcaption></figure>`).join("");
+const step = (dir) => gal.scrollBy({ left: dir * Math.min(574, gal.clientWidth * 0.88), behavior: "smooth" });
+$("#gPrev").addEventListener("click", () => step(-1));
+$("#gNext").addEventListener("click", () => step(1));
+gal.tabIndex = 0;
+gal.addEventListener("keydown", (e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+
+// ---------- checklists
+const CHECKS = [
+  ["Morning", ["App started; dashboard opens on the scorer's tablet", "Overlay loaded in OBS on the main PC and the backup laptop", "No preview= or sample= in any overlay address", "Air delay 1.5 s; brand mark on", "Ticker text approved by Comms", "A backup downloaded from Backup & settings"]],
+  ["Before each match", ["Match set live", "Toss in; both playing XIs ticked", "Openers and opening bowler picked", "Intro card checked for names and logos", "Stream health green in YouTube Control Room"]],
+  ["Between matches", ["Result checked against the official scorebook", "Result, summary and points table shown", "Next match set live", "Ticker updated"]],
+  ["Close-down", ["Final backup downloaded and the backups folder copied to USB", "Stream ended; local recording saved", "App stopped (close the window running npm start)"]],
+];
+let ticks = store.get("asl-hb-ticks", {});
+function drawChecks() {
+  $("#checks").innerHTML = CHECKS.map(([t, items], g) => `<div class="card"><h4>${esc(t)}</h4><ul class="check">${items.map((it, i) => { const id = `ck-${g}-${i}`; return `<li><input type="checkbox" id="${id}" ${ticks[id] ? "checked" : ""}><label for="${id}">${esc(it)}</label></li>`; }).join("")}</ul></div>`).join("");
+}
+$("#checks").addEventListener("change", (e) => {
+  if (e.target.type !== "checkbox") return;
+  ticks[e.target.id] = e.target.checked;
+  store.set("asl-hb-ticks", ticks);
+});
+$("#resetChecks").addEventListener("click", () => { ticks = {}; store.set("asl-hb-ticks", ticks); drawChecks(); });
+drawChecks();
+
+// ---------- troubleshooting and glossary
+const TROUBLE = [
+  ["The overlay is blank in OBS", "Check the app window is still running (npm start). Copy the overlay address again from the dashboard's Graphics tab, with its ?key=. On the backup laptop, use the Graphics PC's address. Allow TCP port 9090 through the Windows firewall."],
+  ["The score on air is behind the Scorer", "That's the air delay, on purpose. Check the pill in the Scorer's top bar: Going to air… turns into On air ✓. If it says AIR HELD, press Release air."],
+  ["The overlay froze and doesn't move", "The app stopped (power, sleep, or low memory). Run npm start again; the score carries on from where it stopped."],
+  ["I entered the wrong ball", "Last ball: U, then the right key. Older ball: Edit, + or × in the ball log."],
+  ["A key does nothing", "A text box is selected, or the app is waiting for a choice (new batter or bowler): the yellow box says which. Click an empty part of the screen and try again."],
+  ["The scorer's tablet can't connect", "It must be on the production network, not guest Wi-Fi. Open http://<PC address>:9090 and log in as asl."],
+  ["The stream stutters", "Look at OBS's Stats dock. If frames drop on the network, lower the bitrate by 2–3 Mbps or move to 720p30."],
+  ["A flash didn't play", "Flashes may be off: check 4 / 6 / W flashes in On air and the Flashes section of the Design studio. Reloading the overlay never replays an old flash, by design."],
+  ["Something looks wrong on air", "Press Esc in On air (TAKE ALL OFF), then fix it calmly."],
+];
+$("#trouble").innerHTML = TROUBLE.map(([q, a]) => `<details${printing ? " open" : ""}><summary>${esc(q)}</summary><div><p>${esc(a)}</p></div></details>`).join("");
+const GLOSS = [
+  ["Scorebug", "The score strip that stays on screen during play."], ["Lower third", "A caption in the lower part of the screen, such as a player card."],
+  ["Card", "A full-screen graphic: intro, scorecards, summary, result, points table."], ["Flash", "The FOUR, SIX, WICKET, milestone and FREE HIT banners."],
+  ["Air", "What viewers see. On air means it's on the stream now."], ["Air delay", "The short wait before a score change reaches the stream."],
+  ["Hold air", "Freezes the graphics until released, for a review."], ["Program", "The finished picture leaving the switcher or OBS."],
+  ["OBS", "Free software that mixes the camera and the overlay and streams them."], ["Browser source", "How OBS shows a web page, such as the overlay, over the picture."],
+  ["Stream key", "The secret that lets OBS stream to the ASL channel."], ["Ingest", "YouTube's receiving server; there's a primary and a backup."],
+  ["CRR / RRR", "Current and required run rate, runs per over."], ["NRR", "Net run rate: runs per over scored minus runs per over conceded."],
+  ["Free hit", "The ball after a no-ball; the batter can only be run out."], ["Super over", "One over each to settle a tie."],
+  ["Playing XI", "The players picked for one match, from the squad."], ["NodeCG", "The open-source broadcast-graphics framework the app is built on."],
+];
+$("#gloss").innerHTML = GLOSS.map(([t, d]) => `<div><b>${esc(t)}</b>${esc(d)}</div>`).join("");
+
+// ---------- practice scorer (the app's real engine)
+const NAMES = { f1: "Ali Raza", f2: "Usman Khan", f3: "Hamza Malik", f4: "Bilal Ahmed", f5: "Saad Iqbal", t1: "Zain Sheikh", t2: "Omer Butt", t3: "Talha Mirza", t4: "Fahad Qureshi", t5: "Imran Akhtar" };
+const SQUAD = { FAL: ["f1", "f2", "f3", "f4", "f5"], TIT: ["t1", "t2", "t3", "t4", "t5"] };
+const TEAM = { FAL: "Falcons", TIT: "Titans" };
+const fresh = () => ({ teams: ["FAL", "TIT"], toss: { winner: "FAL", decision: "bat" }, rules: { oversPerInnings: 2, playersPerSide: 5 }, events: [{ t: "openers", striker: "f1", nonStriker: "f2", bowler: "t5" }] });
+let pm = fresh();
+let mod = null;
+let wk = false;
+let msg = "Click here, then press 1, 4, W 0 or X.";
+const nm = (id) => NAMES[id] || "—";
+function apply(ev) {
+  const next = { ...pm, events: pm.events.concat([ev]) };
+  try { E.compute(next); pm = next; msg = ""; return true; } catch (e) { msg = `<span class="err">${esc(e.message)}</span>`; return false; }
+}
+function pDraw() {
+  const st = E.compute(pm);
+  const inn = st.innings[st.innings.length - 1];
+  const s = E.summary(st);
+  $("#pScore").innerHTML = `${TEAM[inn.batting]} ${s.runs}/${s.wickets}<small>${s.overs} of ${inn.maxOvers} overs</small>${st.innings.length > 0 && inn.freeHit ? '<span class="fh">FREE HIT</span>' : ""}`;
+  const bat = (id) => (id ? `${id === inn.striker ? "● " : ""}${esc(nm(id))} ${inn.batters[id].runs} (${inn.batters[id].balls})` : "—");
+  $("#pBats").innerHTML = `<div class="bt"><span>${bat(inn.striker)}</span><span>${bat(inn.nonStriker)}</span></div>`;
+  const bid = inn.bowler || inn.lastOverBowler;
+  const b = bid && inn.bowlers[bid];
+  $("#pBowl").innerHTML = b ? `<span>${esc(nm(bid))}</span><span>${b.wickets}-${b.runs} (${E.oversText(b.balls)})</span>` : "";
+  $("#pOver").innerHTML = s.thisOver.balls.map((x) => `<span class="pchip ${x.kind}">${x.kind === "dot" ? "•" : esc(x.label)}</span>`).join("");
+  let choose = "";
+  const n = st.needs;
+  if (st.result) {
+    msg = `<b>${esc(E.resultText(st.result, (id) => TEAM[id]))}</b>`;
+    choose = `<button class="btn" type="button" data-act="reset">New practice match</button>`;
+  } else if (wk) {
+    const kinds = [["bowled", "Bowled"], ["caught", "Caught"], ["lbw", "LBW"], ["run out", "Run out"]].filter(([k]) => {
+      const r = E.DISMISSALS[k];
+      return !(mod === "wd" && !r.onWide) && !(mod === "nb" && !r.onNoBall) && !(inn.freeHit && !r.onFreeHit);
+    });
+    msg = msg || `How out? Press 1–${kinds.length}.${inn.freeHit ? " It's a free hit, so only a run out is possible." : ""}`;
+    choose = kinds.map(([k, l], i) => `<button class="btn" type="button" data-wk="${k}">${i + 1} ${l}</button>`).join("");
+  } else if (n && n.what === "batter") {
+    msg = msg || "New batter: press a number.";
+    choose = E.availableBatters(st, SQUAD[inn.batting]).map((id, i) => `<button class="btn" type="button" data-bat="${id}">${i + 1} ${esc(nm(id))}</button>`).join("");
+  } else if (n && n.what === "bowler") {
+    msg = msg || "New over: pick the bowler.";
+    choose = E.bowlerOptions(st, SQUAD[inn.bowling]).filter((o) => !o.blocked).map((o, i) => `<button class="btn" type="button" data-bowl="${o.id}">${i + 1} ${esc(nm(o.id))}</button>`).join("");
+  } else if (n && n.what === "openers") {
+    if (apply({ t: "openers", striker: SQUAD[n.batting][0], nonStriker: SQUAD[n.batting][1], bowler: SQUAD[n.bowling][4] })) {
+      msg = `Innings break. ${TEAM[n.batting]} need ${inn.runs + 1}. Openers picked for you.`;
+      return pDraw();
+    }
+  } else if (n && n.what === "tie") {
+    choose = `<button class="btn" type="button" data-act="super">Start a super over</button>`;
+    msg = "It's a tie.";
+  }
+  $("#pMsg").innerHTML = msg || (mod ? `${{ wd: "Wide", nb: "No-ball", b: "Byes", lb: "Leg-byes" }[mod]}: now press the runs.` : "Press the runs, an extra, or X.");
+  $("#pChoose").innerHTML = choose;
+  $("#pPad").innerHTML = ["0", "1", "2", "3", "4", "6", "W", "N", "B", "L", "X", "U"].map((k) => `<button type="button" data-key="${k}" class="${k === "X" ? "wk" : ""}${({ W: "wd", N: "nb", B: "b", L: "lb" })[k] === mod ? " on" : ""}">${k}</button>`).join("");
+  const log = [];
+  for (const i2 of st.innings) for (const o of i2.overs) for (const x of o.balls) log.push(`${x.over} ${esc(nm(x.bowler))} to ${esc(nm(x.striker))}: ${esc(x.label)}`);
+  $("#pLog").innerHTML = log.slice(-6).reverse().join("<br>");
+}
+function pKey(k) {
+  const st = E.compute(pm);
+  const n = st.needs;
+  msg = "";
+  if (k === "U") { if (pm.events.length > 1) pm = { ...pm, events: pm.events.slice(0, -1) }; mod = null; wk = false; return pDraw(); }
+  if (st.result) return pDraw();
+  if (/^[1-9]$/.test(k)) {
+    const btns = document.querySelectorAll("#pChoose .btn");
+    if (wk || (n && n.what !== "ball")) { const b = btns[Number(k) - 1]; if (b) b.click(); return; }
+  }
+  if (n && n.what !== "ball") { msg = "Answer the question first."; return pDraw(); }
+  if ({ W: 1, N: 1, B: 1, L: 1 }[k]) { const m = { W: "wd", N: "nb", B: "b", L: "lb" }[k]; mod = mod === m ? null : m; return pDraw(); }
+  if (k === "X") { wk = true; return pDraw(); }
+  if (/^[0-7]$/.test(k)) {
+    const runs = Number(k);
+    const ev = { t: "ball", runs };
+    if (mod) ev.extra = mod;
+    if ((runs === 4 || runs === 6) && !(mod === "b" || mod === "lb")) ev.boundary = true;
+    if (apply(ev)) mod = null;
+  }
+  pDraw();
+}
+$("#prac").addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.key) pKey(t.dataset.key);
+  else if (t.dataset.wk) { const ev = { t: "ball", runs: 0, wicket: { kind: t.dataset.wk } }; if (mod) ev.extra = mod; wk = false; if (apply(ev)) mod = null; pDraw(); }
+  else if (t.dataset.bat) { apply({ t: "batter", batter: t.dataset.bat }); pDraw(); }
+  else if (t.dataset.bowl) { apply({ t: "bowler", bowler: t.dataset.bowl }); pDraw(); }
+  else if (t.dataset.act === "reset") { pm = fresh(); mod = null; wk = false; msg = "New match."; pDraw(); }
+  else if (t.dataset.act === "super") { apply({ t: "superOver" }); pDraw(); }
+});
+$("#prac").addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  let k = e.key.length === 1 ? e.key.toUpperCase() : e.key;
+  if (k === "Escape") { mod = null; wk = false; msg = "Cancelled."; pDraw(); e.preventDefault(); return; }
+  if (/^[0-9WNBLXU]$/.test(k)) { e.preventDefault(); pKey(k); }
+});
+pDraw();
+
+drawRoles();
+}
+</script>
+</body>
+</html>

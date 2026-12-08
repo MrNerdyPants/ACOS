@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Points table & fixtures</title>
+<link rel="stylesheet" href="css/panel.css">
+<style>
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+  td.q { box-shadow: inset 4px 0 0 var(--green); }
+  .form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+</style>
+</head>
+<body>
+  <div class="groups" id="groups"></div>
+  <div class="card" style="margin-top:12px">
+    <div class="row"><h3 class="grow">Results</h3><button id="resolve" class="small">Fill knockouts from the table</button></div>
+    <table id="results"><tbody></tbody></table>
+  </div>
+  <details class="card" style="margin-top:12px">
+    <summary><b>Tournament details and points</b></summary>
+    <div class="form" style="margin-top:10px" id="tform"></div>
+  </details>
+  <script src="../shared/engine.js"></script>
+  <script src="../shared/tournament.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    "use strict";
+    const Eng = window.CricketEngine;
+    const Tour = window.CricketTournament;
+    useReplicants(["standings", "teams", "matches", "tournament"], render);
+    let formBuilt = false;
+    function render() {
+      const groups = R.standings.value || {};
+      fill($("#groups"), Object.keys(groups).sort().map((g) => h("div", { class: "card" },
+        h("h2", {}, g ? `Group ${g}` : "Table"),
+        h("table", {}, h("thead", {}, h("tr", {}, ["#", "Team", "P", "W", "L", "T", "NR", "Pts", "NRR"].map((x, i) => h("th", { class: i > 1 ? "n" : "" }, x)))),
+          h("tbody", {}, groups[g].map((r, i) => h("tr", {},
+            h("td", { class: i < 2 && r.p ? "q" : "" }, r.pos), h("td", {}, tname(r.team)),
+            ...[r.p, r.w, r.l, r.t, r.nr].map((n) => h("td", { class: "n" }, n)), h("td", { class: "n" }, h("b", {}, r.pts)),
+            h("td", { class: "n" }, `${r.nrr >= 0 ? "+" : ""}${r.nrr.toFixed(3)}`))))))));
+      const ms = (R.matches.value || []).slice().sort((a, b) => (a.no || 0) - (b.no || 0));
+      fill($("#results tbody"), ms.map((m) => {
+        const st = Tour.safeCompute(m);
+        const scores = st ? st.innings.map((i) => `${(teamById(i.batting) || {}).short || ""} ${i.runs}/${i.wickets} (${Eng.oversText(i.balls, st.rules.ballsPerOver)})`).join("  ·  ") : "";
+        return h("tr", {}, h("td", { class: "muted" }, m.no), h("td", {}, m.title), h("td", {}, m.teams.map((t) => (t ? tname(t) : "TBD")).join(" v ")), h("td", { class: "muted" }, scores), h("td", {}, st && st.result ? Eng.resultText(st.result, tname) : ""));
+      }));
+      if (!formBuilt && R.tournament.value) buildForm();
+    }
+    function buildForm() {
+      formBuilt = true;
+      const t = R.tournament.value;
+      const f = (k, label) => h("label", {}, label, h("input", { id: `f_${k}`, value: t[k] || "" }));
+      const p = (k, label) => h("label", {}, label, h("input", { id: `p_${k}`, type: "number", min: 0, max: 10, value: (t.points || {})[k] ?? "" }));
+      fill($("#tform"), f("name", "Short name"), f("fullName", "Full name"), f("host", "Host line"), f("date", "Date"), f("venue", "Venue"), h("span"),
+        p("win", "Points for a win"), p("tie", "Points for a tie"), p("noResult", "Points for no result"),
+        h("div", { class: "row", style: { gridColumn: "1 / -1" } }, h("button", { class: "go", onclick: async () => {
+          const data = {};
+          for (const k of ["name", "fullName", "host", "date", "venue"]) data[k] = $(`#f_${k}`).value;
+          data.points = { win: Number($("#p_win").value), tie: Number($("#p_tie").value), noResult: Number($("#p_noResult").value) };
+          await send("tournament:save", data);
+          toast("Saved.", "ok");
+        } }, "Save")));
+    }
+    $("#resolve").onclick = async () => {
+      const res = await send("tournament:resolve");
+      toast(res.filled.length ? `Filled: ${res.filled.join(", ")}` : "Nothing to fill yet: a group still has matches to play.", res.filled.length ? "ok" : "");
+    };
+  </script>
+</body>
+</html>
