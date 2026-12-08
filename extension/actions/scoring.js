@@ -88,6 +88,15 @@ module.exports = function scoringActions({ store, publisher, handle }) {
   handle("score:delete", (data) => mutateEvents(data, (evs) => evs.splice(at(evs, data.index), 1)));
 
   handle("air:flush", () => publisher.flushAir());
+
+  // The scorer's air controls: delay (ms) and Hold air (freezes what viewers see).
+  handle("settings:set", (data) => {
+    const s = { ...plain(store.settings.value) };
+    if (data.airDelayMs != null) s.airDelayMs = clamp(data.airDelayMs, 0, 10000, 1500) | 0;
+    if (data.hold != null) s.hold = !!data.hold;
+    store.settings.value = s;
+    return s;
+  });
 };
 
 module.exports.cleanEvent = cleanEvent;

@@ -1,5 +1,6 @@
-/* On air: the graphics operator's console. Everything here writes the `graphics` replicant;
-   every copy of the overlay (main PC, backup PC, this preview) follows it at once. */
+/* On air: the presenter's console. Every button sends an action (graphics:set, ticker:*) and
+   the server updates the `graphics` and `ticker` replicants; every copy of the overlay (main PC,
+   backup PC, this preview) follows them at once. */
 "use strict";
 
 useReplicants(["graphics", "ticker", "air", "teams", "matches", "liveMatchId", "standings"], render);
@@ -13,32 +14,21 @@ new ResizeObserver(fit).observe($("#monitor"));
 
 const G = () => R.graphics.value;
 const A = () => R.air.value || {};
-const token = () => `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+const setGraphics = (patch) => send("graphics:set", patch).catch(() => {});
 
+// Clicking the graphic that's on air takes it off; anything else replaces it.
 function showLower(spec) {
   const g = G();
   const same = g.lower && g.lower.type === spec.type && (g.lower.id || g.lower.who || g.lower.title) === (spec.id || spec.who || spec.title);
-  if (same) {
-    g.lower = null;
-    return;
-  }
-  const secs = Number((g.autoHide && g.autoHide.lower) || 0);
-  g.lower = { ...spec, token: token(), until: secs ? Date.now() + secs * 1000 : null };
+  setGraphics({ lower: same ? null : spec });
 }
 function showCard(spec) {
   const g = G();
   const same = g.card && g.card.type === spec.type && (g.card.innings || 0) === (spec.innings || 0) && (g.card.team || "") === (spec.team || "") && (g.card.group || "") === (spec.group || "");
-  if (same) {
-    g.card = null;
-    return;
-  }
-  const secs = Number((g.autoHide && g.autoHide.card) || 0);
-  g.card = { ...spec, token: token(), until: secs ? Date.now() + secs * 1000 : null, pom: $("#pom").value || null };
+  setGraphics({ card: same ? null : { ...spec, pom: $("#pom").value || null } });
 }
 function takeAllOff() {
-  const g = G();
-  g.lower = null;
-  g.card = null;
+  setGraphics({ lower: null, card: null });
 }
 
 const LOWERS = [
@@ -153,12 +143,12 @@ async function addTicker(text) {
 // Keeps the "drops in" countdowns moving.
 setInterval(() => R.ticker && R.ticker.value && (R.ticker.value.items || []).some((i) => i.expiresAt) && renderTicker(), 1000);
 
-$("#tBug").onclick = () => { G().scorebug = G().scorebug === false; };
-$("#tBrand").onclick = () => { G().brand = G().brand === false; };
-$("#tFlash").onclick = () => { G().flashes = G().flashes === false; };
+$("#tBug").onclick = () => setGraphics({ scorebug: G().scorebug === false });
+$("#tBrand").onclick = () => setGraphics({ brand: G().brand === false });
+$("#tFlash").onclick = () => setGraphics({ flashes: G().flashes === false });
 $("#offAll").onclick = takeAllOff;
-$("#ahLower").onchange = (e) => { G().autoHide = { ...(G().autoHide || {}), lower: Number(e.target.value) }; };
-$("#ahCard").onchange = (e) => { G().autoHide = { ...(G().autoHide || {}), card: Number(e.target.value) }; };
+$("#ahLower").onchange = (e) => setGraphics({ autoHide: { lower: Number(e.target.value) } });
+$("#ahCard").onchange = (e) => setGraphics({ autoHide: { card: Number(e.target.value) } });
 $("#showPlayer").onclick = () => {
   const id = $("#anyPlayer").value;
   if (!id) return toast("Pick a player first.");

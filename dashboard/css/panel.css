@@ -111,3 +111,9 @@ dialog::backdrop { background: #000a; }
 .pick.sel { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Covers a panel the signed-in role may not use (common.js). */
+.role-lock { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #0f1724f2; padding: 24px; text-align: center; }
+.role-lock > div { max-width: 460px; background: var(--s1); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+.role-lock p { color: var(--muted); margin: 8px 0 16px; }
+.role-lock a.btn { display: inline-block; text-decoration: none; }

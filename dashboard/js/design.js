@@ -23,7 +23,7 @@ function sync() {
   // Rebuild the controls only when the draft changes from outside (load preset, revert,
   // another device). Our own pushes echo back and are ignored, so typing is never interrupted.
   const json = JSON.stringify(incoming);
-  if (json === lastPushed) return showDiff();
+  if (pushed.includes(json)) return showDiff();
   if (!draft || json !== JSON.stringify(draft)) {
     draft = clone(incoming);
     build();
@@ -36,10 +36,13 @@ function change(path, value) {
   clearTimeout(pushTimer);
   pushTimer = setTimeout(push, 120);
 }
-let lastPushed = null;
+// The server stores Th.normalize(draft); we remember the last few we sent so their echoes are
+// recognised even if they arrive after a newer edit.
+const pushed = [];
 function push() {
-  lastPushed = JSON.stringify(draft);
-  R.themeDraft.value = clone(draft);
+  pushed.push(JSON.stringify(Th.normalize(clone(draft))));
+  if (pushed.length > 20) pushed.shift();
+  send("theme:draft", { theme: draft }, { quiet: true }).catch(() => {});
   if ($("#liveEdit").checked) send("theme:apply", { theme: draft, syncDraft: false }, { quiet: true }).catch(() => {});
   showDiff();
 }

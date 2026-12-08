@@ -6,9 +6,8 @@
  * and graphic share. A change made anywhere reaches everyone within milliseconds. The ones
  * marked "saved" are written to db/ and survive a restart; the others are rebuilt at start.
  *
- * The server is the only writer for everything except `graphics` (the On air panel switches
- * lower thirds and cards directly) and `themeDraft`/`settings` (written by their panels).
- * Everything else changes through the actions in actions/*.js, which validate first.
+ * Only the server writes them. Panels ask for changes through actions (actions/*.js), which
+ * check the signed-in role (roles.js) and validate the input first.
  */
 const Themes = require("../shared/themes.js");
 const seed = require("./seed.js");

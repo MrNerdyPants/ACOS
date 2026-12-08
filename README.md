@@ -17,7 +17,7 @@ This project adds the cricket parts:
 
 > How the cameras reach the switcher, where the overlay is added, and how the stream gets to YouTube: **[docs/BROADCAST-GUIDE.md](docs/BROADCAST-GUIDE.md)**.
 >
-> **For developers:** how the code is organised and where new features plug in: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. The HTTP API (scores, live stream, ticker): **[docs/API.md](docs/API.md)**.
+> **For developers:** how the code is organised and where new features plug in: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. The HTTP API (scores, live stream, ticker): **[docs/API.md](docs/API.md)**. Installing on a server: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 >
 > **Crew handbook (roles, set-up, scoring, presenting, match-day runbook):** [docs/ASL-Cricket-Crew-Handbook.html](docs/ASL-Cricket-Crew-Handbook.html), interactive, or [the PDF](docs/ASL-Cricket-Crew-Handbook.pdf) for print.
 > - **To rebuild it** after editing `docs/handbook/template.html`: run `python docs/handbook/build.py`.
@@ -27,27 +27,44 @@ This project adds the cricket parts:
 
 ```bash
 npm install          # once; needs Node.js 20 or newer
-npm run setup        # once; turns on the dashboard login and prints the password (shown once)
+npm run setup        # once; turns on the login and prints one password per role (shown once)
 npm start            # every time
 ```
 
-Open **http://localhost:9090**. From a tablet on the same network, use `http://<this-pc-ip>:9090`.
+Open **http://localhost:9090** and sign in with a role's username and password. From a tablet on the same network, use `http://<this-pc-ip>:9090`.
+
+| Role (username) | Uses |
+|---|---|
+| `admin` | Everything, including backups, reset and API keys |
+| `scorer` | Scorer panel |
+| `presenter` | On air panel: lower thirds, cards, ticker |
+| `editor` | Matches, Teams & players, Design studio |
+
+All roles can view the Points table. The server refuses anything outside a role.
 
 Other setup options:
-- `npm run setup -- --password "your own password"` sets a password you choose instead of a generated one.
+- `npm run setup -- --reset scorer` gives one role a new password; add `--password "…"` to choose it yourself.
+- `npm run setup -- --reset all` gives every role a new password.
+- `npm run setup -- --status` lists the accounts.
 - `npm run setup -- --no-login` turns the login off. Use it only for local development.
+
+Restart the app after any change.
+
+**Installing on a server or a venue PC** (passwords, HTTPS, keeping it running, firewall): **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
 ## What's in the dashboard
 
-| Tab | Who uses it | What it does |
+| Tab | Role that can use it | What it does |
 |---|---|---|
-| **Scorer** | Scorer | Ball-by-ball entry from the keyboard (see the keys below). Asks for the new batter and the next bowler with numbered choices. The ball log can edit, insert or delete any earlier entry. Also: air delay, Hold air, and tools for retire, penalty, revised target, end of innings and result. |
-| **On air** | Graphics operator | A live program monitor and one-click graphics: <ul><li>lower thirds: striker, non-striker, bowler, partnership, chase, toss, any player, custom message</li><li>full-screen cards: intro, toss, batting and bowling cards per innings, summary, result with player of the match, points table, playing XI, coming up, leaders</li><li>the ticker queue: messages that **repeat** or play **once**, play next, remove, speed; messages from other programs show where they came from</li><li>the brand mark, flashes on or off, and **TAKE ALL OFF**</li></ul>Keyboard too. |
-| **Matches** | Tournament lead | Fixtures, teams, start time, toss, playing XI and rules (overs, players per side, wides and no-balls, free hit, bowler quota, consecutive overs, last man stands, super over). Also: go live, fill the knockouts from the table. |
-| **Teams & players** | Comms / Tournament | Team names, scorebug codes, three colours and logo. Squads with photos, roles, captain and keeper. Paste a whole squad at once. |
-| **Design studio** | Graphics operator | The whole look, edited live on a draft with a preview: <ul><li>3 scorebug skins and their position and size</li><li>14 colours, fonts (including uploaded ones), corners, opacity, shadow and motion</li><li>flash texts and milestones, what the scorebug shows, the brand mark, card background, and custom CSS</li></ul>Save, load, export and import designs, then **Apply to air**. |
-| **Tournament** | Everyone | Points table with net run rate, results, points for a win, tie and no result. **Backup & settings**: download or restore a backup, copy source and screen URLs, API keys, add sample squads, reset. |
-| **Assets** (NodeCG) | Comms | Upload team logos, player photos, brand marks, backgrounds and fonts. They appear in the pickers straight away. |
+| **Scorer** | `scorer` | Ball-by-ball entry from the keyboard (see the keys below). Asks for the new batter and the next bowler with numbered choices. The ball log can edit, insert or delete any earlier entry. Also: air delay, Hold air, and tools for retire, penalty, revised target, end of innings and result. |
+| **On air** | `presenter` | A live program monitor and one-click graphics: <ul><li>lower thirds: striker, non-striker, bowler, partnership, chase, toss, any player, custom message</li><li>full-screen cards: intro, toss, batting and bowling cards per innings, summary, result with player of the match, points table, playing XI, coming up, leaders</li><li>the ticker queue: messages that **repeat** or play **once**, play next, remove, speed; messages from other programs show where they came from</li><li>the brand mark, flashes on or off, and **TAKE ALL OFF**</li></ul>Keyboard too. |
+| **Matches** | `editor` | Fixtures, teams, start time, toss, playing XI and rules (overs, players per side, wides and no-balls, free hit, bowler quota, consecutive overs, last man stands, super over). Also: go live, fill the knockouts from the table. |
+| **Teams & players** | `editor` | Team names, scorebug codes, three colours and logo. Squads with photos, roles, captain and keeper. Paste a whole squad at once. |
+| **Design studio** | `editor` | The whole look, edited live on a draft with a preview: <ul><li>3 scorebug skins and their position and size</li><li>14 colours, fonts (including uploaded ones), corners, opacity, shadow and motion</li><li>flash texts and milestones, what the scorebug shows, the brand mark, card background, and custom CSS</li></ul>Save, load, export and import designs, then **Apply to air**. |
+| **Tournament** | everyone views; `editor` changes | Points table with net run rate, results, points for a win, tie and no result. **Backup & settings** (`admin`): download or restore a backup, copy source and screen URLs, API keys, add sample squads, reset. |
+| **Assets** (NodeCG) | any signed-in role | Upload team logos, player photos, brand marks, backgrounds and fonts. They appear in the pickers straight away. |
+
+`admin` can use every tab.
 
 ### Scorer keys
 
@@ -122,6 +139,7 @@ extension/publisher.js  live → air delay → air; points table and stats
 extension/ticker.js     the ticker queue and its clock
 extension/feed.js       live events for the API stream
 extension/apikeys.js    API keys for programs that write
+extension/roles.js      who may open which panel and run which action
 extension/backups.js    backup files
 extension/actions/      what the dashboard can ask the server to do, one file per area
 extension/api/          HTTP API, live stream, standalone screens, public media
@@ -129,9 +147,9 @@ extension/seed.js       ASL 2027 first-run data
 dashboard/              the consoles (plain HTML, CSS, JS)
 graphics/               overlay.html, bigscreen.html
 screens/                standalone screens (TVs, phones), built on the public API
-scripts/setup.mjs       writes cfg/nodecg.json (login, port)
-tests/                  npm test: engine, tournament, and the whole server on a NodeCG stand-in
-docs/                   architecture, API, broadcast guide, crew handbook
+scripts/setup.mjs       writes cfg/nodecg.json: role passwords, host, port
+tests/                  npm test: engine, tournament, roles, and the whole server on a NodeCG stand-in
+docs/                   architecture, API, deployment, broadcast guide, crew handbook
 ```
 
 Saved data lives in `db/` (NodeCG's database), uploads in `assets/` and backups in `backups/`. Copy those three folders to move everything to another PC, or use **Download a backup**.
@@ -157,7 +175,8 @@ Saved data lives in `db/` (NodeCG's database), uploads in `assets/` and backups 
 
 ## Security notes
 
-- **Logins.** `npm run setup` turns on NodeCG's login and stores only an HMAC of the password in `cfg/nodecg.json`, which is git-ignored. Graphics use a per-install key in their URL; treat it like a password.
+- **Logins and roles.** `npm run setup` turns on NodeCG's login with one account per role and stores only an HMAC of each password in `cfg/nodecg.json`, which is git-ignored. Every dashboard action is checked on the server against the role (`extension/roles.js`), and refused if it doesn't come from the app's own dashboard. Graphics use a per-install key in their URL; treat it like a password.
+- **On a server.** Use HTTPS through a reverse proxy, and keep the dashboard to the venue's address: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Network.** The server listens on port 9090 on every network interface so tablets can connect. Keep it on the production LAN, not guest Wi-Fi.
 - **Public data.** Reading `/asl-cricket/api/*` and the screens needs no login; they show what's on air, fixtures, squads and tables.
 - **Writing through the API** (the ticker) needs an API key. Only a hash of each key is stored, a key can remove only its own messages, each key is limited to 120 changes a minute, and revoking a key stops it at once. The operator sees every API message, marked with the key's name, and can remove it or switch the ticker off.

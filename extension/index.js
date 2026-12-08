@@ -10,9 +10,10 @@
  *   ticker.js      the ticker queue and its playback clock
  *   feed.js        live events (ball, status, …) for the API's stream
  *   apikeys.js     keys for programs that write through the API
+ *   roles.js       who may open which panel and run which action
  *   backups.js     backup files
  *   actions/       what the dashboard panels can ask the server to do
- *   api/           HTTP API, standalone screens and public media
+ *   api/           HTTP API, live stream, screens, media, and the role-checked action route
  *
  * Data flows one way: an action changes stored data → publisher rebuilds live and air →
  * graphics, screens and the feed follow air.
@@ -45,7 +46,7 @@ module.exports = function (nodecg) {
   });
 
   const ctx = { nodecg, log, store, views, publisher, ticker, feed, apiKeys, backups, shapes };
-  registerActions(ctx);
+  ctx.actions = registerActions(ctx);
   mountHttp(ctx);
 
   log.info("ASL cricket ready: %d teams, %d matches, live match %s. API and screens at /asl-cricket/api/v1 and /asl-cricket/screens",

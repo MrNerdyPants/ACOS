@@ -246,9 +246,9 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
       <div>
         <ol class="steps">
           <li>On the Graphics &amp; Stream PC, open a terminal in <code>ASL\cricket-overlay</code>.</li>
-          <li>First time only: run <code>npm install</code>, then <code>npm run setup</code>. Setup turns the dashboard login on and prints the password once. Keep it in the password manager; it is not stored anywhere.</li>
+          <li>First time only: run <code>npm install</code>, then <code>npm run setup</code>. Setup turns the login on and prints one password per role (<b>admin</b>, <b>scorer</b>, <b>presenter</b>, <b>editor</b>), once. Keep them in the password manager; they are not stored anywhere. Give each person only their own role's password. Lost one? <code>npm run setup -- --reset scorer</code>, then restart.</li>
           <li>Every time: run <code>npm start</code> and leave the window open.</li>
-          <li>Open the dashboard at <code>http://localhost:9090</code>, or <code>http://&lt;this PC's address&gt;:9090</code> from a tablet on the production network. Log in as <b>asl</b>.</li>
+          <li>Open the dashboard at <code>http://localhost:9090</code>, or <code>http://&lt;this PC's address&gt;:9090</code> from a tablet on the production network. Sign in with your role's username and password. Each person sees and can change only their own work; the admin can do everything.</li>
           <li>Give the PC a fixed network address, keep it on the UPS, and turn off sleep.</li>
         </ol>
       </div>
@@ -507,7 +507,7 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
     <div class="timeline">
       <div class="t">T−14 days</div><div class="w"><p>Squads in: teams, codes, colours and squads entered. Logos and photos uploaded.</p><p class="by">Tournament lead, Comms</p></div>
       <div class="t">T−7 days</div><div class="w"><p>Dry run: a full practice match scored and streamed to an unlisted test event. Look approved and locked. Backup and restore tried once.</p><p class="by">Everyone</p></div>
-      <div class="t">T−1 day</div><div class="w"><p>PCR set up: app password set, fixed address, firewall, OBS on the main PC and the backup laptop, YouTube events created.</p><p class="by">App admin, Stream engineer</p></div>
+      <div class="t">T−1 day</div><div class="w"><p>PCR set up: role passwords set, fixed address, firewall, OBS on the main PC and the backup laptop, YouTube events created.</p><p class="by">App admin, Stream engineer</p></div>
       <div class="t">Morning</div><div class="w"><p>Morning checklist below, before the gates open.</p><p class="by">App admin, Graphics operator</p></div>
       <div class="t">Each match</div><div class="w"><p>Ten minutes before: the pre-match checklist. After: the between-matches checklist.</p><p class="by">Scorer, Graphics operator</p></div>
       <div class="t">Final</div><div class="w"><p>Overs set to 5 before the walk-out; intro and toss during it.</p><p class="by">Tournament lead, Graphics operator</p></div>
@@ -887,7 +887,9 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
       if (w.credit) bw.wickets += 1;
       inn.fow.push({ n: inn.wickets, runs: inn.runs, balls: inn.balls, batter: w.outId, partnership: inn.partnership.runs });
       inn.partnership = { runs: 0, balls: 0 };
+      entry.outId = w.outId;
     }
+    entry.score = { runs: inn.runs, wickets: inn.wickets, balls: inn.balls }; // the score after this ball
 
     // Strike: odd runs actually run swap ends; boundaries aren't run.
     const ran = boundary ? 0 : runs;
@@ -1215,18 +1217,18 @@ if (printing) document.documentElement.dataset.theme = "light";
 const ROLES = [
   { id: "all", name: "Everyone" },
   { id: "admin", name: "App admin", who: "DTS IT (the app's owner)", where: "Graphics & Stream PC", when: "Set-up week, match-day morning, close-down",
-    job: ["Install and start the app; set and keep the dashboard password", "Fixed network address, firewall, UPS, no sleep", "Backups during the day; restore if a PC fails", "On call all day for the crew"] },
-  { id: "lead", name: "Tournament lead", who: "DTS Tournament role", where: "Any dashboard, off the desk", when: "Weeks before, and between matches",
+    signIn: "admin", job: ["Install and start the app; make the role passwords and give each person only theirs", "Fixed network address, firewall, UPS, no sleep", "Backups during the day; restore if a PC fails", "On call all day for the crew"] },
+  { id: "lead", name: "Tournament lead", who: "DTS Tournament role", where: "Any dashboard, off the desk", when: "Weeks before, and between matches", signIn: "editor",
     job: ["Teams, codes, colours and squads", "Fixtures, rules and playing XIs", "Puts each match live; toss information to the scorer", "Fills the knockouts; signs off every result against the official book"] },
-  { id: "scorer", name: "Scorer and relief scorer", who: "Two people who swap every four matches", where: "Scorer screen, with a clear view of the square", when: "Every ball of every match",
+  { id: "scorer", name: "Scorer and relief scorer", who: "Two people who swap every four matches", where: "Scorer screen, with a clear view of the square", when: "Every ball of every match", signIn: "scorer",
     job: ["Toss, openers and bowler at the start", "One key per ball; next batter and bowler when asked", "Fixes mistakes in the ball log", "The relief scorer checks the ball log against the official scorebook"] },
-  { id: "gfx", name: "Graphics operator", who: "DTS Production crew", where: "On air screen, beside the director", when: "All day",
+  { id: "gfx", name: "Graphics operator", who: "DTS Production crew", where: "On air screen, beside the director", when: "All day", signIn: "presenter",
     job: ["Lower thirds, full-screen cards and the ticker on the director's call", "Keeps house rules: no prize values, Abacus branding only", "TAKE ALL OFF when in doubt", "Watches the program monitor"] },
-  { id: "dir", name: "Production director", who: "Telecast vendor with DTS Production", where: "Video switcher in the production tent", when: "All day",
+  { id: "dir", name: "Production director", who: "Telecast vendor with DTS Production", where: "Video switcher in the production tent", when: "All day", signIn: "none",
     job: ["Cuts between the five cameras", "Calls graphics: when a card can go up, for example after a replay", "Decides when the scorebug comes off (awards, speeches)"] },
-  { id: "stream", name: "Stream engineer", who: "Telecast vendor", where: "OBS, YouTube Control Room, bonding router", when: "All day",
+  { id: "stream", name: "Stream engineer", who: "Telecast vendor", where: "OBS, YouTube Control Room, bonding router", when: "All day", signIn: "none (the admin gives OBS the overlay address)",
     job: ["OBS on the main PC and the backup laptop", "Stream health, dropped frames, SIMs", "Keeps the backup streaming all day; records locally"] },
-  { id: "comms", name: "Comms and design", who: "CC&B with DTS Comms", where: "Assets tab and Design studio", when: "Before the event; ticker wording on the day",
+  { id: "comms", name: "Comms and design", who: "CC&B with DTS Comms", where: "Assets tab and Design studio", when: "Before the event; ticker wording on the day", signIn: "editor",
     job: ["Logos, photos and brand marks", "Approves the on-air look at the dry run", "Approves ticker messages and the YouTube title and description"] },
 ];
 const roleName = (id) => (ROLES.find((r) => r.id === id) || {}).name || id;
@@ -1239,7 +1241,7 @@ function drawRoles() {
   if (!r || r.id === "all") {
     box.innerHTML = `<div><h3>Everyone</h3><p>The whole handbook is shown. Pick a role above to see that person's job and the sections that are theirs.</p></div><div class="meta"><div><b>Sections</b><span>11, from the crew to references</span></div><div><b>Roles</b><span>7, two to four people at the desk</span></div></div>`;
   } else {
-    box.innerHTML = `<div><h3>${esc(r.name)}</h3><ul>${r.job.map((j) => `<li>${esc(j)}</li>`).join("")}</ul></div><div class="meta"><div><b>Who</b><span>${esc(r.who)}</span></div><div><b>Where</b><span>${esc(r.where)}</span></div><div><b>When</b><span>${esc(r.when)}</span></div></div>`;
+    box.innerHTML = `<div><h3>${esc(r.name)}</h3><ul>${r.job.map((j) => `<li>${esc(j)}</li>`).join("")}</ul></div><div class="meta"><div><b>Who</b><span>${esc(r.who)}</span></div><div><b>Where</b><span>${esc(r.where)}</span></div><div><b>When</b><span>${esc(r.when)}</span></div><div><b>Signs in as</b><span>${esc(r.signIn)}</span></div></div>`;
   }
   document.querySelectorAll("section.sec").forEach((s) => {
     const rs = (s.dataset.roles || "").split(" ");
@@ -1258,7 +1260,7 @@ $("#roles").addEventListener("click", (e) => {
   store.set("asl-hb-role", role);
   drawRoles();
 });
-$("#roleCards").innerHTML = ROLES.filter((r) => r.id !== "all").map((r) => `<div class="card"><h4>${esc(r.name)}</h4><div class="who">${esc(r.who)} · ${esc(r.where)}</div><ul>${r.job.map((j) => `<li>${esc(j)}</li>`).join("")}</ul></div>`).join("");
+$("#roleCards").innerHTML = ROLES.filter((r) => r.id !== "all").map((r) => `<div class="card"><h4>${esc(r.name)}</h4><div class="who">${esc(r.who)} · ${esc(r.where)} · signs in as ${esc(r.signIn)}</div><ul>${r.job.map((j) => `<li>${esc(j)}</li>`).join("")}</ul></div>`).join("");
 
 // ---------- responsibility matrix
 const COLS = [["admin", "Admin"], ["lead", "Lead"], ["scorer", "Scorer"], ["gfx", "Graphics"], ["dir", "Director"], ["stream", "Stream"], ["comms", "Comms"]];

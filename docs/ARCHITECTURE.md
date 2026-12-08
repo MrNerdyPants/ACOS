@@ -5,7 +5,7 @@ This is for developers who will change or extend the app. It explains:
 - the decisions behind them
 - where new features plug in
 
-For using the app on the day, see the [crew handbook](ASL-Cricket-Crew-Handbook.html). For the HTTP API, see [API.md](API.md).
+For using the app on the day, see the [crew handbook](ASL-Cricket-Crew-Handbook.html). For the HTTP API, see [API.md](API.md). To install it on a server, with passwords per role, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## In one paragraph
 
@@ -20,14 +20,14 @@ Other programs, for example a future AI commentary service, read the API, listen
 
 ```mermaid
 flowchart LR
-  subgraph Dashboard["Dashboard (NodeCG, login)"]
+  subgraph Dashboard["Dashboard (NodeCG login, one per role)"]
     Scorer[Scorer panel]
     OnAir[On air panel]
     Setup[Matches · Teams · Design · Settings]
   end
 
   subgraph Server["Server: extension/"]
-    Actions[actions/*<br/>validate every change]
+    Actions[actions/*<br/>role check, then<br/>validate every change]
     Store[(store.js<br/>replicants, saved to db/)]
     Engine[[shared/engine.js<br/>replays a match]]
     Publisher[publisher.js<br/>live → air delay → air]
@@ -37,7 +37,7 @@ flowchart LR
   end
 
   Scorer -- send('score') --> Actions
-  OnAir -- send('ticker:add')… --> Actions
+  OnAir -- send('graphics:set'), send('ticker:add')… --> Actions
   Setup --> Actions
   Actions --> Store
   Actions -. checks with .-> Engine
@@ -52,14 +52,13 @@ flowchart LR
   API --> Others[Other programs<br/>website · vMix · AI service]
   Others -- POST /ticker with key --> API
   API --> Ticker
-  OnAir -- writes graphics --> Store
 ```
 
 Three rules hold everywhere:
 
 1. **One source of truth.** A match is stored only as its list of scoring entries. Every number (score, figures, strike, rates, result) is recalculated from that list by `shared/engine.js`. Nothing can drift out of step, and fixing a ball from three overs ago fixes everything after it.
 2. **Data flows one way.** A change goes in through an action and lands in stored state. The publisher rebuilds the views, and the screens follow. Graphics and screens never write match data.
-3. **The server checks everything.** Panels send requests and the server validates them before storing anything. A panel with a bug, or two tablets at once, can't store an impossible match.
+3. **The server checks everything.** Panels send requests (`POST /asl-cricket/actions/<name>`). The server first checks the signed-in role (`extension/roles.js`), then validates the request before storing anything. A panel with a bug, two tablets at once, or a person in the wrong role can't store an impossible match or change something that isn't theirs.
 
 ## Folder map
 
@@ -75,9 +74,10 @@ Three rules hold everywhere:
 | `extension/ticker.js` | The ticker queue and its playback clock. |
 | `extension/feed.js` | Turns air updates into events (`ball`, `status`, …) for the live stream. |
 | `extension/apikeys.js` | API keys for programs that write through the API. |
+| `extension/roles.js` | The roles (admin, scorer, presenter, editor): which panels each may open and which actions each may run. |
 | `extension/backups.js` | Backup snapshots and the automatic backup files. |
 | `extension/actions/` | What the dashboard can ask the server to do: one file per area (scoring, matches, teams, design, graphics, data). |
-| `extension/api/index.js` | HTTP routes: API v1, the live stream, version-0 routes, standalone screens, public media. |
+| `extension/api/index.js` | HTTP routes: API v1, the live stream, version-0 routes, standalone screens, public media, and the role-checked dashboard actions (`/actions/<name>`, `/me`). |
 | `extension/api/public.js` | The public JSON shapes. This is the contract other programs rely on. |
 | `dashboard/` | The operator consoles (plain HTML, CSS and JS, no build step). |
 | `graphics/` | `overlay.html` (OBS browser source) and `bigscreen.html`. |
@@ -96,10 +96,10 @@ All state lives in **NodeCG Replicants** (`extension/store.js`). A replicant is 
 | `matches` | yes | actions/matches, actions/scoring | Fixtures, rules, toss, playing XI, and the **list of scoring entries** |
 | `tournament` | yes | actions/matches | Name, venue, points for a win, tie and no result, default rules |
 | `liveMatchId` | yes | actions/matches | The match the scorer and graphics follow |
-| `theme`, `themeDraft`, `themePresets` | yes | actions/design | The on-air look, the Design studio's draft, saved designs |
-| `graphics` | yes | On air panel (directly) | Which lower third or card is on air, toggles, auto-hide times |
+| `theme`, `themeDraft`, `themePresets` | yes | actions/design (Editor) | The on-air look, the Design studio's draft, saved designs |
+| `graphics` | yes | actions/graphics (Presenter) | Which lower third or card is on air, toggles, auto-hide times |
 | `ticker` | yes | ticker.js only | On/off, speed, the queue, what's crawling now, saved messages |
-| `settings` | yes | Scorer panel | Air delay and Hold air |
+| `settings` | yes | actions/scoring (Scorer) | Air delay and Hold air |
 | `apiKeys` | yes | apikeys.js | Key names and SHA-256 hashes (never the keys themselves) |
 | `live` | no | publisher | The live match view, updated at once (the scorer's screen) |
 | `air` | no | publisher | The same view after the air delay: what graphics, screens and the API show |
@@ -139,7 +139,8 @@ sequenceDiagram
   participant O as Overlay (OBS)
   participant F as feed.js → /api/v1/stream
   participant X as Screens / other programs
-  S->>A: send("score", { event: {t:"ball", runs:4, boundary:true}, expectSeq: 17 })
+  S->>A: send("score", {…}) = POST /asl-cricket/actions/score { event: {t:"ball", runs:4, boundary:true}, expectSeq: 17 }
+  A->>A: signed in as a role that may score? (roles.js)
   A->>A: cleanEvent(): copy only allowed fields, check values
   A->>A: expectSeq still 17? (else "changed on another device")
   A->>E: compute(match with the new entry)
@@ -225,11 +226,15 @@ The screens use only the public API and its stream, with no NodeCG code. They up
 
 | What | Who can use it |
 |---|---|
-| Dashboard and graphics | NodeCG login when it's on (`npm run setup`). Graphics use the per-install `?key=`. |
+| Dashboard panels | NodeCG login, one account per role (`npm run setup`, see [DEPLOYMENT.md](DEPLOYMENT.md)). Each panel checks `GET /asl-cricket/me` and covers itself if it isn't for that role. |
+| Dashboard actions | `POST /asl-cricket/actions/<name>`: refused unless the signed-in role may run that action (`roles.js`), and unless it comes from the app's own dashboard (a custom header that other websites can't send, plus an Origin check). |
+| OBS graphics | NodeCG login, or the per-install `?key=` in the address. |
 | API reads, screens, media | Anyone who can reach the server on the network. They show only what's on air, plus fixtures, squads and tables, which are public on the stream anyway. |
 | API writes (ticker) | Programs holding an API key. Only a SHA-256 hash is stored. Keys can be revoked at once. Limit: 120 changes a minute per key. A key can remove only the messages it added. |
 
-Keep the server on the production LAN, not guest Wi-Fi. If the API ever has to be reachable from the internet, put it behind a reverse proxy that allows only `GET` on `/asl-cricket/api/v1/*` and `/asl-cricket/screens/*`.
+Keep the server on the production LAN, not guest Wi-Fi. On a server, use HTTPS through a reverse proxy, and keep the dashboard to the venue's address. [DEPLOYMENT.md](DEPLOYMENT.md) has a ready proxy configuration.
+
+The roles have limits. Every signed-in role can still open NodeCG's own tabs (Graphics, Mixer, Assets, Settings). Someone technical with any role's password could also change on-air state from the browser's developer tools, because NodeCG lets any signed-in browser write shared state. Roles prevent mistakes and casual misuse; passwords should go only to the people who need them.
 
 ## How to extend it
 
@@ -266,7 +271,13 @@ A worked example is in [API.md → Example: a commentary service](API.md#example
 
 1. Pick the file in `extension/actions/` for the area and add `handle("area:verb", (data) => { … })`.
 2. Validate everything, and throw `fail("CODE", "A plain sentence the operator can act on.")` for anything they can fix.
-3. Call it from the panel with `send("area:verb", data)`. `send` shows the error message as a toast.
+3. Give the right roles access in `extension/roles.js` (`"area:*"` covers the whole area). Admin can always run it.
+4. Call it from the panel with `send("area:verb", data)`. `send` shows the error message as a toast.
+5. Panels never write replicants directly. Everything goes through an action, so the role check can't be skipped.
+
+### Add a role, or change what a role can do
+
+Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`, or `*`) and its `actions` (names, `area:*`, or `*`). The username is the role's key. Run `npm run setup -- --reset all` to create the account, or add one by hand to `cfg/nodecg.json`, then restart.
 
 ### Add a graphic (lower third or card)
 
@@ -295,13 +306,14 @@ A worked example is in [API.md → Example: a commentary service](API.md#example
 
 - `tests/engine.test.js`: the Laws. Strike, extras, free hits, every dismissal, all out, chases, ties, super overs, last man stands, retirements, revised targets, editing history.
 - `tests/tournament.test.js`: points, net run rate, knockout slots, statistics, themes.
-- `tests/server.test.js`: the whole server on `tests/helpers/fake-nodecg.js`, a stand-in for NodeCG with the same replicant behaviour, a real Express app and gzip. It covers:
+- `tests/server.test.js`: the whole server on `tests/helpers/fake-nodecg.js`, a stand-in for NodeCG with the same replicant behaviour, a real Express app, gzip and body parsing. It covers:
   - scoring through actions
   - the air delay
   - every API endpoint
   - the live stream, with one event per ball and undo arriving as a correction
   - API keys
   - the ticker queue: order, once and loop, play next, expiry, ownership
+- `tests/roles.test.js`: each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, and restoring a backup over 100 KB.
 
 ## Conventions
 

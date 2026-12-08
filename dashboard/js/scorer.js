@@ -513,12 +513,8 @@ $("#changeBowler").onclick = () => {
 };
 
 // ------------------------------------------------------------------ air controls
-$("#delay").onchange = (e) => {
-  R.settings.value.airDelayMs = Number(e.target.value);
-};
-$("#hold").onclick = () => {
-  R.settings.value.hold = !R.settings.value.hold;
-};
+$("#delay").onchange = (e) => send("settings:set", { airDelayMs: Number(e.target.value) });
+$("#hold").onclick = () => send("settings:set", { hold: !(R.settings.value || {}).hold });
 $("#flush").onclick = () => send("air:flush");
 $("#swap").onclick = () => canSwap() && record({ t: "swap" }, { noGuard: true });
 $("#undo").onclick = undo;

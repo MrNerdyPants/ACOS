@@ -4,7 +4,7 @@
  * without starting NodeCG. It copies the behaviour that matters:
  *   - replicants: nested changes are noticed, "change" fires once per tick with (value, old),
  *     a new "change" listener is called at once, and an object can't belong to two replicants
- *   - listenFor/sendMessage with an acknowledgement
+ *   - nodecg.config.login, and a signed-in user (req.user) taken from a test-only header
  *   - Router/mount on a real Express app with gzip and JSON body parsing, like NodeCG's
  */
 const { EventEmitter } = require("node:events");
@@ -80,49 +80,55 @@ class FakeReplicant extends EventEmitter {
 const proxies = new WeakMap(); // proxy → raw object
 const unwrap = (v) => (v && typeof v === "object" && proxies.has(v) ? proxies.get(v) : v);
 
-function createFakeNodecg() {
+function createFakeNodecg({ login = false } = {}) {
   const reps = new Map();
-  const listeners = new Map();
   const app = express();
   app.use(require("compression")()); // NodeCG compresses responses; the live stream must still flow
-  app.use(express.json({ limit: "1mb" })); // and parses JSON bodies before routes see them
+  app.use(express.json()); // and parses JSON bodies (100 KB limit) before routes see them
+  // Stands in for NodeCG's login: the tests say who is signed in with a header.
+  app.use((req, res, next) => {
+    if (login && req.get("x-test-user")) req.user = { name: req.get("x-test-user") };
+    next();
+  });
   const logs = [];
   const log = {};
   for (const level of ["trace", "debug", "info", "warn", "error"]) log[level] = (...args) => logs.push([level, ...args]);
 
   const nodecg = {
     bundleName: "asl-cricket",
+    config: { login: { enabled: login } },
     log,
     Replicant(name, opts) {
       if (!reps.has(name)) reps.set(name, new FakeReplicant(name, opts));
       return reps.get(name);
     },
-    listenFor(name, fn) {
-      listeners.set(name, fn);
-    },
     Router: () => express.Router(),
     mount: (...args) => app.use(...args),
   };
 
-  /** What a dashboard panel's send() does: resolves with { ok, result } or { ok: false, error }. */
-  function send(name, data) {
-    const fn = listeners.get(name);
-    if (!fn) throw new Error(`No listener for ${name}`);
-    return new Promise((resolve) => {
-      const ack = (err, res) => resolve(res);
-      fn(data, ack);
-    });
-  }
-
-  /** Serves the mounted routers on a free port. Returns the base URL and a close function. */
+  /** Serves the mounted routers on a free port (once). Returns the base URL and a close function. */
+  let serving = null;
   function listen() {
-    return new Promise((resolve) => {
+    serving = serving || new Promise((resolve) => {
       const server = http.createServer(app);
       server.listen(0, "127.0.0.1", () => {
         const { port } = server.address();
         resolve({ base: `http://127.0.0.1:${port}`, close: () => new Promise((r) => { server.closeAllConnections && server.closeAllConnections(); server.close(r); }) });
       });
     });
+    return serving;
+  }
+
+  /**
+   * What a dashboard panel's send() does: POST /asl-cricket/actions/<name>.
+   * Resolves with { ok, result } or { ok: false, error }, plus the HTTP status.
+   */
+  async function send(name, data, { user, headers = {} } = {}) {
+    const { base } = await listen();
+    const h = { "Content-Type": "application/vnd.asl-action+json", "X-ASL-Dashboard": "1", ...headers };
+    if (user) h["X-Test-User"] = user;
+    const r = await fetch(`${base}/asl-cricket/actions/${encodeURIComponent(name)}`, { method: "POST", headers: h, body: JSON.stringify(data || {}) });
+    return { status: r.status, ...(await r.json()) };
   }
 
   return { nodecg, reps, send, listen, logs };

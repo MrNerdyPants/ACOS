@@ -47,24 +47,55 @@ function toast(message, kind = "") {
   setTimeout(() => t.remove(), kind === "error" ? 6000 : 2600);
 }
 
-/** Sends a message to the server. Resolves with the result, or shows the error and rejects. */
+/**
+ * Runs a server action (extension/actions/*.js). Resolves with the result, or shows the error
+ * and rejects. Actions go over HTTP so the server can check the signed-in person's role
+ * (extension/roles.js) before running anything.
+ */
 async function send(name, data, { quiet = false } = {}) {
   let res;
   try {
-    res = await nodecg.sendMessage(name, data);
+    const r = await fetch(`/asl-cricket/actions/${encodeURIComponent(name)}`, {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/vnd.asl-action+json", "X-ASL-Dashboard": "1" },
+      body: JSON.stringify(data === undefined ? {} : data),
+    });
+    res = await r.json();
   } catch (err) {
     toast(`Couldn't reach the server: ${err.message || err}`, "error");
     throw err;
   }
   if (!res || !res.ok) {
     const e = (res && res.error) || { message: "Something went wrong." };
-    if (!quiet) toast(e.message, "error");
+    if (!quiet || e.code === "NOT_ALLOWED" || e.code === "SIGNED_OUT") toast(e.message, "error");
     const err = new Error(e.message);
     err.code = e.code;
     throw err;
   }
   return res.result;
 }
+
+/**
+ * Role check for this panel. Each panel's <body data-panel="…"> names it; if the signed-in
+ * role may not use it, the panel is covered with a short explanation instead of its controls.
+ * The server checks every action anyway; this just avoids showing buttons that would fail.
+ */
+const ME = fetch("/asl-cricket/me", { credentials: "same-origin" }).then((r) => r.json()).catch(() => null);
+ME.then((me) => {
+  const panel = document.body && document.body.dataset.panel;
+  if (!me || !panel) return;
+  const allowed = me.panels.includes("*") || me.panels.includes(panel);
+  if (allowed) return;
+  const box = h("div", { class: "role-lock" },
+    h("div", {},
+      h("h2", {}, me.signedIn ? "This screen isn't for your role" : "You're signed out"),
+      me.signedIn
+        ? h("p", {}, `You're signed in as `, h("b", {}, me.label), `: ${me.about} Use the tabs for your own screens, or sign in with another role.`)
+        : h("p", {}, "Reload the dashboard and sign in again."),
+      h("a", { class: "btn", href: "/logout", target: "_top" }, "Sign out")));
+  document.body.append(box);
+});
 
 /** Replicants used by the panels, ready before the first render. */
 const R = {};

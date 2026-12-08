@@ -6,29 +6,38 @@
  *   /asl-cricket/api/live …      the first version (live, standings, fixtures), kept for vMix set-ups
  *   /asl-cricket/screens/<name>  standalone screens for TVs and phones (score, table, fixtures…)
  *   /asl-cricket/media/…         uploaded logos and photos, for the screens and the API
+ *   /asl-cricket/actions/<name>  dashboard actions (POST), checked against the person's role
+ *   /asl-cricket/me              who is signed in, their role and the panels they may open
  *
- * None of these need the dashboard login. Reading is open to anyone who can reach the server
- * on the network. Writing (the ticker) needs an API key: see apikeys.js and docs/API.md.
+ * The public part needs no login: reading is open to anyone who can reach the server on the
+ * network, and writing (the ticker) needs an API key (apikeys.js, docs/API.md). The dashboard
+ * part needs a NodeCG login and checks every action against roles.js.
  *
  * To add an endpoint: add a route in v1() below, shape its output in public.js, and document
  * it in docs/API.md. Never change the meaning of an existing field; add a new one instead.
  */
 const path = require("node:path");
 const { UserError, fail } = require("../util.js");
+const { ROLES, roleOf, can, whoCan } = require("../roles.js");
 
 const ROOT = path.join(__dirname, "..", "..");
 const SCREENS = ["score", "scorecard", "table", "fixtures", "leaders", "rotate"];
 const MEDIA = ["logos", "photos", "brand", "backgrounds"];
 const WRITES_PER_MINUTE = 120;
-const BODY_LIMIT = 64 * 1024;
+const BODY_LIMIT = 64 * 1024; // public API requests
+const ACTION_LIMIT = 10 * 1024 * 1024; // dashboard actions; a restored backup can be large
+const ACTION_TYPE = "application/vnd.asl-action+json"; // NodeCG's own parser (100 KB limit) leaves this type to us
 
 module.exports = function mountHttp(ctx) {
-  const { nodecg, store, views, feed, ticker, apiKeys, log } = ctx;
+  const { nodecg, store, views, feed, ticker, apiKeys, actions, log } = ctx;
   const out = ctx.shapes; // the public JSON shapes (public.js)
+  const loginEnabled = !!(nodecg.config && nodecg.config.login && nodecg.config.login.enabled);
   const router = nodecg.Router();
 
   // ------------------------------------------------------------------ helpers
-  const originOf = (req) => `${req.protocol}://${req.get("host")}`;
+  // NodeCG trusts proxies, so req.protocol follows X-Forwarded-Proto behind an HTTPS proxy.
+  const hostOf = (req) => req.get("x-forwarded-host") || req.get("host");
+  const originOf = (req) => `${req.protocol}://${hostOf(req)}`;
   const findMatch = (id) => (store.matches.value || []).find((m) => m.id === id) || fail("NO_MATCH", `No match with id ${id}.`, 404);
   const findTeam = (id) => (store.teams.value || []).find((t) => t.id === id) || fail("NO_TEAM", `No team with id ${id}.`, 404);
 
@@ -45,14 +54,14 @@ module.exports = function mountHttp(ctx) {
   };
 
   /** The request body as JSON. NodeCG's body parser usually has read it already (req._body). */
-  function readJson(req) {
+  function readJson(req, limit = BODY_LIMIT) {
     if (req._body || req.readableEnded) return Promise.resolve(req.body && typeof req.body === "object" ? req.body : {});
     return new Promise((resolve, reject) => {
       let size = 0;
       const chunks = [];
       req.on("data", (c) => {
         size += c.length;
-        if (size > BODY_LIMIT) {
+        if (size > limit) {
           reject(new UserError("TOO_LARGE", "The request body is too large.", 413));
           req.destroy();
         } else chunks.push(c);
@@ -86,7 +95,8 @@ module.exports = function mountHttp(ctx) {
     return key;
   }
 
-  router.use((req, res, next) => {
+  // The public part may be called from any website. The dashboard part (/actions, /me) may not.
+  router.use(["/api", "/screens", "/media"], (req, res, next) => {
     res.set("Access-Control-Allow-Origin", "*");
     res.set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-API-Key, Last-Event-ID");
     res.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
@@ -217,6 +227,46 @@ module.exports = function mountHttp(ctx) {
     if (!MEDIA.includes(req.params.category)) return next();
     res.set("Cache-Control", "public, max-age=300");
     sendFrom(path.join(process.env.NODECG_ROOT || process.cwd(), "assets", "asl-cricket", req.params.category))(req, res, next);
+  });
+
+  // ------------------------------------------------------------------ dashboard: who am I, and actions
+  router.get("/me", (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const role = roleOf(req, loginEnabled);
+    const r = role ? ROLES[role] : null;
+    res.json({ login: loginEnabled, signedIn: !!role, user: req.user ? req.user.name : null, role, label: r ? r.label : null, about: r ? r.about : null, panels: r ? r.panels : [] });
+  });
+
+  // Only this app's own dashboard can call actions: it sends a custom header, which a page on
+  // another website can't add without the browser asking us first (and we never say yes).
+  const fromDashboard = (req) => {
+    if (req.get("x-asl-dashboard") !== "1") return false;
+    const origin = req.get("origin");
+    if (!origin) return true;
+    try {
+      return new URL(origin).host === hostOf(req);
+    } catch (_) {
+      return false;
+    }
+  };
+  router.post("/actions/:name", async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    const reply = (status, code, message) => res.status(status).json({ ok: false, error: { code, message } });
+    const name = req.params.name;
+    if (!fromDashboard(req)) return reply(403, "BAD_ORIGIN", "Actions can only come from this app's dashboard.");
+    const role = roleOf(req, loginEnabled);
+    if (!role) return reply(401, "SIGNED_OUT", "You're signed out. Reload the dashboard and sign in again.");
+    if (!actions.has(name)) return reply(404, "NO_ACTION", `Unknown action: ${name}`);
+    if (!can(role, name)) return reply(403, "NOT_ALLOWED", `You're signed in as ${ROLES[role].label}. This needs ${whoCan(name)}.`);
+    let data;
+    try {
+      data = await readJson(req, ACTION_LIMIT);
+    } catch (err) {
+      return reply(err.status || 400, err.code || "BAD_REQUEST", err.message);
+    }
+    const result = actions.run(name, data);
+    if (result.ok && name !== "score" && !name.startsWith("ticker:") && name !== "graphics:set") log.info("%s (%s) ran %s", req.user ? req.user.name : "local", role, name);
+    res.status(result.ok ? 200 : 400).json(result);
   });
 
   nodecg.mount("/asl-cricket", router);
