@@ -125,3 +125,17 @@ test("a large backup can be restored (over NodeCG's 100 KB body limit)", async (
   assert.ok(r.ok, JSON.stringify(r.error));
   assert.equal(r.result.matches, 15);
 });
+
+test("with the login on, the graphics, screens and API still need no login", async (t) => {
+  const s = await boot(true);
+  t.after(() => s.http.close());
+  for (const p of ["/asl-cricket/graphics/overlay.html", "/asl-cricket/graphics/bigscreen.html", "/asl-cricket/screens/score", "/asl-cricket/api/v1/live"]) {
+    assert.equal((await fetch(s.http.base + p)).status, 200, p);
+  }
+  const ctrl = new AbortController();
+  const res = await fetch(`${s.http.base}/asl-cricket/graphics/feed`, { signal: ctrl.signal });
+  assert.equal(res.status, 200);
+  ctrl.abort();
+  // …but changing anything does.
+  assert.equal((await s.send("graphics:set", { scorebug: false })).status, 401);
+});

@@ -1,10 +1,13 @@
 # Deploying the ASL cricket app
 
 This guide covers:
-- installing the app
+- installing the app, directly or with **Docker**
 - creating the sign-in passwords for each role
 - keeping it running
+- deploying automatically from GitHub with **GitHub Actions**
 - making it safe to reach over a network
+
+**What needs a sign-in and what doesn't.** These are public: the OBS overlay and big screen (`/asl-cricket/graphics/…`), the standalone screens (`/asl-cricket/screens/…`), and reading scores through the API (`/asl-cricket/api/v1/…`). They are read-only; nothing can be changed through them. The dashboard needs a role's sign-in, and adding ticker messages through the API needs an API key.
 
 How the app is built: [ARCHITECTURE.md](ARCHITECTURE.md). Using it on the day: the [crew handbook](ASL-Cricket-Crew-Handbook.html).
 
@@ -21,13 +24,17 @@ A common mix: **run the match on a venue PC.** If people outside the venue shoul
 
 ## 2. Install
 
+There are two ways, and both use the same passwords and the same data folders:
+- **With Docker:** recommended for servers, and needed for the GitHub Actions deploy. See [Docker](#docker) below.
+- **Directly with Node.js:** simplest on a Windows venue PC. Read on.
+
 You need **Node.js 20 or newer** (the LTS version from nodejs.org) and **Git**.
 
 ```bash
 git clone https://github.com/MrNerdyPants/ACOS.git asl-cricket
 cd asl-cricket
 npm ci
-npm test            # optional: 30 tests, about 5 seconds
+npm test            # optional: 32 tests, about 5 seconds
 ```
 
 If npm reports that an install script was blocked, run `npm rebuild better-sqlite3`. That is NodeCG's database driver.
@@ -135,8 +142,9 @@ Run setup with `--host 127.0.0.1` so the app itself is only reachable through th
 
 ```caddy
 scores.example.com {
-	# Public: standalone screens, the read API (the ticker API needs a key), logos and photos
-	@public path /asl-cricket/api/* /asl-cricket/screens/* /asl-cricket/media/*
+	# Public: the overlay and big screen, standalone screens, the read API, logos and photos.
+	# (Dashboard actions under /asl-cricket/ also need a sign-in, which only the venue can get.)
+	@public path /asl-cricket/*
 	handle @public {
 		reverse_proxy 127.0.0.1:9090
 	}
@@ -176,11 +184,18 @@ The proxy is also the place to limit sign-in attempts. NodeCG doesn't lock an ac
 
 ## 7. Connect OBS
 
-1. Sign in as **admin** and open the **Graphics** tab (top right).
-2. Copy the overlay address. It ends in `?key=…`.
-3. In OBS, add a **Browser** source with that address, at 1920 × 1080.
+In OBS, add a **Browser** source at 1920 × 1080 with:
 
-The key works like a password for the graphics. Don't post it in chats or screenshots. The big screen and the standalone screens are covered in the README.
+```
+http://<app-address>:9090/asl-cricket/graphics/overlay.html
+```
+
+No sign-in or key is needed. **Backup & settings** lists every graphic address:
+- the overlay split into layers
+- the big screen
+- the standalone screens
+
+The page is read-only. It shows exactly what the On air panel puts on air, after the air delay.
 
 ## 8. Before the event: checklist
 
@@ -189,9 +204,87 @@ The key works like a password for the graphics. Don't post it in chats or screen
 - [ ] Each person has signed in with their own role and seen their own panel.
 - [ ] The app restarts by itself (pm2 or systemd).
 - [ ] HTTPS works (on a server); the dashboard is refused from outside the venue address.
-- [ ] OBS overlay loads; the lawn screens load (`/asl-cricket/screens/rotate?…&kiosk=1`).
+- [ ] OBS overlay loads (`/asl-cricket/graphics/overlay.html`); the lawn screens load (`/asl-cricket/screens/rotate?…&kiosk=1`).
 - [ ] An admin has downloaded a backup (Backup & settings). Automatic backups go to `backups/`.
 - [ ] API keys exist only for services you run (Backup & settings → API keys).
+
+## Docker
+
+The repository has a `Dockerfile` and a `docker-compose.yml`. The image holds the app only. Everything it writes lives in five volumes, so an image can be replaced on every deploy without losing anything:
+
+| Volume | Holds |
+|---|---|
+| `cfg` | The role password hashes and the session secret |
+| `db` | Teams, matches, scores, designs, API key hashes |
+| `assets` | Uploaded logos, photos, fonts |
+| `backups` | Automatic backups |
+| `logs` | The log file |
+
+On a server with Docker (Docker Engine with the Compose plugin):
+
+```bash
+sudo mkdir -p /opt/asl-cricket && cd /opt/asl-cricket
+# Put docker-compose.yml from the repository here (copy it, or git clone the repository).
+docker compose pull                               # the image GitHub Actions publishes
+docker compose run --rm app npm run setup         # one password per role, printed ONCE
+docker compose up -d
+```
+
+Open `http://<server>:9090`. Day to day:
+
+| To | Run |
+|---|---|
+| Change one role's password | `docker compose run --rm app npm run setup -- --reset scorer`, then `docker compose restart app` |
+| See the accounts | `docker compose run --rm app npm run setup -- --status` |
+| Watch the log | `docker compose logs -f app` |
+| Update to the newest image | `docker compose pull && docker compose up -d` |
+| Build the image on the server instead | `docker compose build && docker compose up -d` |
+| Copy the backups out | `docker compose cp app:/app/backups ./backups` |
+
+Things to know:
+- **It won't start without passwords.** On a fresh server it stops with a message telling you to run setup. For a quick test on your own machine only, `ASL_ALLOW_NO_LOGIN=1` skips this.
+- **Inside the container the app always listens on port 9090.** Don't use `--host` or `--port` with setup there. Choose the outside port with `ASL_PORT` in a `.env` file next to `docker-compose.yml`. Behind a reverse proxy on the same server, use `ASL_PORT=127.0.0.1:9090`, so only the proxy can reach it, and point the proxy (step 5) at `127.0.0.1:9090`.
+- **It looks after itself.** It runs as an unprivileged user, restarts itself after a crash or reboot (`restart: unless-stopped`), and reports its health to Docker.
+
+## GitHub Actions: test, build and deploy
+
+`.github/workflows/docker.yml` runs on GitHub:
+
+| When | What happens |
+|---|---|
+| Pull request | Runs the tests and checks the image builds. Nothing is published. |
+| Push to `main` | Tests, then publishes the image to GitHub's container registry as `ghcr.io/mrnerdypants/acos:latest` and `:sha-<commit>`, then deploys it to your server if one is set up. |
+| Tag `v1.2.3` | Tests, then publishes `:1.2.3` too (no deploy). |
+| **Actions → Run workflow** | The same as a push to `main`. |
+
+### Let the server pull the image
+
+GitHub publishes the image as **private** the first time. Either:
+- make it public: on GitHub, **your profile → Packages → acos → Package settings → Change visibility**. The image holds the code only, never passwords or data.
+- or keep it private: the deploy step signs the server in to the registry on each deploy, so it can pull. For a manual `docker compose pull`, sign in once with `docker login ghcr.io`, using a GitHub token that has `read:packages`.
+
+### Deploy automatically on every push to main
+
+1. **On the server:**
+   1. Set it up once as in [Docker](#docker) above: `docker-compose.yml` in `/opt/asl-cricket`, setup run, app started.
+   2. Create a user for deploying, in the `docker` group.
+   3. Make an SSH key pair just for GitHub (`ssh-keygen -t ed25519 -f asl-deploy -N ""`) and add the public half to that user's `~/.ssh/authorized_keys`.
+2. **On GitHub,** in the repository: **Settings → Secrets and variables → Actions → New repository secret**.
+
+   | Secret | Value |
+   |---|---|
+   | `DEPLOY_HOST` | The server's address |
+   | `DEPLOY_USER` | The deploy user |
+   | `DEPLOY_SSH_KEY` | The private key (the whole `asl-deploy` file) |
+   | `DEPLOY_KNOWN_HOSTS` | The output of `ssh-keyscan -H <server>`, so GitHub only ever talks to your server |
+   | `DEPLOY_PORT` | Optional, if SSH isn't on 22 |
+
+   If the folder isn't `/opt/asl-cricket`, add a **variable** (not a secret) `DEPLOY_PATH`.
+3. **Push to `main`.** The workflow tests, builds, publishes, then connects to the server and runs `docker compose pull` and `docker compose up -d`. Data and passwords stay in the volumes.
+
+Without `DEPLOY_HOST` the deploy step just says "Nothing deployed". You can still update by hand with `docker compose pull && docker compose up -d`.
+
+**Approval before deploying (optional).** The deploy job uses a GitHub environment called `production`. In **Settings → Environments → production**, add yourself as a required reviewer, and each deploy waits for your approval.
 
 ## What the roles do and don't protect
 

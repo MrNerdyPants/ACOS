@@ -1,0 +1,18 @@
+# Only what the image needs. Runtime data comes from volumes, never from the build.
+.git
+.github
+node_modules
+db
+cfg
+backups
+logs
+media
+docs
+tests
+*.log
+.env
+.env.*
+assets/asl-cricket/photos
+assets/asl-cricket/logos
+assets/asl-cricket/backgrounds
+assets/asl-cricket/fonts

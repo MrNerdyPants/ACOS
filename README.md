@@ -52,6 +52,15 @@ Restart the app after any change.
 
 **Installing on a server or a venue PC** (passwords, HTTPS, keeping it running, firewall): **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
+**With Docker:**
+
+```bash
+docker compose run --rm app npm run setup     # one password per role, printed once
+docker compose up -d
+```
+
+GitHub Actions tests every push, publishes the image to `ghcr.io`, and can deploy it to your server over SSH. See [Docker and GitHub Actions in DEPLOYMENT.md](docs/DEPLOYMENT.md#docker).
+
 ## What's in the dashboard
 
 | Tab | Role that can use it | What it does |
@@ -94,14 +103,14 @@ The scoring works the way TV scoring does:
 
 ## Graphics (browser sources)
 
-All are 1920 × 1080. With login on, copy each URL from the dashboard's **Graphics** tab, because it carries `?key=…`. The **Backup & settings** panel lists them too.
+All are 1920 × 1080 and need **no login or key**, so OBS, vMix or a lawn-screen PC can open them directly. They are read-only copies of the NodeCG graphics, kept live through a read-only stream. The **Backup & settings** panel lists them. NodeCG's own addresses (`/bundles/asl-cricket/graphics/…?key=…`) still work too.
 
 | URL | Use |
 |---|---|
-| `/bundles/asl-cricket/graphics/overlay.html` | **The on-air overlay** (transparent): <ul><li>scorebug (strip, corner or ribbon)</li><li>flashes: FOUR, SIX, WICKET, milestones, FREE HIT</li><li>lower thirds and full-screen cards</li><li>ticker and brand mark</li></ul> |
+| `/asl-cricket/graphics/overlay.html` | **The on-air overlay** (transparent): <ul><li>scorebug (strip, corner or ribbon)</li><li>flashes: FOUR, SIX, WICKET, milestones, FREE HIT</li><li>lower thirds and full-screen cards</li><li>ticker and brand mark</li></ul> |
 | `…/overlay.html?layers=scorebug,flash` | Split the overlay across OBS sources. The layers are `scorebug`, `flash`, `lower`, `cards` (which includes lower thirds), `ticker` and `brand`. |
 | `…/overlay.html?sample=1&bg=checker` | Sample data on a checkerboard, for design checks. Never use it on air. |
-| `/bundles/asl-cricket/graphics/bigscreen.html` | Opaque full scoreboard for the lawn TVs. Shows the points tables and the next matches between games. |
+| `/asl-cricket/graphics/bigscreen.html` | Opaque full scoreboard for the lawn TVs. Shows the points tables and the next matches between games. |
 
 ## Standalone screens, API and ticker
 
@@ -148,6 +157,8 @@ dashboard/              the consoles (plain HTML, CSS, JS)
 graphics/               overlay.html, bigscreen.html
 screens/                standalone screens (TVs, phones), built on the public API
 scripts/setup.mjs       writes cfg/nodecg.json: role passwords, host, port
+Dockerfile, docker/     the app as a container (docker-compose.yml runs it with its data in volumes)
+.github/workflows/      GitHub Actions: test, build and publish the image, deploy
 tests/                  npm test: engine, tournament, roles, and the whole server on a NodeCG stand-in
 docs/                   architecture, API, deployment, broadcast guide, crew handbook
 ```

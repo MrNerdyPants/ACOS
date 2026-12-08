@@ -270,3 +270,45 @@ test("feed diff: new balls, corrections and match changes", () => {
   assert.deepEqual(diff(view(3, "c", 5), view(3, "c", 5, { status: "break" }), balls).map((e) => e.type), ["status"]);
   assert.deepEqual(diff(view(3, "c", 5), { match: { id: "M02" } }, balls).map((e) => e.type), ["match"]);
 });
+
+test("the OBS graphics are public: pages, files and a read-only feed", async (t) => {
+  const s = await boot();
+  t.after(() => s.http.close());
+
+  // The pages are the same files, with the stand-in for NodeCG's API added before their scripts.
+  let r = await s.get("/asl-cricket/graphics/overlay.html");
+  assert.equal(r.status, 200);
+  assert.match(r.body, /<script src="js\/public-nodecg.js"><\/script>\s*<script src="js\/gfx.js">/);
+  r = await s.get("/asl-cricket/graphics/bigscreen.html");
+  assert.match(r.body, /public-nodecg\.js/);
+  for (const p of ["/asl-cricket/graphics/js/overlay.js", "/asl-cricket/graphics/css/overlay.css", "/asl-cricket/graphics/testfeed.html", "/asl-cricket/shared/fonts/fonts.css"]) {
+    assert.equal((await fetch(s.http.base + p)).status, 200, p);
+  }
+  for (const p of ["/asl-cricket/graphics/../package.json", "/asl-cricket/graphics/js/..%2F..%2Fpackage.json", "/asl-cricket/shared/../cfg/nodecg.json"]) {
+    assert.equal((await fetch(s.http.base + p)).status, 404, p);
+  }
+
+  // The feed: every value the graphics need, upload addresses made public, then "ready".
+  const ctrl = new AbortController();
+  const res = await fetch(`${s.http.base}/asl-cricket/graphics/feed`, { signal: ctrl.signal });
+  const reader = res.body.getReader();
+  const dec = new TextDecoder();
+  let text = "";
+  const until = async (pattern) => {
+    const end = Date.now() + 3000;
+    while (!pattern.test(text) && Date.now() < end) text += dec.decode((await reader.read()).value || new Uint8Array(), { stream: true });
+    return pattern.test(text);
+  };
+  assert.ok(await until(/event: ready/), "the feed says when the first values are in");
+  const names = [...text.matchAll(/^data: (\{"name":"([^"]+)")/gm)].map((m) => m[2]);
+  assert.deepEqual(names.sort(), ["air", "assets:fonts", "graphics", "matches", "standings", "stats", "teams", "theme", "ticker"]);
+  assert.ok(!/"name":"live"/.test(text), "the undelayed live view is never sent");
+  assert.match(text, /\/asl-cricket\/media\/brand\/Abacus-logo\.png/);
+  assert.ok(!text.includes('"/assets/asl-cricket/'), "no login-only addresses");
+
+  // Changes follow.
+  text = "";
+  await s.send("graphics:set", { lower: { type: "custom", title: "Next up", text: "Final at 19:45" } });
+  assert.ok(await until(/"name":"graphics".*Final at 19:45/), "a change on air reaches the feed");
+  ctrl.abort();
+});

@@ -119,7 +119,7 @@ if (noLogin) {
   }
   if (singleRole) console.log("\nThe other roles keep their passwords.");
   else console.log("\nEveryone who was signed in is signed out.");
-  console.log("Give each person only their own role's password. The admin copies the OBS overlay");
-  console.log("addresses (they carry their own key) from the dashboard's Graphics tab.");
+  console.log("Give each person only their own role's password. The OBS overlay needs no password:");
+  console.log("http://<this-machine>:" + config.port + "/asl-cricket/graphics/overlay.html");
 }
 console.log("\nRestart the app for this to take effect:  npm start   then open http://localhost:" + config.port + "\n");

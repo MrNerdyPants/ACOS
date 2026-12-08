@@ -79,10 +79,13 @@ Three rules hold everywhere:
 | `extension/actions/` | What the dashboard can ask the server to do: one file per area (scoring, matches, teams, design, graphics, data). |
 | `extension/api/index.js` | HTTP routes: API v1, the live stream, version-0 routes, standalone screens, public media, and the role-checked dashboard actions (`/actions/<name>`, `/me`). |
 | `extension/api/public.js` | The public JSON shapes. This is the contract other programs rely on. |
+| `extension/api/public-graphics.js` | The OBS overlay and big screen without a login: the same pages, fed by a read-only stream. |
 | `dashboard/` | The operator consoles (plain HTML, CSS and JS, no build step). |
-| `graphics/` | `overlay.html` (OBS browser source) and `bigscreen.html`. |
+| `graphics/` | `overlay.html` (OBS browser source) and `bigscreen.html`. `js/public-nodecg.js` stands in for NodeCG's browser API on the public copies. |
 | `screens/` | Standalone screens (score, scorecard, table, fixtures, leaders, rotate). Uses only the public API. |
-| `tests/` | `node --test`: engine, tournament, and the whole server on a stand-in for NodeCG. |
+| `tests/` | `node --test`: engine, tournament, roles, and the whole server on a stand-in for NodeCG. |
+| `Dockerfile`, `docker-compose.yml`, `docker/` | The app as a container; data in volumes. See [DEPLOYMENT.md](DEPLOYMENT.md#docker). |
+| `.github/workflows/docker.yml` | GitHub Actions: test, build and publish the image, deploy to a server. |
 
 There is no build step anywhere: every file is the code that runs. Every file starts with a comment saying what it does.
 
@@ -222,13 +225,28 @@ All under `/asl-cricket/` on the dashboard's port (9090), in `extension/api/`. F
 
 The screens use only the public API and its stream, with no NodeCG code. They update a moment after the graphics, take their colours and fonts from the on-air design, and size themselves for TVs and phones. Because they depend on nothing else, the folder could also be hosted on another web server.
 
+## Graphics without a login
+
+NodeCG serves graphics only to signed-in browsers, or with a `?key=` in the address, because they get their data over NodeCG's own connection, which needs a login. To let OBS, vMix or a lawn-screen PC open them with a plain address, `extension/api/public-graphics.js` serves the same pages at `/asl-cricket/graphics/…` with two differences:
+
+- **A read-only stream.** `/asl-cricket/graphics/feed` (Server-Sent Events) sends the values the graphics read:
+  - `air` (never `live`, so the air delay still applies)
+  - `graphics` and `ticker`
+  - `theme`
+  - `standings` and `stats`
+  - `teams` and `matches`
+  - the list of uploaded fonts
+
+  It sends them first in full, then again whenever they change. Upload addresses are rewritten to the public `/asl-cricket/media/…`.
+- **A stand-in for NodeCG's browser API.** `graphics/js/public-nodecg.js` is injected into the page. It offers `nodecg.Replicant(name)` and `NodeCG.waitForReplicants()` backed by that stream, so `overlay.js` and the big screen run unchanged. It has no way to write anything.
+
 ## Security model
 
 | What | Who can use it |
 |---|---|
 | Dashboard panels | NodeCG login, one account per role (`npm run setup`, see [DEPLOYMENT.md](DEPLOYMENT.md)). Each panel checks `GET /asl-cricket/me` and covers itself if it isn't for that role. |
 | Dashboard actions | `POST /asl-cricket/actions/<name>`: refused unless the signed-in role may run that action (`roles.js`), and unless it comes from the app's own dashboard (a custom header that other websites can't send, plus an Origin check). |
-| OBS graphics | NodeCG login, or the per-install `?key=` in the address. |
+| OBS graphics | Public, read-only: `/asl-cricket/graphics/overlay.html` and `bigscreen.html` need no login or key ([below](#graphics-without-a-login)). NodeCG's own addresses (`/bundles/…?key=…`) still work. |
 | API reads, screens, media | Anyone who can reach the server on the network. They show only what's on air, plus fixtures, squads and tables, which are public on the stream anyway. |
 | API writes (ticker) | Programs holding an API key. Only a SHA-256 hash is stored. Keys can be revoked at once. Limit: 120 changes a minute per key. A key can remove only the messages it added. |
 
@@ -313,7 +331,8 @@ Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`,
   - the live stream, with one event per ball and undo arriving as a correction
   - API keys
   - the ticker queue: order, once and loop, play next, expiry, ownership
-- `tests/roles.test.js`: each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, and restoring a backup over 100 KB.
+- `tests/roles.test.js`: each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, restoring a backup over 100 KB, and that the graphics, screens and API stay public with the login on.
+- `tests/server.test.js` also checks the public graphics: the injected script, the files, blocked `../` paths, the feed's contents (no `live`, no login-only addresses) and that changes reach it.
 
 ## Conventions
 

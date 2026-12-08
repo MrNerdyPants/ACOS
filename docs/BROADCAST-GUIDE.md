@@ -91,14 +91,13 @@ Pick one at the night recce and write it on the camera sheet. Don't mix the two.
 OBS Studio 32.0.1 is already installed on this PC. Do the same set-up on the backup laptop, and give the Graphics PC a fixed IP address (for example `192.168.10.10`) so the backup laptop and the tablet always find it.
 
 **1. Start the app.**
-- First time only: `npm install`, then `npm run setup`. Setup sets the dashboard password and writes `cfg/nodecg.json`.
+- First time only: `npm install`, then `npm run setup`. Setup creates one password per role (admin, scorer, presenter, editor), prints them once, and writes `cfg/nodecg.json`. See [DEPLOYMENT.md](DEPLOYMENT.md).
 - Every time: `npm start`.
 - Open the dashboard at `http://localhost:9090`, or `http://<graphics-pc-ip>:9090` from another device.
 
-**2. Copy the graphic URLs.** With login on, the dashboard's **Graphics** tab lists each graphic's URL with its `?key=…` already attached. Copy them from there.
-- Overlay: `http://localhost:9090/bundles/asl-cricket/graphics/overlay.html?key=…`
+**2. The graphic URLs.** The graphics need no login or key. **Backup & settings** lists them all.
+- Overlay: `http://localhost:9090/asl-cricket/graphics/overlay.html`
 - On the backup laptop, replace `localhost` with the Graphics PC's IP.
-- Treat the key like a password and keep it out of screenshots and chats.
 
 **3. Video settings** (Settings → Video): base 1920×1080, output 1920×1080, and the frame rate you chose in section 2 (30 or 25).
 
@@ -120,8 +119,8 @@ OBS Studio 32.0.1 is already installed on this PC. Do the same set-up on the bac
 - The **same** overlay source, added with *Add Existing* rather than as a new Browser Source. One copy keeps the flashes and cards in step and saves CPU.
 
 **6. Optional split layers.** To fade layers separately, add more Browser Sources with `&layers=…`, for example:
-- `overlay.html?key=…&layers=scorebug,flash`
-- `overlay.html?key=…&layers=cards,ticker,brand`
+- `overlay.html?layers=scorebug,flash`
+- `overlay.html?layers=cards,ticker,brand`
 
 Add `&sample=1` (sample data) or `&preview=<scene>` only for design checks. Never use either on air.
 
@@ -279,7 +278,7 @@ The 25 fps formats sit under the 30 fps row. YouTube's RTMP and RTMPS ingest tak
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| Overlay is blank in OBS | Wrong URL, missing or old `?key=`, app not running, or port blocked | Copy the URL again from the **Graphics** tab. Check that `npm start` is running. On the backup laptop, use the Graphics PC's IP. On the Graphics PC, allow inbound TCP 9090 on the Private profile: `New-NetFirewallRule -DisplayName "ASL overlay 9090" -Direction Inbound -Protocol TCP -LocalPort 9090 -Action Allow -Profile Private` |
+| Overlay is blank in OBS | Wrong URL, app not running, or port blocked | Copy the URL again from **Backup & settings**. Check that `npm start` is running. On the backup laptop, use the Graphics PC's IP. On the Graphics PC, allow inbound TCP 9090 on the Private profile: `New-NetFirewallRule -DisplayName "ASL overlay 9090" -Direction Inbound -Protocol TCP -LocalPort 9090 -Action Allow -Profile Private` |
 | Overlay shows an old score and doesn't move | The NodeCG server stopped, or the PC slept | Restart with `npm start`; the score carries on from disk. Turn off sleep and USB power-saving on the Graphics PC. |
 | Score and flashes appear a second or two after the scorer's key | That's the air delay, on purpose | Change it in the Scorer's top bar (0–5 s). **Hold air** freezes the graphics during a review; **Send now** pushes the latest score at once. |
 | A flash doesn't appear | Flashes are switched off | Check **4 / 6 / W flashes** in On air and the Flashes section of Design studio. Refreshing the overlay never replays an old flash, by design. |

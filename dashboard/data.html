@@ -42,10 +42,11 @@
     "use strict";
     const origin = location.origin;
     const urls = [
-      ["Overlay (transparent, 1920×1080)", graphicUrl("overlay.html")],
-      ["Overlay: scorebug only", graphicUrl("overlay.html", "layers=scorebug,flash")],
-      ["Overlay: cards and ticker only", graphicUrl("overlay.html", "layers=cards,ticker,brand")],
-      ["Big screen (lawn TVs)", graphicUrl("bigscreen.html")],
+      // Public copies of the graphics: no login or key needed (extension/api/public-graphics.js).
+      ["Overlay (transparent, 1920×1080, no login needed)", "/asl-cricket/graphics/overlay.html"],
+      ["Overlay: scorebug only", "/asl-cricket/graphics/overlay.html?layers=scorebug,flash"],
+      ["Overlay: cards and ticker only", "/asl-cricket/graphics/overlay.html?layers=cards,ticker,brand"],
+      ["Big screen (lawn TVs)", "/asl-cricket/graphics/bigscreen.html"],
       ["Live JSON (vMix Data Source, websites)", "/asl-cricket/api/v1/live"],
       ["API: list of endpoints", "/asl-cricket/api/v1"],
     ];

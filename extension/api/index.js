@@ -5,13 +5,14 @@
  *   /asl-cricket/api/v1/…        the public API: scores, matches, teams, tables, ticker, live stream
  *   /asl-cricket/api/live …      the first version (live, standings, fixtures), kept for vMix set-ups
  *   /asl-cricket/screens/<name>  standalone screens for TVs and phones (score, table, fixtures…)
- *   /asl-cricket/media/…         uploaded logos and photos, for the screens and the API
+ *   /asl-cricket/media/…         uploaded logos, photos and fonts, for the screens, graphics and API
+ *   /asl-cricket/graphics/…      the OBS overlay and big screen, without a login (public-graphics.js)
  *   /asl-cricket/actions/<name>  dashboard actions (POST), checked against the person's role
  *   /asl-cricket/me              who is signed in, their role and the panels they may open
  *
- * The public part needs no login: reading is open to anyone who can reach the server on the
- * network, and writing (the ticker) needs an API key (apikeys.js, docs/API.md). The dashboard
- * part needs a NodeCG login and checks every action against roles.js.
+ * The public part needs no login: reading (scores, screens, graphics) is open to anyone who can
+ * reach the server, and writing (the ticker) needs an API key (apikeys.js, docs/API.md). The
+ * dashboard part needs a NodeCG login and checks every action against roles.js.
  *
  * To add an endpoint: add a route in v1() below, shape its output in public.js, and document
  * it in docs/API.md. Never change the meaning of an existing field; add a new one instead.
@@ -19,10 +20,11 @@
 const path = require("node:path");
 const { UserError, fail } = require("../util.js");
 const { ROLES, roleOf, can, whoCan } = require("../roles.js");
+const publicGraphics = require("./public-graphics.js");
 
 const ROOT = path.join(__dirname, "..", "..");
 const SCREENS = ["score", "scorecard", "table", "fixtures", "leaders", "rotate"];
-const MEDIA = ["logos", "photos", "brand", "backgrounds"];
+const MEDIA = ["logos", "photos", "brand", "backgrounds", "fonts"];
 const WRITES_PER_MINUTE = 120;
 const BODY_LIMIT = 64 * 1024; // public API requests
 const ACTION_LIMIT = 10 * 1024 * 1024; // dashboard actions; a restored backup can be large
@@ -268,6 +270,9 @@ module.exports = function mountHttp(ctx) {
     if (result.ok && name !== "score" && !name.startsWith("ticker:") && name !== "graphics:set") log.info("%s (%s) ran %s", req.user ? req.user.name : "local", role, name);
     res.status(result.ok ? 200 : 400).json(result);
   });
+
+  // ------------------------------------------------------------------ OBS graphics without a login
+  publicGraphics({ router, nodecg, store });
 
   nodecg.mount("/asl-cricket", router);
   return router;

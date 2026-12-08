@@ -1,0 +1,39 @@
+# The ASL cricket app on a server, with Docker Compose.
+#
+# First time (in the folder with this file):
+#   docker compose pull                              get the image built by GitHub Actions
+#                                                    (or: docker compose build, to build it here)
+#   docker compose run --rm app npm run setup        makes one password per role and prints them ONCE
+#   docker compose up -d                             start; it restarts by itself after a crash or reboot
+#
+# Later:
+#   docker compose run --rm app npm run setup -- --reset scorer     new password for one role
+#   docker compose restart app                                      needed after any password change
+#   docker compose logs -f app                                      watch the log
+#   docker compose pull && docker compose up -d                     update to the newest image
+#
+# Settings (in a .env file next to this one, or the environment):
+#   ASL_IMAGE   the image to run (default: the one GitHub Actions publishes)
+#   ASL_PORT    where to listen on the server. Behind a reverse proxy on the same server use
+#               ASL_PORT=127.0.0.1:9090 so only the proxy can reach it.
+services:
+  app:
+    image: ${ASL_IMAGE:-ghcr.io/mrnerdypants/acos:latest}
+    build: .
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${ASL_PORT:-9090}:9090"
+    volumes:
+      - cfg:/app/cfg
+      - db:/app/db
+      - assets:/app/assets
+      - backups:/app/backups
+      - logs:/app/logs
+
+volumes:
+  cfg:
+  db:
+  assets:
+  backups:
+  logs:
