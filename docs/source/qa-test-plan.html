@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACOS · QA Test Plan v1.1</title>
+<title>ACOS · QA Test Plan v1.2</title>
 <style>
 {{css}}
 @page{size:A4;margin:14mm 15mm 16mm;
-  @bottom-left{content:"ACOS · QA Test Plan · v1.1 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @bottom-left{content:"ACOS · QA Test Plan · v1.2 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 pre{font:9pt/1.45 Consolas,ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0 10px;white-space:pre-wrap;break-inside:avoid}
 </style>
@@ -15,7 +15,7 @@ pre{font:9pt/1.45 Consolas,ui-monospace,monospace;background:var(--panel);border
 <div class="doc">
 <section>
   <div class="bandhead">
-    <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">QA test plan · v1.1</span></div>
+    <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">QA test plan · v1.2</span></div>
     <h1>Testing ACOS 1.0.1 <span>· test plan</span></h1>
     <p>How the Abacus Cricket Overlay Service is tested and signed off before the ASL 2027 dry run.</p>
     <div class="stripe"></div>
@@ -26,7 +26,7 @@ pre{font:9pt/1.45 Consolas,ui-monospace,monospace;background:var(--panel);border
       <tr><td>Build under test</td><td>ACOS 1.0.1: 1.0.0 (commit <code>326d2e8</code>) plus password management. Record the commit number from GitHub with every result.</td></tr>
       <tr><td>Prepared by</td><td>DTS · 22 December 2026, updated 28 December 2026 for 1.0.1</td></tr>
       <tr><td>QA pack</td><td><code>docs/ACOS-Docs/qa/</code>: this plan, <b>ACOS-QA-Test-Cases.xlsx</b> (test cases, match scripts, defect log) and <code>test-data/ACOS-QA-start-backup.json</code>. Requirements: <code>docs/ACOS-Docs/requirements/</code>.</td></tr>
-      <tr><td>Read first</td><td>Release Notes v1.0.1 (what's new, known limitations); Business Requirements Document v1.1 (what ACOS must do); Use Case Document v1.1 (how each task should flow)</td></tr>
+      <tr><td>Read first</td><td>Release Notes v1.0.1 (what's new, known limitations); Business Requirements Document v1.2 (what ACOS must do); Use Case Document v1.2 (how each task should flow); the answers to QA's questions (<code>ACOS-QA-Answers.md</code> in this folder)</td></tr>
     </tbody>
   </table>
 
@@ -43,13 +43,13 @@ pre{font:9pt/1.45 Consolas,ui-monospace,monospace;background:var(--panel);border
       <li>Design studio (FR-18)</li>
       <li>Overlay, screens, public API, ticker API (FR-19 – FR-22)</li>
       <li>API keys, backups, deployment (FR-24 – FR-26)</li>
-      <li>Speed, recovery and compatibility (NFR-01, 03, 07)</li></ul></div>
+      <li>Speed, recovery, security basics, compatibility and capacity (NFR-01, 03, 05, 07, 11)</li></ul></div>
     <div class="card"><h4>Out of scope</h4><ul>
       <li>The ACOS 1.1 AI add-ons (not built)</li>
       <li>Cameras, video switcher, OBS and YouTube themselves. Test only that the ACOS overlay works inside OBS.</li>
       <li>NodeCG's own built-in tabs (Graphics, Mixer, Assets, Settings), apart from uploading logos and photos</li>
-      <li>Load beyond the event's size (one live match, about ten devices)</li>
-      <li>Penetration testing</li>
+      <li>Load beyond NFR-11 (10 dashboards, 4 graphics pages, 300 screens or stream clients)</li>
+      <li>A formal penetration test. QA covers the role, sign-in and password tests; a separate penetration test is arranged only if the dashboard will be reachable from the internet.</li>
       <li>Behaviour listed as a known limitation (Release Notes, and the workbook's <b>Known limitations</b> sheet)</li></ul></div>
   </div>
 
@@ -107,7 +107,9 @@ docker compose up -d                            # starts ACOS on port 9090</pre>
       <tr><td class="k">Regression</td><td>After every fix: the protected flows (BRD section 14) and the match scripts</td><td>Test cases marked <b>Regression</b></td></tr>
     </tbody>
   </table>
-  <p>The 32 automated checks run by GitHub Actions on every change complement this plan; they don't replace it.</p>
+  <p>The 39 automated checks run by GitHub Actions on every change complement this plan; they don't replace it.</p>
+  <div class="note blue"><b>Rules the committee hasn't decided yet</b> (players per side, overs per bowler, last man stands): ACOS supports every option, and FR-02 asks that each can be set per match. Test with the defaults and with each option switched on (TC-68). When the committee decides, set the values in Matches and repeat the three match scripts once.</div>
+  <div class="note blue"><b>Where it runs on the day</b> is DTS's decision (a venue PC is recommended, BRD NFR-04). Test the QA copy with Docker (section 3), and repeat the capacity test (TC-73) on the event machine at the dry run.</div>
 
   <h2><span class="no">6</span>Entry and exit criteria</h2>
   <div class="cols">

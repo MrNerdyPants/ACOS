@@ -17,6 +17,7 @@ How it fits into the app: [ARCHITECTURE.md](ARCHITECTURE.md).
 | **Writing** | The ticker needs an API key ([below](#api-keys)). |
 | **CORS** | `Access-Control-Allow-Origin: *`, so a web page on another site can call it. |
 | **Timing** | Scores follow **what's on air**: they change after the air delay (1.5 s by default), exactly when the broadcast graphics do. A slip the scorer undoes within the delay never appears. |
+| **Limits** | Reading has no key and no request limit in ACOS. On a server, the HTTPS proxy should limit requests ([Deployment Guide](../DEPLOYMENT.md), step 5). |
 | **Images** | Logo and photo URLs are absolute and public (`…/asl-cricket/media/logos/…`). `null` when there's no image. |
 | **Errors** | An HTTP status plus `{ "error": { "code": "NO_MATCH", "message": "No match with id M99." } }`. The `message` is written to be shown to a person. |
 | **Stability** | Fields are only ever added. Renaming or removing one would mean a new version (`/api/v2`). Ignore fields you don't know. |

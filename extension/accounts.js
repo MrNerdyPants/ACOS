@@ -4,9 +4,11 @@
  * one-time password.
  *
  * Where things are kept (both files are in cfg/, which Git ignores):
- *   cfg/nodecg.json        NodeCG's login settings. Each role's password is stored there as an
- *                          HMAC-SHA256 keyed with login.sessionSecret, never as text. `npm run setup`
- *                          writes it; this module rewrites it when a password changes.
+ *   cfg/nodecg.json        NodeCG's login settings. Each role's password is stored there as a
+ *                          salted scrypt hash ("scrypt$N$r$p$salt$hash"), never as text. `npm run
+ *                          setup` writes it; this module rewrites it when a password changes.
+ *                          Older NodeCG-style hashes (HMAC-SHA256 keyed with login.sessionSecret)
+ *                          still work, and are replaced with scrypt at the account's next sign-in.
  *   cfg/acos-accounts.json what NodeCG doesn't know about: who must choose a new password, when a
  *                          one-time password expires, and a short history (who changed or reset
  *                          which password, and when; never the passwords).
@@ -14,12 +16,17 @@
  * Signing in: NodeCG's own check reads the passwords once at start, so a changed password would
  * only work after a restart. This module registers its own "local" sign-in check with NodeCG's
  * passport instead. It reads the files on every sign-in, so a change works at once, and it
- * creates the signed-in user exactly as NodeCG does. If the files say nothing new, it accepts
- * exactly what NodeCG would.
+ * creates the signed-in user exactly as NodeCG does. NodeCG's own check can't read scrypt hashes,
+ * so this check is required: if it can't be installed, the server log says so loudly.
  *
  * One-time passwords: an admin's reset replaces the password with a random one-time password,
- * shown to the admin once. It works for one sign-in within OTP_HOURS. That sign-in can only choose
- * a new password (the API refuses everything else until then).
+ * shown to the admin once. It works for one sign-in within OTP_HOURS; a second reset replaces it.
+ * That sign-in can only choose a new password (the API refuses everything else until then).
+ *
+ * Hashing is asynchronous (scrypt runs on Node's thread pool), so a sign-in never pauses the live
+ * graphics. Every file change happens after the last await, in one synchronous step, and checks
+ * that the stored hash is still the one it verified: two sign-ins with the same one-time password
+ * can't both succeed, and a change can't overwrite a reset made a moment earlier.
  */
 const crypto = require("node:crypto");
 const fs = require("node:fs");
@@ -34,6 +41,9 @@ const MAX_LENGTH = 128;
 const HISTORY = 100;
 const LEGACY_ADMIN = ["asl"];
 const OTP_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // easy to read aloud: no 0/O, 1/I/L
+// OWASP's scrypt settings for 32 MiB of memory (equivalent to N=2^17, p=1): about 0.25 s per hash.
+const SCRYPT = { N: 2 ** 15, r: 8, p: 3, keylen: 32 };
+const DISABLED = "disabled$"; // a used one-time password: nothing can sign in until a reset or change
 
 /** A one-time password such as OTP-7KQM-2XRP-9DHT (about 59 random bits). */
 function newOneTimePassword() {
@@ -55,7 +65,32 @@ function hashMatches(password, stored, secret) {
   const b = Buffer.from(String(actual));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
-const makeHash = (password, secret) => `sha256:${crypto.createHmac("sha256", secret).update(password, "utf8").digest("hex")}`;
+
+const scrypt = (password, salt, { N, r, p, keylen }) => new Promise((resolve, reject) => {
+  crypto.scrypt(password.normalize("NFC"), salt, keylen, { N, r, p, maxmem: 256 * N * r + 1024 * 1024 }, (err, key) => (err ? reject(err) : resolve(key)));
+});
+const isScrypt = (stored) => typeof stored === "string" && stored.startsWith("scrypt$");
+
+/** A new password hash: "scrypt$N$r$p$<salt>$<hash>" (base64url). */
+async function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const key = await scrypt(password, salt, SCRYPT);
+  return `scrypt$${SCRYPT.N}$${SCRYPT.r}$${SCRYPT.p}$${salt.toString("base64url")}$${key.toString("base64url")}`;
+}
+
+/** Checks a password against what's stored: scrypt, or an older NodeCG-style hash. */
+async function passwordMatches(password, stored, secret) {
+  if (typeof password !== "string" || typeof stored !== "string" || !stored || stored.startsWith(DISABLED)) return false;
+  if (!isScrypt(stored)) return hashMatches(password, stored, secret);
+  const [, n, r, p, salt, hash] = stored.split("$");
+  const params = { N: Number(n), r: Number(r), p: Number(p) };
+  // Refuse odd settings rather than spend minutes (or gigabytes) on a damaged file.
+  if (!(params.N >= 2 ** 10 && params.N <= 2 ** 20 && (params.N & (params.N - 1)) === 0) || !(params.r >= 1 && params.r <= 32) || !(params.p >= 1 && params.p <= 16)) return false;
+  const expected = Buffer.from(hash || "", "base64url");
+  if (!expected.length) return false;
+  const actual = await scrypt(password, Buffer.from(salt || "", "base64url"), { ...params, keylen: expected.length });
+  return crypto.timingSafeEqual(actual, expected);
+}
 
 /** Writes a file so a reader never sees half of it (temp file, then rename). */
 function writeAtomic(file, text) {
@@ -143,22 +178,37 @@ function createAccounts({ nodecg, log, cfgDir, now = () => Date.now() }) {
   const history = (n = 20) => readState().history.slice(-n).reverse();
 
   // ---------------------------------------------------------------- sign-in
+  const storedHashOf = (username) => {
+    const login = localLogin();
+    const user = login && login.users.find((u) => u.username === username);
+    return user ? user.password : null;
+  };
+
   /** Checks a sign-in. A one-time password is used up here. Returns { ok, via, reason }. */
-  function signIn(username, password) {
+  async function signIn(username, password) {
     const login = localLogin();
     if (!login || typeof username !== "string" || typeof password !== "string") return { ok: false, reason: "no-login" };
     const user = login.users.find((u) => u.username === username);
-    if (!user || !hashMatches(password, user.password, login.secret)) return { ok: false, reason: "wrong" };
+    if (!user) return { ok: false, reason: "wrong" };
+    const stored = user.password;
+    if (!(await passwordMatches(password, stored, login.secret))) return { ok: false, reason: "wrong" };
+    // From here on, no awaits until the files are written: nothing else can run in between.
+    if (storedHashOf(username) !== stored) return { ok: false, reason: "changed" }; // changed or used meanwhile
     const state = readState();
     const s = state.accounts[username];
     if (s && s.mustChange && s.otpExpiresAt && !s.otpUsed) {
       if (Date.parse(s.otpExpiresAt) <= now()) return { ok: false, reason: "expired" };
       // Used once: nobody can sign in with it again. This session may only choose a new password.
-      setStoredHash(readConfig(), username, makeHash(crypto.randomBytes(32).toString("hex"), login.secret));
+      setStoredHash(readConfig(), username, DISABLED + crypto.randomBytes(16).toString("hex"));
       s.otpUsed = true;
       record(state, { event: "otp-used", user: username, by: username });
       writeState(state);
       return { ok: true, via: "otp" };
+    }
+    if (!isScrypt(stored)) {
+      // An older NodeCG-style hash: store this correct password with scrypt instead.
+      const upgraded = await hashPassword(password);
+      if (storedHashOf(username) === stored) setStoredHash(readConfig(), username, upgraded);
     }
     return { ok: true, via: "password" };
   }
@@ -181,16 +231,20 @@ function createAccounts({ nodecg, log, cfgDir, now = () => Date.now() }) {
   }
 
   /** The signed-in person changes their own password. */
-  function changePassword(username, current, next) {
+  async function changePassword(username, current, next) {
     const { login, user } = requireAccount(username);
+    const stored = user.password;
     const { mustChange } = status(username);
+    checkNew(username, next);
+    if (!mustChange && current === next) throw new UserError("WEAK_PASSWORD", "Choose a password different from the current one. Earlier passwords may be used again.", 400);
     // After a one-time password, the person has just proved who they are; there's no current password to ask for.
-    if (!mustChange && !hashMatches(String(current || ""), user.password, login.secret)) {
+    if (!mustChange && !(await passwordMatches(String(current || ""), stored, login.secret))) {
       throw new UserError("WRONG_PASSWORD", "Your current password isn't right.", 403);
     }
-    checkNew(username, next);
-    if (!mustChange && current === next) throw new UserError("WEAK_PASSWORD", "Choose a password different from the current one.", 400);
-    setStoredHash(readConfig(), username, makeHash(next, login.secret));
+    const hashed = await hashPassword(next);
+    // No awaits from here: a reset made while we were hashing wins, and this change is refused.
+    if (storedHashOf(username) !== stored) throw new UserError("CHANGED", "This account's password was just changed or reset elsewhere. Sign in again.", 409);
+    setStoredHash(readConfig(), username, hashed);
     const state = readState();
     state.accounts[username] = { changedAt: new Date(now()).toISOString(), changedBy: username };
     record(state, { event: "changed", user: username, by: username });
@@ -200,11 +254,13 @@ function createAccounts({ nodecg, log, cfgDir, now = () => Date.now() }) {
   }
 
   /** An admin resets someone else's password. Returns the one-time password (shown once). */
-  function resetPassword(target, by) {
-    const { login } = requireAccount(target);
+  async function resetPassword(target, by) {
+    requireAccount(target);
     if (target === by) throw new UserError("RESET_SELF", "To change your own password, use Change my password.", 400);
     const otp = newOneTimePassword();
-    setStoredHash(readConfig(), target, makeHash(otp, login.secret));
+    const hashed = await hashPassword(otp);
+    // Replaces the password and any earlier one-time password, which stops working at once.
+    setStoredHash(readConfig(), target, hashed);
     const expiresAt = new Date(now() + OTP_HOURS * 3600 * 1000).toISOString();
     const state = readState();
     state.accounts[target] = { mustChange: true, otpExpiresAt: expiresAt, otpUsed: false, changedAt: new Date(now()).toISOString(), changedBy: by };
@@ -242,7 +298,7 @@ function createAccounts({ nodecg, log, cfgDir, now = () => Date.now() }) {
   /** The check NodeCG's /login/local runs. Mirrors NodeCG's own, with this module's passwords. */
   async function verify(req, username, password, done) {
     try {
-      const r = signIn(username, password);
+      const r = await signIn(username, password);
       log.info("(Local) %s \"%s\" access%s", r.ok ? "Granting" : "Denying", username,
         r.via === "otp" ? " with a one-time password" : r.reason === "expired" ? " (one-time password expired)" : "");
       if (!r.ok) return done(undefined, false);
@@ -267,7 +323,7 @@ function createAccounts({ nodecg, log, cfgDir, now = () => Date.now() }) {
       passport.use("local", new Strategy({ usernameField: "username", passwordField: "password", session: false, passReqToCallback: true }, verify));
       strategyInstalled = true;
     } catch (err) {
-      log.warn("Password changes are off: couldn't take over the sign-in check (%s). Use `npm run setup -- --reset <role>` and restart instead.", err.message);
+      log.error("Sign-in won't work: couldn't take over NodeCG's sign-in check (%s). Passwords are stored with scrypt, which NodeCG's own check can't read. Reinstall the dependencies (npm ci) and restart.", err.message);
     }
     return strategyInstalled;
   }
@@ -275,4 +331,4 @@ function createAccounts({ nodecg, log, cfgDir, now = () => Date.now() }) {
   return { available, status, list, history, signIn, changePassword, resetPassword, signOutEverywhere, verify, installStrategy, OTP_HOURS, MIN_LENGTH, files: { nodecgFile, stateFile } };
 }
 
-module.exports = { createAccounts, hashMatches, makeHash, newOneTimePassword, roleOfUser, OTP_HOURS, MIN_LENGTH };
+module.exports = { createAccounts, hashMatches, hashPassword, passwordMatches, newOneTimePassword, roleOfUser, SCRYPT, OTP_HOURS, MIN_LENGTH };

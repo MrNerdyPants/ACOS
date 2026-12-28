@@ -39,7 +39,7 @@ module.exports = function mountAccountRoutes({ router, accounts, roleOf, fromDas
     const me = who(req, res);
     if (!me) return;
     const body = await readJson(req);
-    accounts.changePassword(me.user, body.current, body.next);
+    await accounts.changePassword(me.user, body.current, body.next);
     // Anyone else signed in with this account (another tablet, an old session) is signed out.
     const signedOut = await accounts.signOutEverywhere(req, me.user, req.sessionID);
     res.json({ ok: true, result: { changed: true, signedOut } });
@@ -56,7 +56,7 @@ module.exports = function mountAccountRoutes({ router, accounts, roleOf, fromDas
     const me = who(req, res);
     if (!me) return;
     if (!can(me.role, "account:manage")) return reply(res, 403, "NOT_ALLOWED", `You're signed in as ${ROLES[me.role].label}. Only the Admin role can reset passwords.`);
-    const result = accounts.resetPassword(req.params.username, me.user);
+    const result = await accounts.resetPassword(req.params.username, me.user);
     result.signedOut = await accounts.signOutEverywhere(req, req.params.username);
     res.json({ ok: true, result });
   }));

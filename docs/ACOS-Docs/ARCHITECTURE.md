@@ -96,7 +96,7 @@ There is no build step anywhere: every file is the code that runs. Every file st
 
 ## State: what is stored
 
-All state lives in **NodeCG Replicants** (`extension/store.js`). A replicant is a value that the server and every open panel and graphic share. A change made anywhere reaches everyone in milliseconds, and saved replicants are written to `db/`.
+All state lives in **NodeCG Replicants** (`extension/store.js`). A replicant is a value that the server and every open panel and graphic share. A change made anywhere reaches everyone in milliseconds. Saved replicants go into NodeCG's SQLite database, `db/nodecg.sqlite3`, within a tenth of a second of a change (NodeCG's default). On top of that, `backups.js` writes the whole tournament to a JSON file in `backups/` every 2 minutes while anything changes and at every innings break and result (newest 200 kept). A restore accepts files up to 10 MB; a whole tournament is about 60 KB.
 
 | Replicant | Saved | Written by | What it holds |
 |---|---|---|---|
@@ -254,17 +254,17 @@ NodeCG serves graphics only to signed-in browsers, or with a `?key=` in the addr
 | Passwords | `POST /asl-cricket/account/password` (anyone, their own); `GET /asl-cricket/account/users` and `POST /asl-cricket/account/users/<name>/reset` (admin only). Same dashboard-only checks as actions; never cached. See [Passwords](#passwords) below. |
 | OBS graphics | Public, read-only: `/asl-cricket/graphics/overlay.html` and `bigscreen.html` need no login or key ([below](#graphics-without-a-login)). NodeCG's own addresses (`/bundles/…?key=…`) still work. |
 | API reads, screens, media | Anyone who can reach the server on the network. They show only what's on air, plus fixtures, squads and tables, which are public on the stream anyway. |
-| API writes (ticker) | Programs holding an API key. Only a SHA-256 hash is stored. Keys can be revoked at once. Limit: 120 changes a minute per key. A key can remove only the messages it added. |
+| API writes (ticker) | Programs holding an API key. Only a SHA-256 hash is stored. Keys can be revoked at once; messages a key already added stay in the queue until they play out, expire or the presenter removes them. Limit: 120 changes a minute per key. A key can remove only the messages it added. |
 
 Keep the server on the production LAN, not guest Wi-Fi. On a server, use HTTPS through a reverse proxy, and keep the dashboard to the venue's address. [DEPLOYMENT.md](../DEPLOYMENT.md) has a ready proxy configuration.
 
 ### Passwords
 
-- **Where they live.** `cfg/nodecg.json` holds each account's password as NodeCG stores it: an HMAC-SHA256 keyed with `login.sessionSecret`. `cfg/acos-accounts.json` holds what NodeCG doesn't know: who must choose a new password, when a one-time password expires, and the last 100 changes (who, whose, when; never a password). Both are git-ignored. Files are written atomically (temp file, then rename).
-- **The sign-in check.** NodeCG reads its user list once at start, so on its own a new password would need a restart. `accounts.js` registers its own `local` check with NodeCG's copy of passport (looked up from `nodecg`'s own folder). Passport looks the check up on every sign-in, so ours replaces NodeCG's. It reads the files on every sign-in and creates the signed-in user exactly as NodeCG does (`upsertUser` with the superuser role, through `res.locals.databaseAdapter`). Without any changes it accepts exactly what NodeCG would. If the takeover fails, the **Your account** tab says so and `npm run setup -- --reset` plus a restart still works.
-- **Reset and one-time passwords.** The admin's reset stores a hash of a random one-time password (`OTP-XXXX-XXXX-XXXX`, about 59 bits) in place of the old password, valid for 24 hours. The first sign-in with it replaces it with a random, unknown hash, so it can't be used twice, and marks the account "must choose a new password". Until then, `/me` reports `account.mustChangePassword`, every panel shows the new-password form (`common.js`), and the server refuses actions with `CHANGE_PASSWORD`.
+- **Where they live.** `cfg/nodecg.json` holds each account's password as a salted scrypt hash, `scrypt$N$r$p$salt$hash` (OWASP's settings for 32 MiB: N=2^15, r=8, p=3; a 16-byte salt). Hashes from 1.0 (NodeCG's HMAC-SHA256 keyed with `login.sessionSecret`) still sign in and are replaced with scrypt at the account's next sign-in. `cfg/acos-accounts.json` holds what NodeCG doesn't know: who must choose a new password, when a one-time password expires, and the last 100 changes (who, whose, when; never a password). Both are git-ignored. Files are written atomically (temp file, then rename).
+- **The sign-in check.** NodeCG reads its user list once at start, so on its own a new password would need a restart. `accounts.js` registers its own `local` check with NodeCG's copy of passport (looked up from `nodecg`'s own folder). Passport looks the check up on every sign-in, so ours replaces NodeCG's. It reads the files on every sign-in and creates the signed-in user exactly as NodeCG does (`upsertUser` with the superuser role, through `res.locals.databaseAdapter`). NodeCG's own check can't read scrypt hashes, so this takeover is required; if it ever fails, the server log says so as an error. Hashing runs on Node's thread pool (about 0.25 s), so a sign-in never pauses the graphics. Every file change happens after the last `await`, in one synchronous step, and first checks that the stored hash is still the one it verified: two sign-ins with the same one-time password can't both succeed, and a password change can't overwrite a reset made a moment earlier. Going back to 1.0 needs `npm run setup -- --reset all`, because 1.0 can't read scrypt.
+- **Reset and one-time passwords.** The admin's reset stores a hash of a random one-time password (`OTP-XXXX-XXXX-XXXX`, about 59 bits) in place of the old password, valid for 24 hours. A second reset replaces it, so only the newest one works. The first sign-in with it replaces it with a value nothing can match (`disabled$…`), so it can't be used twice, and marks the account "must choose a new password". Until then, `/me` reports `account.mustChangePassword`, every panel shows the new-password form (`common.js`), and the server refuses actions with `CHANGE_PASSWORD`.
 - **Signing out elsewhere.** NodeCG keeps sessions in memory (express-session's MemoryStore). A change signs out the account's other sessions; a reset signs out all of them. The check remembers which NodeCG user ids signed in under which username.
-- **Rules for a new password.** 12 to 128 characters, not only spaces, different from the current one, without the username in it.
+- **Rules for a new password.** 12 to 128 characters, not only spaces, different from the current one (earlier ones may be used again: there's no password history), without the username in it.
 
 The roles have limits. Every signed-in role can still open NodeCG's own tabs (Graphics, Mixer, Assets, Settings). Someone technical with any role's password could also change on-air state from the browser's developer tools, because NodeCG lets any signed-in browser write shared state. Roles prevent mistakes and casual misuse; passwords should go only to the people who need them.
 
@@ -345,8 +345,8 @@ Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`,
   - the live stream, with one event per ball and undo arriving as a correction
   - API keys
   - the ticker queue: order, once and loop, play next, expiry, ownership
-- `tests/accounts.test.js`: changing a password (rules, old one stops working, new one works without a restart, NodeCG's file stays valid), the admin's reset, one-time passwords used once and expiring after 24 hours, the sign-in check NodeCG runs, signing other sessions out, and the account routes (roles, dashboard-only, the block until a new password is chosen).
-- `tests/roles.test.js`: each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, restoring a backup over 100 KB, and that the graphics, screens and API stay public with the login on.
+- `tests/accounts.test.js`: scrypt, and 1.0's hashes upgraded at sign-in; changing a password (rules, old one stops working, new one works without a restart, an earlier one may be reused), the admin's reset (a second reset cancels the first), one-time passwords used once (even by two sign-ins at the same moment) and expiring after 24 hours, the sign-in check NodeCG runs, signing other sessions out, and the account routes (roles, dashboard-only, the block until a new password is chosen).
+- `tests/roles.test.js`: each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, restoring a backup larger than NodeCG's 100 KB body limit (ACOS accepts up to 10 MB), and that the graphics, screens and API stay public with the login on.
 - `tests/server.test.js` also checks the public graphics: the injected script, the files, blocked `../` paths, the feed's contents (no `live`, no login-only addresses) and that changes reach it.
 
 ## Conventions
@@ -360,7 +360,7 @@ Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`,
 ## Known limits
 
 - One server process holds the state. A backup laptop can show the overlay from the same server, but a second server would be a separate copy (use **Download/Restore a backup** to move between them).
-- Reading the API is open to the network by design. See the security model above.
+- Reading the API is open to the network by design, with no request limit in ACOS. On a server, limit requests at the HTTPS proxy. See the security model above.
 - Each role is one shared account, and sessions live in memory: a restart signs everyone out. NodeCG doesn't lock an account after wrong passwords; rate-limit `/login` at the reverse proxy ([DEPLOYMENT.md](../DEPLOYMENT.md)).
 - The ticker's timing assumes the default ticker font and size. A much wider custom font can leave bigger gaps between messages, but never overlaps.
 - No AI and no predictions are built in. Both plug in as described in "How to extend it".

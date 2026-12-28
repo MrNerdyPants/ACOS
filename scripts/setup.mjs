@@ -13,10 +13,11 @@
 //   npm run setup -- --port 9090 --host 127.0.0.1 where the app listens (127.0.0.1 behind a reverse proxy)
 //   npm run setup -- --no-login                   local testing only: no passwords at all
 //
-// Passwords are never saved: only an HMAC-SHA256 of each, keyed with a random secret. If one is
-// lost, reset it. What each role may do is in extension/roles.js. The dashboard keeps who must
-// choose a new password in cfg/acos-accounts.json; a reset here clears that for the role.
-import { createHmac, randomBytes } from "node:crypto";
+// Passwords are never saved: only a salted scrypt hash of each, in the same format the app uses
+// (extension/accounts.js). If one is lost, reset it. What each role may do is in extension/roles.js.
+// The dashboard keeps who must choose a new password in cfg/acos-accounts.json; a reset here
+// clears that for the role.
+import { randomBytes, scryptSync } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -71,10 +72,15 @@ if (!noLogin && hasRoles && !reset) {
 const singleRole = !noLogin && hasRoles && reset && reset !== "all";
 const toMake = noLogin ? [] : singleRole ? [reset] : ROLE_NAMES;
 
-// A single-role reset keeps the secret (the other passwords' hashes depend on it).
-// Anything else starts a new secret, which also signs everyone out.
+// A single-role reset keeps the session secret; anything else starts a new one, which signs everyone out.
 const sessionSecret = singleRole ? existing.login.sessionSecret : randomBytes(32).toString("hex");
-const hash = (pw) => `sha256:${createHmac("sha256", sessionSecret).update(pw, "utf8").digest("hex")}`;
+const { SCRYPT } = createRequire(import.meta.url)("../extension/accounts.js");
+const hash = (pw) => {
+  const salt = randomBytes(16);
+  const params = { N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p, maxmem: 256 * SCRYPT.N * SCRYPT.r + 1024 * 1024 };
+  const key = scryptSync(pw.normalize("NFC"), salt, SCRYPT.keylen, params);
+  return ["scrypt", SCRYPT.N, SCRYPT.r, SCRYPT.p, salt.toString("base64url"), key.toString("base64url")].join("$");
+};
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"; // no 0/O, 1/l/I
 const generate = () => {
   const pick = (n) => Array.from(randomBytes(n), (b) => alphabet[b % alphabet.length]).join("");

@@ -34,7 +34,7 @@ You need **Node.js 20 or newer** (the LTS version from nodejs.org) and **Git**.
 git clone https://github.com/MrNerdyPants/ACOS.git asl-cricket
 cd asl-cricket
 npm ci
-npm test            # optional: 32 tests, about 5 seconds
+npm test            # optional: 39 tests, about 15 seconds
 ```
 
 If npm reports that an install script was blocked, run `npm rebuild better-sqlite3`. That is NodeCG's database driver.
@@ -70,7 +70,7 @@ Dashboard sign-in. Shown ONCE and not stored anywhere: put them in your password
 
 (These passwords are examples, not real ones.)
 
-- **Save them in your password manager straight away.** Only a scrambled hash of each is kept, in `cfg/nodecg.json`, so nobody can read them back: not you, not the app, not anyone with the files. `cfg/nodecg.json` is git-ignored and never goes to GitHub.
+- **Save them in your password manager straight away.** Only a salted scrypt hash of each is kept, in `cfg/nodecg.json`, so nobody can read them back: not you, not the app, not anyone with the files. `cfg/nodecg.json` is git-ignored and never goes to GitHub.
 - **Then restart the app** (step 4). The first set-up takes effect at start.
 
 ### Changing passwords later: in the dashboard
@@ -79,12 +79,12 @@ After the first set-up, passwords are managed in the dashboard's **Your account*
 
 | Who | To | How |
 |---|---|---|
-| Anyone | Change their own password | **Your account → My password**: current password, then the new one twice. At least 12 characters. Anyone else signed in with that account is signed out. |
+| Anyone | Change their own password | **Your account → My password**: current password, then the new one twice. At least 12 characters; the current password can't be the new one, earlier ones can. Anyone else signed in with that account is signed out. |
 | Admin | Reset someone's forgotten password | **Your account → All accounts → Reset password**. The old password stops working at once and that person is signed out. The admin gets a **one-time password** (for example `OTP-7KQM-2XRP-9DHT`), shown once. |
 | The person | Sign in after a reset | Sign in with the one-time password. Every screen then asks for a new password; nothing else works until it's chosen. |
 
 About one-time passwords:
-- **They work for one sign-in, within 24 hours.** After that they're useless. If one expires or gets lost, reset again.
+- **They work for one sign-in, within 24 hours.** After that they're useless. If one expires or gets lost, reset again: a new reset replaces the earlier one-time password, which stops working at once.
 - **Give them in person or by phone,** never in a group chat.
 - **The admin can't reset their own password there.** They change it under My password like everyone else.
 - **The admin's list shows each account's state:** Active, One-time password issued (with when it expires), or Choosing a new password. It also lists recent changes: who changed or reset which password, and when. It never shows a password.
@@ -103,7 +103,7 @@ For the first set-up, and for when the admin password itself is lost:
 
 A one-role reset works at the next sign-in, without a restart. `--reset all` and the first set-up need a restart. The roles and their permissions are defined in `extension/roles.js`.
 
-Where passwords are kept: the hashes in `cfg/nodecg.json`, and who must choose a new password (with a short history) in `cfg/acos-accounts.json`. Both files are git-ignored. Back up the whole `cfg` folder with the rest of the data.
+Where passwords are kept: salted scrypt hashes in `cfg/nodecg.json` (passwords from 1.0 are re-stored with scrypt at each account's next sign-in), and who must choose a new password (with a short history) in `cfg/acos-accounts.json`. Both files are git-ignored. Back up the whole `cfg` folder with the rest of the data.
 
 Other setup options:
 - `--port 9090` sets the port the app listens on.
@@ -189,7 +189,7 @@ With nginx, use the same split. Inside each `location`:
 - `proxy_set_header Upgrade $http_upgrade;` and `proxy_set_header Connection "upgrade";`, for the live dashboard
 - `proxy_buffering off;`, for the live stream
 
-The proxy is also the place to limit sign-in attempts. NodeCG doesn't lock an account after wrong passwords, so rate-limit `/login` there, for example with nginx's `limit_req`.
+The proxy is also the place to limit requests. NodeCG doesn't lock an account after wrong passwords, and ACOS doesn't limit how often the public API and screens are read, so rate-limit `/login` and `/asl-cricket/api` there, for example with nginx's `limit_req`.
 
 ## 6. Firewall
 

@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACOS · Business Requirements Document v1.1</title>
+<title>ACOS · Business Requirements Document v1.2</title>
 <style>
 {{css}}
 @page{size:A4;margin:16mm 16mm 18mm;
   @top-left{content:"Abacus Cricket Overlay Service (ACOS)";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0B4EA2}
-  @top-right{content:"Business Requirements Document · v1.1";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
-  @bottom-left{content:"ACOS · Business Requirements Document · v1.1 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @top-right{content:"Business Requirements Document · v1.2";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
+  @bottom-left{content:"ACOS · Business Requirements Document · v1.2 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 @page:first{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
 </style>
@@ -26,7 +26,7 @@
     <p class="sub">Live scoring, broadcast graphics and score screens for the Abacus Super League 2027, built to work on its own and open for AI add-ons.</p>
   </div>
   <dl class="meta">
-    <div><dt>Version</dt><dd>1.1</dd></div>
+    <div><dt>Version</dt><dd>1.2</dd></div>
     <div><dt>Date</dt><dd>28 December 2026</dd></div>
     <div><dt>Status</dt><dd>For management approval</dd></div>
     <div><dt>Owner</dt><dd>DTS</dd></div>
@@ -40,8 +40,8 @@
   <table class="kv">
     <tbody>
       <tr><td>Document</td><td>Business Requirements Document (BRD) for the Abacus Cricket Overlay Service (ACOS)</td></tr>
-      <tr><td>Companion document</td><td>ACOS Use Case Document v1.1: how each person and system uses ACOS, step by step</td></tr>
-      <tr><td>Version and date</td><td>1.1 · 28 December 2026</td></tr>
+      <tr><td>Companion document</td><td>ACOS Use Case Document v1.2: how each person and system uses ACOS, step by step</td></tr>
+      <tr><td>Version and date</td><td>1.2 · 28 December 2026</td></tr>
       <tr><td>Prepared by</td><td>Kashan Asim, DTS</td></tr>
       <tr><td>Status</td><td>For management approval. Once approved, this version is the requirements baseline (section 14).</td></tr>
     </tbody>
@@ -51,7 +51,8 @@
   <table>
     <thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead>
     <tbody><tr><td class="id">1.0</td><td>16 Dec 2026</td><td>First issue. Locks ACOS 1.0 as built and the AI add-ons planned for ACOS 1.1.</td></tr>
-    <tr><td class="id">1.1</td><td>28 Dec 2026</td><td>Adds password management, built in ACOS 1.0.1: change your own password, and the admin's reset with a one-time password (FR-27, FR-28, P10, AC-14).</td></tr></tbody>
+    <tr><td class="id">1.1</td><td>28 Dec 2026</td><td>Adds password management, built in ACOS 1.0.1: change your own password, and the admin's reset with a one-time password (FR-27, FR-28, P10, AC-14).</td></tr>
+    <tr><td class="id">1.2</td><td>28 Dec 2026</td><td>Answers to the QA review: squad paste, rule changes after scoring starts, net run rate, overthrows, results by decision, flash order, API key revocation, restore size, shared role accounts, password reuse and repeated resets, internet loss, photos, the accepted developer-tools risk. Passwords now stored with scrypt (NFR-05). Adds a capacity target (NFR-11, AC-15).</td></tr></tbody>
   </table>
 
   <h3>Contents</h3>
@@ -82,7 +83,7 @@
   <div class="facts">
     <div><b>8 teams · 15 matches</b><span>Two groups of four, 12 group matches of 4 overs, semi-finals of 4 overs, a 5-over final</span></div>
     <div><b>20 March 2027</b><span>One day in Lahore, hosted by DTS, streamed live on YouTube</span></div>
-    <div><b>ACOS 1.0 built</b><span>Tested by 32 automated checks on every change; deployed with Docker</span></div>
+    <div><b>ACOS 1.0 built</b><span>Tested by 39 automated checks on every change; deployed with Docker</span></div>
     <div><b>ACOS 1.1 planned</b><span>AI commentary with approval, match reports, win chances: about $10 of AI for the day</span></div>
   </div>
 
@@ -221,21 +222,21 @@
     <thead><tr><th>ID</th><th>Requirement</th><th>Priority</th></tr></thead>
     <tbody>
       <tr class="group"><td colspan="3">A · Tournament set-up (Editor)</td></tr>
-      <tr><td class="id">FR-01</td><td>Teams with name, 2–5 letter code, three colours and logo; squads of up to 40 players with photo, role, captain and keeper; a whole squad can be pasted at once.</td><td><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-02</td><td>Fixtures for the group stage, semi-finals and final, with start time, teams, toss, playing XI and rules per match: overs, players per side, runs for wides and no-balls, free hit, bowler limit, consecutive overs, last man stands, super over.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-01</td><td>Teams with name, 2–5 letter code, three colours and logo; squads of up to 40 players with photo, role, captain and keeper; a whole squad can be pasted at once (any number of lines, within the 40-player limit).</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-02</td><td>Fixtures for the group stage, semi-finals and final, with start time, teams, toss, playing XI and rules per match: overs, players per side, runs for wides and no-balls, free hit, bowler limit, consecutive overs, last man stands, super over. Rules can still change after scoring has started, but only if every ball already scored still fits them; the teams and the toss are locked once scoring starts.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-03</td><td>Semi-finals and the final filled from the points table once a group is complete (A1st v B2nd, B1st v A2nd, winners meet in the final).</td><td><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-04</td><td>Points table with points for a win, tie and no result (2, 1 and 1 by default, editable) and net run rate (a side bowled out counts its full overs).</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-04</td><td>Points table with points for a win, tie and no result (2, 1 and 1 by default, editable) and net run rate. Net run rate uses the overs each side actually faced, so a chase won early counts only the overs it took; a side that is all out (with last man stands on: when its last batter is out) is charged its full overs. Super overs don't count, and a no result gives points but no net run rate.</td><td><span class="pill must">Must</span></td></tr>
       <tr class="group"><td colspan="3">B · Scoring (Scorer)</td></tr>
-      <tr><td class="id">FR-05</td><td>One key per ball: runs 0–7, wide, no-ball, byes, leg-byes, wicket, swap strike, undo.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-05</td><td>One key per ball: runs 0–7 (5 and 7 come from overthrows), wide, no-ball, byes, leg-byes, wicket, swap strike, undo.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-06</td><td>ACOS asks for the openers, the next batter and the next bowler, offering numbered choices.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-07</td><td>Every entry is checked against the Laws before it is stored (for example: no consecutive overs by one bowler, no "bowled" off a wide, free hit after a no-ball, the 2022 caught law); an impossible entry is refused with a plain message.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-08</td><td>Any earlier ball can be edited, inserted or deleted; everything after it recalculates.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-09</td><td>No double entries: a repeated key press is ignored, and two devices can't record the same ball.</td><td><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-10</td><td>Special cases: retirement, penalty runs, revised target or overs, ending an innings, ties and super overs, results by decision.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-10</td><td>Special cases: retirement, penalty runs, revised target or overs, ending an innings, ties and super overs, and results by decision: a winner named by the officials with the reason in words (for example a walkover), no result or abandoned, or a tie accepted as final in the group stage.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-11</td><td>Air delay from 0 to 5 seconds (default 1.5 s), Hold air and Send now.</td><td><span class="pill must">Must</span></td></tr>
       <tr class="group"><td colspan="3">C · On-air graphics (Presenter)</td></tr>
       <tr><td class="id">FR-12</td><td>Scorebug in three styles (strip, corner, ribbon) showing teams, score, overs, batters, bowler, this over and the chase.</td><td><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-13</td><td>Automatic flashes for four, six, wicket, milestones and free hit, each played once only, even if the page reloads or a ball is undone.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-13</td><td>Automatic flashes for four, six, wicket, milestones and free hit, each played once only, even if the page reloads or a ball is undone. When one ball earns two (a six that brings up a fifty), both play, one after the other: the ball first, then the milestone. A wicket shows only the wicket flash.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-14</td><td>Lower thirds: striker, non-striker, bowler, partnership, chase, toss, any player, custom message; each goes off after a set time.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-15</td><td>Full-screen cards: match intro, toss, batting and bowling card per innings, summary, result with player of the match, points table, playing XI, coming up, leaders.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-16</td><td>Take all graphics off with one key.</td><td><span class="pill must">Must</span></td></tr>
@@ -248,12 +249,12 @@
       <tr><td class="id">FR-21</td><td>Public read API (version 1): live score, matches, scorecards, ball by ball, teams, players, tables, leaders, design; plus a live event stream with one event per ball.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-22</td><td>Ticker API for other systems, using an API key: add a message (once or repeat, play next, expiry), remove or clear its own messages, switch the ticker on or off.</td><td><span class="pill must">Must</span></td></tr>
       <tr class="group"><td colspan="3">F · Access, data and deployment (Admin)</td></tr>
-      <tr><td class="id">FR-23</td><td>Four roles (Admin, Scorer, Presenter, Editor), each with its own password; ACOS checks every change against the person's role.</td><td><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-24</td><td>API keys for other systems: created by the admin, shown once, revocable at once; only a scrambled copy is stored.</td><td><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-25</td><td>Backups every 2 minutes while scoring and at every innings break and result (newest 200 kept); download and restore from the dashboard.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-23</td><td>Four roles (Admin, Scorer, Presenter, Editor), each with its own password; one account per role, shared by the people in that role. ACOS checks every change against the person's role.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-24</td><td>API keys for other systems: created by the admin, shown once, revocable at once; only a scrambled copy is stored. Revoking stops the key at once; ticker messages it already added stay in the queue until they play out, expire or are removed in On air.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-25</td><td>Backups every 2 minutes while scoring and at every innings break and result (newest 200 kept); download and restore from the dashboard. A restore accepts backup files up to 10 MB; a whole tournament is about 60 KB.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-26</td><td>Docker image tested and built automatically on every change (GitHub Actions); one-command update on the server, with no data lost.</td><td><span class="pill should">Should</span></td></tr>
-      <tr><td class="id">FR-27</td><td>Each person can change their own role's password in the dashboard. The new password works at once, without a restart, and the account is signed out everywhere else.</td><td><span class="pill must">Must</span></td></tr>
-      <tr><td class="id">FR-28</td><td>The admin can reset any other account's password. The old one stops working at once and that account is signed out; the admin gets a one-time password, shown once, valid for one sign-in within 24 hours. That sign-in must choose a new password before anything else works. Every change and reset is recorded (who, whose, when), never the password.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-27</td><td>Each person can change their own role's password in the dashboard. The new password works at once, without a restart, and the account is signed out everywhere else. Only the current password is refused as the new one; earlier passwords may be used again.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-28</td><td>The admin can reset any other account's password. The old one stops working at once and that account is signed out; the admin gets a one-time password, shown once, valid for one sign-in within 24 hours. A new reset replaces any earlier one-time password, which stops working at once. That sign-in must choose a new password before anything else works. Every change and reset is recorded (who, whose, when), never the password.</td><td><span class="pill must">Must</span></td></tr>
     </tbody>
   </table>
 </section>
@@ -264,16 +265,17 @@
   <table>
     <thead><tr><th>ID</th><th>Area</th><th>Requirement</th></tr></thead>
     <tbody>
-      <tr><td class="id">NFR-01</td><td class="k">Speed</td><td>A scored ball shows on the scorer's screen at once, and on air within one second after the air delay.</td></tr>
+      <tr><td class="id">NFR-01</td><td class="k">Speed</td><td>A scored ball shows on the scorer's screen at once, and on air within one second after the air delay, at the load in NFR-11. The air delay itself is a fixed, chosen wait (0–5 s; 1.5 s by default), not a result of load.</td></tr>
       <tr><td class="id">NFR-02</td><td class="k">Accuracy</td><td>Every figure is recalculated from the ball-by-ball record, so the score, scorecards, tables and statistics can never disagree.</td></tr>
       <tr><td class="id">NFR-03</td><td class="k">Reliability</td><td>Data is saved continuously and survives restarts and updates; graphics are correct straight after a restart; ACOS restarts itself after a crash.</td></tr>
-      <tr><td class="id">NFR-04</td><td class="k">Availability</td><td>On a venue PC, ACOS keeps working if the internet fails (only the YouTube stream stops). A cloud server needs the venue's internet.</td></tr>
-      <tr><td class="id">NFR-05</td><td class="k">Security</td><td>Passwords and API keys stored only in scrambled form; HTTPS on servers; changes accepted only from ACOS's own dashboard; public outputs read-only; dashboard access limited to the venue (recommended).</td></tr>
+      <tr><td class="id">NFR-04</td><td class="k">Availability</td><td>On a venue PC, ACOS keeps working if the internet fails (only the YouTube stream stops). A cloud server needs the venue's internet. Systems on the venue network keep reading scores; systems on the internet can't reach a venue PC until the internet is back.</td></tr>
+      <tr><td class="id">NFR-05</td><td class="k">Security</td><td>Passwords stored as salted scrypt hashes and API keys as SHA-256 hashes, never as text; HTTPS on servers, where the proxy also limits sign-in and API requests; changes accepted only from ACOS's own dashboard; public outputs read-only; dashboard access limited to the venue (recommended).</td></tr>
       <tr><td class="id">NFR-06</td><td class="k">Privacy and house rules</td><td>Only names, team, role and photo of players, and scores, are published. No personal details and no prize values on air.</td></tr>
       <tr><td class="id">NFR-07</td><td class="k">Compatibility</td><td>Works with OBS, vMix or any switcher that takes a web page; Chrome or Edge on tablets; any TV or phone with a browser.</td></tr>
-      <tr><td class="id">NFR-08</td><td class="k">Quality gate</td><td>All automated checks (32 today) must pass before a new version is published.</td></tr>
+      <tr><td class="id">NFR-08</td><td class="k">Quality gate</td><td>All automated checks (39 today) must pass before a new version is published.</td></tr>
       <tr><td class="id">NFR-09</td><td class="k">Ease of use</td><td>Plain-language messages; keyboard-first scoring; large buttons for tablets; each role sees only its own screens.</td></tr>
       <tr><td class="id">NFR-10</td><td class="k">Maintainability</td><td>Architecture, API and deployment are documented; add-ons connect without changes to the core.</td></tr>
+      <tr><td class="id">NFR-11</td><td class="k">Capacity</td><td>At the same time: up to 10 dashboard sessions, 4 graphics pages (OBS overlays and big screens) and 300 standalone screens or API stream clients, with NFR-01 still met.</td></tr>
     </tbody>
   </table>
 
@@ -388,7 +390,9 @@
       <li>One match is live at a time.</li>
       <li>Squads are entered before the dry run.</li>
       <li>The production network at the venue is private (not guest Wi-Fi).</li>
-      <li>Tablets run Chrome or Edge.</li></ul></div>
+      <li>Tablets run Chrome or Edge.</li>
+      <li>Players have agreed to their name and photo being shown; Comms collects photos with that consent.</li>
+      <li>Players per side, overs per bowler and last man stands are set per match once the ASL Committee decides; ACOS supports every option.</li></ul></div>
     <div class="card"><h4>Constraints</h4><ul>
       <li>Overlay size is 1920 × 1080.</li>
       <li>English only in ACOS 1.0 and 1.1.</li>
@@ -406,8 +410,8 @@
     <tbody>
       <tr><td class="k">A wrong score on air</td><td>Laws checked on entry (FR-07); air delay and Hold (FR-11); any ball can be fixed (FR-08).</td></tr>
       <tr><td class="k">The ACOS PC or server fails</td><td>Backups every 2 minutes (FR-25); restore in minutes; a backup laptop showing the same overlay; automatic restart (NFR-03).</td></tr>
-      <tr><td class="k">The internet fails</td><td>Run ACOS on a venue PC for match day (NFR-04); the lawn screens keep working.</td></tr>
-      <tr><td class="k">Someone changes what isn't theirs</td><td>Sign-in by role, checked on every change (FR-23); HTTPS and venue-only dashboard on servers (NFR-05).</td></tr>
+      <tr><td class="k">The internet fails</td><td>Run ACOS on a venue PC for match day (NFR-04); the lawn screens and the crew keep working. Systems reading scores over the internet wait until it's back.</td></tr>
+      <tr><td class="k">Someone changes what isn't theirs</td><td>Sign-in by role, checked on every change (FR-23); HTTPS and venue-only dashboard on servers (NFR-05). Remaining risk, accepted: someone technical with a role's password could still change what's on air from the browser's developer tools (Release Notes KL-02).</td></tr>
       <tr><td class="k">A password is forgotten, or a crew member leaves</td><td>The admin resets it from the dashboard with a one-time password; everyone can change their own (FR-27, FR-28).</td></tr>
       <tr><td class="k">AI writes something wrong or unsuitable</td><td>Facts-only input (AI-1.2); number checks (AI-3.2); presenter approval (AI-2); expiry (AI-1.4); the ticker can be switched off at once.</td></tr>
       <tr><td class="k">AI costs grow</td><td>Daily spending cap (AI-5.3); lower-cost model option (AI-5.6).</td></tr>
@@ -433,6 +437,7 @@
       <tr><td class="id">AC-12</td><td>Stopping ACOS AI mid-match doesn't affect scoring, graphics or screens.</td><td>1.1</td></tr>
       <tr><td class="id">AC-13</td><td>A full rehearsal stays under the daily AI spending cap.</td><td>1.1</td></tr>
       <tr><td class="id">AC-14</td><td>A forgotten password is reset by the admin; the person signs in once with the one-time password and must choose a new one; the old and the one-time passwords then no longer work.</td><td>1.0.1</td></tr>
+      <tr><td class="id">AC-15</td><td>300 phones or screens and the crew's dashboards connected at once: every ball still reaches them within NFR-01.</td><td>1.0.1</td></tr>
     </tbody>
   </table>
 </section>
@@ -490,10 +495,12 @@
       <tr><td>Flash</td><td>A short animated graphic for a four, six, wicket, milestone or free hit.</td></tr>
       <tr><td>Live event stream</td><td>A continuous feed from ACOS that announces each ball and change as it goes on air.</td></tr>
       <tr><td>Lower third</td><td>A graphic across the lower part of the screen, such as a player's name and figures.</td></tr>
-      <tr><td>Net run rate (NRR)</td><td>The tie-breaker in the points table: a side's scoring rate minus its opponents'.</td></tr>
+      <tr><td>Net run rate (NRR)</td><td>The tie-breaker in the points table: runs per over scored minus runs per over conceded, using the overs actually faced (a side that is all out is charged its full overs).</td></tr>
+      <tr><td>Result by decision</td><td>A result the officials decide instead of play: a winner with the reason (for example a walkover), no result or abandoned, or a tie accepted as final.</td></tr>
       <tr><td>NodeCG</td><td>The open-source broadcast-graphics framework ACOS is built on.</td></tr>
       <tr><td>OBS, vMix</td><td>The programs that combine the camera picture with the overlay and send it to YouTube.</td></tr>
       <tr><td>One-time password</td><td>A temporary password the admin gets when resetting someone's password. It works for one sign-in within 24 hours; the person then chooses their own.</td></tr>
+      <tr><td>Overthrows</td><td>Extra runs when a fielder's throw goes past the stumps; they make totals such as 5 or 7 off one ball.</td></tr>
       <tr><td>Overlay</td><td>ACOS's transparent graphics layer that sits on top of the camera picture.</td></tr>
       <tr><td>Scorebug</td><td>The always-on score bar on the stream.</td></tr>
       <tr><td>Super over</td><td>A one-over play-off to settle a tie.</td></tr>

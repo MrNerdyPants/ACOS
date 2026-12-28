@@ -62,7 +62,7 @@ Other setup options (for the first set-up, or a lost admin password):
 - `npm run setup -- --status` lists the accounts.
 - `npm run setup -- --no-login` turns the login off. Use it only for local development.
 
-Restart the app after any change.
+A one-role reset works at the next sign-in. The first set-up and `--reset all` need a restart.
 
 **Installing on a server or a venue PC** (passwords, HTTPS, keeping it running, firewall): **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
 
@@ -202,7 +202,7 @@ Saved data lives in `db/` (NodeCG's database), uploads in `assets/` and backups 
 
 ## Security notes
 
-- **Logins and roles.** `npm run setup` turns on NodeCG's login with one account per role and stores only an HMAC of each password in `cfg/nodecg.json`, which is git-ignored. Every dashboard action is checked on the server against the role (`extension/roles.js`), and refused if it doesn't come from the app's own dashboard. Graphics use a per-install key in their URL; treat it like a password.
+- **Logins and roles.** `npm run setup` turns on NodeCG's login with one account per role and stores only a salted scrypt hash of each password in `cfg/nodecg.json`, which is git-ignored. Everyone changes their own password in the **Your account** tab; the admin resets forgotten ones there with a one-time password. Every dashboard action is checked on the server against the role (`extension/roles.js`), and refused if it doesn't come from the app's own dashboard. Graphics use a per-install key in their URL; treat it like a password.
 - **On a server.** Use HTTPS through a reverse proxy, and keep the dashboard to the venue's address: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Network.** The server listens on port 9090 on every network interface so tablets can connect. Keep it on the production LAN, not guest Wi-Fi.
 - **Public data.** Reading `/asl-cricket/api/*` and the screens needs no login; they show what's on air, fixtures, squads and tables.

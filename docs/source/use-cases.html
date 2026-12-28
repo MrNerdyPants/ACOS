@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACOS · Use Case Document v1.1</title>
+<title>ACOS · Use Case Document v1.2</title>
 <style>
 {{css}}
 @page{size:A4;margin:16mm 16mm 18mm;
   @top-left{content:"Abacus Cricket Overlay Service (ACOS)";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0B4EA2}
-  @top-right{content:"Use Case Document · v1.1";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
-  @bottom-left{content:"ACOS · Use Case Document · v1.1 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @top-right{content:"Use Case Document · v1.2";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
+  @bottom-left{content:"ACOS · Use Case Document · v1.2 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 @page:first{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
 </style>
@@ -26,10 +26,10 @@
     <p class="sub">Who uses ACOS, for what, and how each task flows from start to finish. Covers ACOS 1.0 as built (with the password management added in 1.0.1) and the ACOS 1.1 AI add-ons.</p>
   </div>
   <dl class="meta">
-    <div><dt>Version</dt><dd>1.1</dd></div>
+    <div><dt>Version</dt><dd>1.2</dd></div>
     <div><dt>Date</dt><dd>28 December 2026</dd></div>
     <div><dt>Status</dt><dd>For management approval</dd></div>
-    <div><dt>Companion</dt><dd>ACOS BRD v1.1</dd></div>
+    <div><dt>Companion</dt><dd>ACOS BRD v1.2</dd></div>
   </dl>
 </section>
 
@@ -164,8 +164,8 @@
     <div class="bar"><span class="id">UC-02</span><h3>Set up teams and squads</h3><span class="pill actor">Editor</span></div>
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>Every team ready with name, code, colours, logo and squad.</dd><dt>Before</dt><dd>Signed in as Editor; logos and photos uploaded in the Assets tab.</dd><dt>Result</dt><dd>Teams appear in fixtures, graphics, screens and the API.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-01</span></div></dd></dl>
-      <div class="flow"><h4>Main steps</h4><ol><li>Open Teams and players and pick a team.</li><li>Enter the name, a 2–5 letter code for the scorebug, three colours and the logo.</li><li>Paste the squad (one player per line, for example "Bilal Ahmed (c), bat, 7") or add players one by one, with photo, role, captain and keeper.</li><li>Save. ACOS checks the details and stores them.</li></ol>
-      <h4>Other paths</h4><ul><li>Code already used by another team, or missing name: refused with a plain message.</li><li>Removing a player who has already played: they are kept as inactive so old scorecards keep their names.</li></ul></div>
+      <div class="flow"><h4>Main steps</h4><ol><li>Open Teams and players and pick a team.</li><li>Enter the name, a 2–5 letter code for the scorebug, three colours and the logo.</li><li>Paste the squad (one player per line, as many lines as needed, for example "Bilal Ahmed (c), bat, 7") or add players one by one, with photo, role, captain and keeper.</li><li>Save. ACOS checks the details and stores them.</li></ol>
+      <h4>Other paths</h4><ul><li>Code already used by another team, or missing name: refused with a plain message.</li><li>More than 40 players in a squad: refused when saving.</li><li>Removing a player who has already played: they are kept as inactive so old scorecards keep their names.</li></ul></div>
     </div>
   </div>
 </section>
@@ -176,7 +176,7 @@
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>The day's matches in order, each with its rules.</dd><dt>Before</dt><dd>Teams exist (UC-02). ACOS starts with the ASL 2027 schedule: 12 group matches, 2 semi-finals, the final.</dd><dt>Result</dt><dd>Fixtures show on the screens, cards and API.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-02</span><span class="chip">FR-04</span></div></dd></dl>
       <div class="flow"><h4>Main steps</h4><ol><li>Open Matches and pick a match.</li><li>Set the teams, start time and (optionally) the playing XI for each side.</li><li>Check the rules: overs, players per side, wide and no-ball runs, free hit, bowler limit, last man stands, super over.</li><li>Set the points for a win, tie and no result in the Points table tab (2, 1, 1 by default).</li></ol>
-      <h4>Other paths</h4><ul><li>Changing teams or the toss after scoring has started: refused; the match must be reset first.</li><li>A rule change that doesn't fit balls already scored: refused with the reason.</li></ul></div>
+      <h4>Other paths</h4><ul><li>Changing teams or the toss after scoring has started: refused; the match must be reset first.</li><li>Changing a rule after scoring has started: allowed if every ball already scored still fits it (for example a longer innings); refused with the reason if not (for example a bowler limit that a bowler has already passed).</li><li>Players per side, overs per bowler and last man stands: left at the defaults until the ASL Committee decides, then set here.</li></ul></div>
     </div>
   </div>
 
@@ -251,8 +251,8 @@
     <div class="bar"><span class="id">UC-11</span><h3>Finish a match and fill the knockouts</h3><span class="pill actor">Scorer, Editor</span></div>
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>A correct result, table and next fixtures.</dd><dt>Before</dt><dd>The second innings is under way.</dd><dt>Result</dt><dd>Result shown; points table and leaders updated; semi-finals and final filled when their groups are complete.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-03</span><span class="chip">FR-04</span><span class="chip">FR-10</span></div></dd></dl>
-      <div class="flow"><h4>Main steps</h4><ol><li>The last ball (target reached, all out or overs done) ends the match; ACOS works out the result.</li><li>The presenter shows the result card with the player of the match.</li><li>The points table and net run rate update by themselves.</li><li>After the last group match, the editor presses "Fill knockouts from the table": A1st v B2nd, B1st v A2nd, then the final.</li></ol>
-      <h4>Other paths</h4><ul><li>A tie: a super over is played (or, in the group stage, the tie can be accepted as final).</li><li>No result or result by decision: the scorer records it with a short text.</li><li>A group not yet complete: its knockout places stay empty.</li></ul></div>
+      <div class="flow"><h4>Main steps</h4><ol><li>The last ball (target reached, all out or overs done) ends the match; ACOS works out the result.</li><li>The presenter shows the result card with the player of the match.</li><li>The points table and net run rate update by themselves. Net run rate uses the overs each side faced; a side that is all out is charged its full overs.</li><li>After the last group match, the editor presses "Fill knockouts from the table": A1st v B2nd, B1st v A2nd, then the final.</li></ol>
+      <h4>Other paths</h4><ul><li>A tie: a super over is played (or, in the group stage, the tie can be accepted as final).</li><li>Result by decision: the scorer presses Result… and picks the winner, with the reason in words (for example "won by walkover"), or No result / abandoned (1 point each; no net run rate).</li><li>A group not yet complete: its knockout places stay empty.</li></ul></div>
     </div>
   </div>
 </section>
@@ -270,9 +270,9 @@
   <div class="uc">
     <div class="bar"><span class="id">UC-13</span><h3>Show scores on TVs and phones</h3><span class="pill actor">Production crew, Viewer</span></div>
     <div class="body">
-      <dl class="meta"><dt>Goal</dt><dd>Scores without the video, wherever people are.</dd><dt>Before</dt><dd>The TV or phone can reach ACOS.</dd><dt>Result</dt><dd>The screen updates by itself, a moment after the stream graphics.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-20</span></div></dd></dl>
+      <dl class="meta"><dt>Goal</dt><dd>Scores without the video, wherever people are.</dd><dt>Before</dt><dd>The TV or phone can reach ACOS.</dd><dt>Result</dt><dd>The screen updates by itself, a moment after the stream graphics.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-20</span><span class="chip">NFR-11</span></div></dd></dl>
       <div class="flow"><h4>Main steps</h4><ol><li>Open <code>…/asl-cricket/screens/</code> and pick a screen: live score, scorecard, points table, fixtures and results, or leaders.</li><li>For lawn TVs, use the rotating screen, which takes turns showing the others: <code>…/screens/rotate?show=score,table,fixtures,leaders&amp;kiosk=1</code>.</li></ol>
-      <h4>Other paths</h4><ul><li>Connection drops: the screen shows "Reconnecting…" and catches up when it's back.</li></ul></div>
+      <h4>Other paths</h4><ul><li>Connection drops: the screen shows "Reconnecting…" and catches up when it's back.</li><li>Many people at once: up to 300 screens and phones (NFR-11).</li></ul></div>
     </div>
   </div>
 
@@ -290,7 +290,7 @@
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>Another system adds lines to the ticker without using the dashboard.</dd><dt>Before</dt><dd>The admin has created an API key for that system in Backup and settings (shown once).</dd><dt>Result</dt><dd>The message joins the ticker queue, marked with the key's name.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-22</span><span class="chip">FR-24</span><span class="chip">IR-03</span></div></dd></dl>
       <div class="flow"><h4>Main steps</h4><ol><li>The system sends the message with its key: text, Once or Repeat, optionally "play next" and an expiry.</li><li>ACOS checks the key and the message, and adds it to the queue.</li><li>The presenter sees it in the On air panel and can remove it at any time.</li></ol>
-      <h4>Other paths</h4><ul><li>No key, or a revoked key: refused.</li><li>Too long, empty, too many in a minute, or queue full: refused with the reason.</li><li>A system can remove only its own messages.</li></ul></div>
+      <h4>Other paths</h4><ul><li>No key, or a revoked key: refused. Messages a key added before it was revoked stay in the queue until they play out, expire or the presenter removes them.</li><li>Too long, empty, too many in a minute, or queue full: refused with the reason.</li><li>A system can remove only its own messages.</li></ul></div>
     </div>
   </div>
 </section>
@@ -301,7 +301,7 @@
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>Never lose a score.</dd><dt>Before</dt><dd>Signed in as Admin.</dd><dt>Result</dt><dd>A copy of everything is safe; after a failure, ACOS is back as it was.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-25</span><span class="chip">NFR-03</span></div></dd></dl>
       <div class="flow"><h4>Main steps</h4><ol><li>ACOS saves a backup by itself every 2 minutes while scoring, and at every innings break and result.</li><li>Before the event and at breaks, the admin also presses "Download a backup".</li><li>To restore: Backup and settings → Restore from a backup → choose the file → confirm.</li></ol>
-      <h4>Other paths</h4><ul><li>A damaged or wrong file: refused; nothing is changed.</li><li>Moving to another PC: install ACOS there and restore the latest backup.</li></ul></div>
+      <h4>Other paths</h4><ul><li>A damaged or wrong file, or one over 10 MB: refused; nothing is changed. (A whole tournament is about 60 KB.)</li><li>Moving to another PC: install ACOS there and restore the latest backup.</li></ul></div>
     </div>
   </div>
 
@@ -310,7 +310,7 @@
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>Install or update ACOS without breaking anything or losing data.</dd><dt>Before</dt><dd>Docker on the server; the change approved (BRD section 14).</dd><dt>Result</dt><dd>The new version runs; scores, passwords and uploads are kept.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-26</span><span class="chip">NFR-08</span><span class="chip">NFR-03</span></div></dd></dl>
       <div class="flow"><h4>Main steps</h4><ol><li>The change is pushed to GitHub. GitHub Actions runs all automated checks and builds the new version only if they pass.</li><li>First install only: the admin runs setup once, which prints one password per role, shown once.</li><li>The admin takes a backup (UC-16), then the new version is deployed, by GitHub if a server is set up or with one command on the server.</li><li>The admin checks the dashboard, overlay and screens.</li></ol>
-      <h4>Other paths</h4><ul><li>A check fails: nothing is published; the running version stays.</li><li>A problem after deploying: return to the previous version, which is kept by its commit number.</li></ul></div>
+      <h4>Other paths</h4><ul><li>A check fails: nothing is published; the running version stays.</li><li>A problem after deploying: return to the previous version, which is kept by its commit number. Going back to 1.0 after people have signed in on 1.0.1 also needs new passwords (npm run setup -- --reset all), because 1.0 can't read the newer password hashes.</li></ul></div>
     </div>
   </div>
 
@@ -318,7 +318,7 @@
     <div class="bar"><span class="id">UC-22</span><h3>Change my password</h3><span class="pill actor">All staff</span></div>
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>Keep my sign-in to myself, and change it whenever I want.</dd><dt>Before</dt><dd>Signed in with my role.</dd><dt>Result</dt><dd>The new password works at once; my account is signed out on every other device.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-27</span><span class="chip">P10</span></div></dd></dl>
-      <div class="flow"><h4>Main steps</h4><ol><li>I open the <b>Your account</b> tab.</li><li>I type my current password, then the new one twice.</li><li>ACOS checks the current password and the rules: at least 12 characters, different from the current one, without the username.</li><li>ACOS saves it, never as text, and signs my account out everywhere else. This device stays signed in. No restart is needed.</li></ol>
+      <div class="flow"><h4>Main steps</h4><ol><li>I open the <b>Your account</b> tab.</li><li>I type my current password, then the new one twice.</li><li>ACOS checks the current password and the rules: at least 12 characters, different from the current one (earlier ones may be used again), without the username.</li><li>ACOS saves it as a salted scrypt hash, never as text, and signs my account out everywhere else. This device stays signed in. No restart is needed.</li></ol>
       <h4>Other paths</h4><ul><li>Wrong current password: refused; nothing changes.</li><li>The new password breaks a rule: refused, with the reason.</li><li>Sign-in is off (local testing): the tab says there are no passwords to change.</li></ul></div>
     </div>
   </div>
@@ -328,7 +328,7 @@
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>Get someone back in when they forget their password, or lock out someone who has left.</dd><dt>Before</dt><dd>Signed in as Admin.</dd><dt>Result</dt><dd>The old password no longer works; the person signs in with a one-time password and chooses their own.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-28</span><span class="chip">P10</span></div></dd></dl>
       <div class="flow"><h4>Main steps</h4><ol><li>In <b>Your account → All accounts</b>, the admin presses <b>Reset password</b> next to the account and confirms.</li><li>The old password stops working and the account is signed out everywhere.</li><li>ACOS shows a one-time password once, for example OTP-7KQM-2XRP-9DHT. It is valid for one sign-in within 24 hours.</li><li>The admin gives it to the person, in person or by phone.</li><li>The person signs in with it. Every screen asks for a new password, and nothing else works until it is chosen (UC-22 rules).</li><li>The list shows the account as Active again. The reset, the sign-in and the change are recorded, never the passwords.</li></ol>
-      <h4>Other paths</h4><ul><li>The one-time password is older than 24 hours, or already used: refused; the admin resets again.</li><li>The admin's own password: not reset here; the admin changes it (UC-22), or runs <code>npm run setup -- --reset admin</code> on the server if it is lost.</li><li>A Scorer, Presenter or Editor tries to reset: refused.</li></ul></div>
+      <h4>Other paths</h4><ul><li>The one-time password is older than 24 hours, or already used: refused; the admin resets again.</li><li>The admin resets twice: only the newest one-time password works; the earlier one stops at once.</li><li>The admin's own password: not reset here; the admin changes it (UC-22), or runs <code>npm run setup -- --reset admin</code> on the server if it is lost.</li><li>A Scorer, Presenter or Editor tries to reset: refused.</li></ul></div>
     </div>
   </div>
 
@@ -427,7 +427,7 @@
       <tr><td class="k">BR-03 Mistakes kept off air</td><td>UC-07, UC-08</td><td>AC-03</td></tr>
       <tr><td class="k">BR-04 Graphics and ticker on cue</td><td>UC-09, UC-10</td><td>AC-01, AC-05</td></tr>
       <tr><td class="k">BR-05 Tables and statistics</td><td>UC-03, UC-11</td><td>AC-01</td></tr>
-      <tr><td class="k">BR-06 Scores on TVs and phones</td><td>UC-13</td><td>AC-05</td></tr>
+      <tr><td class="k">BR-06 Scores on TVs and phones</td><td>UC-13</td><td>AC-05, AC-15</td></tr>
       <tr><td class="k">BR-07 Sign-in by role</td><td>UC-01, UC-19, UC-22, UC-23</td><td>AC-04, AC-14</td></tr>
       <tr><td class="k">BR-08 Controlled access for other systems</td><td>UC-14, UC-15</td><td>AC-05, AC-12</td></tr>
       <tr><td class="k">BR-09 No lost scores</td><td>UC-16</td><td>AC-06</td></tr>
@@ -439,7 +439,7 @@
   <h3>Protected flows</h3>
   <p>These flows must keep working exactly as described after any change (BRD §14, protected behaviours P1–P10):</p>
   <div class="chips"><span class="chip">UC-01 Sign in with a role</span><span class="chip">UC-06 Score a ball</span><span class="chip">UC-07 Correct a mistake</span><span class="chip">UC-08 Control what goes on air</span><span class="chip">UC-09 Show graphics on cue</span><span class="chip">UC-12 Put the overlay on the stream</span><span class="chip">UC-13 Show scores on TVs and phones</span><span class="chip">UC-14 Read scores from another system</span><span class="chip">UC-16 Back up and restore</span><span class="chip">UC-22 Change my password</span><span class="chip">UC-23 Reset a forgotten password</span></div>
-  <p class="footer-note">ACOS Use Case Document v1.1 · prepared by DTS for ASL 2027 · companion to the ACOS Business Requirements Document v1.1.</p>
+  <p class="footer-note">ACOS Use Case Document v1.2 · prepared by DTS for ASL 2027 · companion to the ACOS Business Requirements Document v1.2.</p>
 </section>
 
 </div>

@@ -26,7 +26,7 @@
       <tr><td>Release notes date</td><td>28 December 2026</td></tr>
       <tr><td>Code</td><td>GitHub <code>MrNerdyPants/ACOS</code>, branch <code>main</code>: the change that adds password management, on top of <code>326d2e8</code>. It gets its commit number when it's pushed.</td></tr>
       <tr><td>Docker image</td><td>Built by GitHub Actions on push: <code>ghcr.io/mrnerdypants/acos:latest</code> and <code>:sha-&lt;commit&gt;</code></td></tr>
-      <tr><td>Status</td><td>Ready for QA. All 38 automated checks pass, and a sign-in test on a real copy passed all 23 of its checks.</td></tr>
+      <tr><td>Status</td><td>Ready for QA. All 39 automated checks pass, and a sign-in test on a real copy passed all 26 of its checks.</td></tr>
     </tbody>
   </table>
 
@@ -36,9 +36,10 @@
   <table>
     <thead><tr><th style="width:24%">Feature</th><th>What it does</th></tr></thead>
     <tbody>
-      <tr><td class="k">Change my password</td><td>Everyone, in the new <b>Your account</b> tab: current password, then the new one twice (12–128 characters, different from the current one, without the username). Works at once, without a restart; the account is signed out on every other device.</td></tr>
-      <tr><td class="k">Reset a forgotten password</td><td>Admin only, in <b>Your account → All accounts</b>. The old password stops working and the account is signed out. The admin gets a one-time password (<code>OTP-XXXX-XXXX-XXXX</code>), shown once, valid for one sign-in within 24 hours. That sign-in must choose a new password; everything else is refused until then.</td></tr>
+      <tr><td class="k">Change my password</td><td>Everyone, in the new <b>Your account</b> tab: current password, then the new one twice (12–128 characters, different from the current one, without the username; earlier passwords may be used again). Works at once, without a restart; the account is signed out on every other device.</td></tr>
+      <tr><td class="k">Reset a forgotten password</td><td>Admin only, in <b>Your account → All accounts</b>. The old password stops working and the account is signed out. The admin gets a one-time password (<code>OTP-XXXX-XXXX-XXXX</code>), shown once, valid for one sign-in within 24 hours; a second reset replaces the first. That sign-in must choose a new password; everything else is refused until then.</td></tr>
       <tr><td class="k">Account list and history</td><td>The admin sees each account's state (Active, One-time password issued, Choosing a new password) and the recent changes: who changed or reset which password, and when. Never a password.</td></tr>
+      <tr><td class="k">Password storage</td><td>Passwords are now stored as salted scrypt hashes (OWASP's settings). Passwords from 1.0 keep working and are re-stored with scrypt at each account's next sign-in. Signing in never pauses the graphics.</td></tr>
       <tr><td class="k">Setup</td><td><code>npm run setup -- --reset &lt;role&gt;</code> now works at the next sign-in, without a restart. It stays the way in when the admin password itself is lost.</td></tr>
     </tbody>
   </table>
@@ -47,15 +48,15 @@
   <table>
     <thead><tr><th style="width:24%">Area</th><th>Included</th></tr></thead>
     <tbody>
-      <tr><td class="k">Scoring</td><td>One key per ball (runs, wide, no-ball, byes, leg-byes, wicket, swap strike, undo); prompts for openers, next batter and bowler; the Laws checked on every entry; edit, insert or delete any earlier ball; protection against double entries; retirement, penalty runs, revised target or overs, ties, super overs and results by decision.</td></tr>
+      <tr><td class="k">Scoring</td><td>One key per ball (runs, wide, no-ball, byes, leg-byes, wicket, swap strike, undo); prompts for openers, next batter and bowler; the Laws checked on every entry; edit, insert or delete any earlier ball; protection against double entries; retirement, penalty runs, revised target or overs, ties, super overs and results by decision (a winner with the reason, for example a walkover; no result or abandoned; a tie accepted as final). Runs 0–7 per ball; 5 and 7 come from overthrows.</td></tr>
       <tr><td class="k">Air control</td><td>Air delay of 0–5 s (default 1.5 s), Hold air and Send now.</td></tr>
-      <tr><td class="k">On-air graphics</td><td>Scorebug in three styles; automatic flashes for fours, sixes, wickets, milestones and free hits (each played once); lower thirds; full-screen cards; auto-hide timers; take all off with one key.</td></tr>
+      <tr><td class="k">On-air graphics</td><td>Scorebug in three styles; automatic flashes for fours, sixes, wickets, milestones and free hits (each played once); lower thirds; full-screen cards; auto-hide timers; take all off with one key. When a six brings up a fifty, both flashes play: the six, then FIFTY.</td></tr>
       <tr><td class="k">Ticker</td><td>Queue of messages that repeat or play once; play next, remove, speed; saved messages; messages from other systems marked with their source.</td></tr>
       <tr><td class="k">Design studio</td><td>Draft with live preview, apply to air, four built-in looks plus saved, exported and imported designs.</td></tr>
       <tr><td class="k">Tournament</td><td>Teams and squads (paste a whole squad), fixtures and rules per match, points table with net run rate, statistics and leaders, knockouts filled from the table.</td></tr>
       <tr><td class="k">Outputs</td><td>Overlay and big screen for OBS or vMix; standalone screens (score, scorecard, table, fixtures, leaders, rotating). Both need no sign-in and are read-only.</td></tr>
-      <tr><td class="k">API</td><td>Public read API v1 and live event stream; ticker API with API keys (create, revoke, 120 changes a minute per key).</td></tr>
-      <tr><td class="k">Access and data</td><td>Four roles with their own passwords, checked on every change; change your own password, admin reset with a one-time password; automatic backups every 2 minutes and at every innings break and result; download and restore.</td></tr>
+      <tr><td class="k">API</td><td>Public read API v1 and live event stream; ticker API with API keys (create, revoke, 120 changes a minute per key). Revoking stops a key at once; messages it already added stay in the queue.</td></tr>
+      <tr><td class="k">Access and data</td><td>Four roles with their own passwords, checked on every change; change your own password, admin reset with a one-time password; automatic backups every 2 minutes and at every innings break and result; download and restore (files up to 10 MB).</td></tr>
       <tr><td class="k">Deployment</td><td>Docker image and Compose file; GitHub Actions tests, builds and (optionally) deploys every change.</td></tr>
     </tbody>
   </table>
@@ -75,7 +76,7 @@
   <h3>Installing or upgrading</h3>
   <ol class="steps">
     <li><b>New install:</b> follow the Deployment Guide (<code>docs/DEPLOYMENT.md</code>). Setup prints one password per role, once; keep them in the password manager. After that, passwords are changed in <b>Your account</b>.</li>
-    <li><b>From 1.0:</b> update as usual (Docker: <code>docker compose pull</code> then <code>up -d</code>). No setup needed: passwords, data and designs are kept. A new file, <code>cfg/acos-accounts.json</code>, appears with the first password change. As with any restart, everyone signs in again.</li>
+    <li><b>From 1.0:</b> update as usual (Docker: <code>docker compose pull</code> then <code>up -d</code>). No setup needed: passwords, data and designs are kept. A new file, <code>cfg/acos-accounts.json</code>, appears with the first password change. As with any restart, everyone signs in again. <b>Going back to 1.0</b> after people have signed in on 1.0.1 needs <code>npm run setup -- --reset all</code>, because 1.0 can't read the new password hashes.</li>
     <li><b>From an earlier test build:</b> run setup to create the four role accounts; the old shared <code>asl</code> account stops working. Restart afterwards.</li>
     <li><b>OBS address:</b> use <code>/asl-cricket/graphics/overlay.html</code>. It needs no key. The older <code>/bundles/…?key=…</code> address still works.</li>
   </ol>
@@ -86,12 +87,12 @@
     <thead><tr><th>#</th><th>Limitation</th></tr></thead>
     <tbody>
       <tr><td class="id">KL-01</td><td>Every signed-in role can open NodeCG's own tabs (Graphics, Mixer, Assets, Settings). Roles cover ACOS's own screens and every change.</td></tr>
-      <tr><td class="id">KL-02</td><td>A technical user with any role's password could change on-air state from the browser's developer tools. Roles prevent mistakes and casual misuse.</td></tr>
+      <tr><td class="id">KL-02</td><td>A technical user with any role's password could change on-air state from the browser's developer tools. Roles prevent mistakes and casual misuse. An accepted risk; there is no further protection.</td></tr>
       <tr><td class="id">KL-03</td><td>No lockout after repeated wrong passwords. On a server, limit sign-in attempts at the HTTPS proxy.</td></tr>
       <tr><td class="id">KL-04</td><td><b>Fixed in 1.0.1:</b> password changes now take effect at once, without a restart.</td></tr>
       <tr><td class="id">KL-05</td><td>One match is live at a time. English only. The overlay is 1920 × 1080.</td></tr>
       <tr><td class="id">KL-06</td><td>The no-login overlay shows the applied design only; the Design studio's draft preview works inside the dashboard.</td></tr>
-      <tr><td class="id">KL-07</td><td>The overlay, screens and read API can be opened by anyone who can reach the server. On a server, keep the dashboard to the venue's address (Deployment Guide, step 5).</td></tr>
+      <tr><td class="id">KL-07</td><td>The overlay, screens and read API can be opened by anyone who can reach the server. ACOS doesn't limit how often they're read. On a server, keep the dashboard to the venue's address and limit requests at the HTTPS proxy (Deployment Guide, step 5).</td></tr>
       <tr><td class="id">KL-08</td><td>With a much wider custom ticker font, gaps between ticker messages can grow. Messages never overlap.</td></tr>
       <tr><td class="id">KL-09</td><td>Each role is one shared account, and sign-ins are kept in memory: restarting the app signs everyone out.</td></tr>
       <tr><td class="id">KL-10</td><td>A one-time password is handed over by the admin; ACOS doesn't send email or SMS. An expired or used one needs a new reset.</td></tr>
