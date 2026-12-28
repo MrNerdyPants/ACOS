@@ -1,0 +1,139 @@
+/* Shared look for the ACOS requirement documents (BRD and Use Cases).
+   Abacus blue leads, green supports, lime marks what matters. Barlow Condensed for headings,
+   Source Sans 3 for reading. Built for A4 print; on screen it shows as pages on a grey desk.
+   build.py replaces the font placeholders below with the embedded fonts. */
+@font-face{font-family:"Barlow Condensed";font-weight:600;src:url({{font:BarlowCondensed-600}}) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;src:url({{font:BarlowCondensed-700}}) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:800;src:url({{font:BarlowCondensed-800}}) format("woff2")}
+@font-face{font-family:"Source Sans 3";font-weight:400 700;src:url({{font:SourceSans3}}) format("woff2")}
+
+:root{--blue:#0B4EA2;--navy:#0B1E3F;--green:#4DB848;--lime:#8DC73F;--ink:#0f1b2d;--soft:#4a5b73;--line:#d6dfeb;--panel:#f2f6fb;--amber:#f5a524}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;color:var(--ink);font:10.5pt/1.5 "Source Sans 3","Segoe UI",Arial,sans-serif;background:#fff}
+h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.08;margin:0;color:var(--navy)}
+h2{font-size:21pt;font-weight:800;margin:0 0 8px;display:flex;align-items:baseline;gap:10px;break-after:avoid}
+h2 .no{font-size:13pt;color:#fff;background:var(--blue);border-radius:6px;padding:2px 9px;transform:translateY(-3px)}
+h3{font-size:14.5pt;font-weight:700;margin:16px 0 6px;break-after:avoid}
+h4{font-size:12pt;font-weight:700;margin:10px 0 4px;break-after:avoid}
+p{margin:0 0 8px}
+ul,ol{margin:0 0 8px;padding-left:18px}
+li{margin:2px 0}
+code{font-family:Consolas,ui-monospace,monospace;font-size:9pt;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 4px;overflow-wrap:anywhere}
+b,strong{font-weight:700}
+.muted{color:var(--soft)}
+
+/* ---- the page itself */
+.doc{max-width:210mm;margin:0 auto}
+section{padding:0 0 5mm}
+section>h2:first-child,section>.runhead+h2{margin-top:2mm}
+section h2{margin-top:12px}
+section.page{break-before:page}
+@media screen{
+  body{padding:24px 0;background:#e6ebf2}
+  .doc>section{background:#fff;padding:16mm;margin:0 auto 18px;box-shadow:0 6px 24px #0b1e3f22}
+  .doc>section.cover{padding:0}
+}
+
+/* ---- cover */
+.cover{min-height:297mm;background:var(--navy);color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden;break-after:page}
+.cover::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 85% 0%,#0B4EA2 0,#0B4EA200 60%),radial-gradient(ellipse at 0% 100%,#4DB84833 0,#4DB84800 55%)}
+.cover>*{position:relative}
+.cover .stripe{height:10px;background:linear-gradient(90deg,var(--blue) 0 55%,var(--green) 55% 85%,var(--lime) 85%)}
+.cover .head{display:flex;align-items:center;justify-content:space-between;padding:18mm 18mm 0}
+.cover .logo{height:52px;background:#fff;border-radius:8px;padding:8px 14px}
+.cover .tag{font:700 11pt "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.cover .main{margin-top:auto;padding:0 18mm}
+.cover .kicker{font:700 15pt "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+.cover h1{font-size:44pt;font-weight:800;color:#fff;max-width:15ch}
+.cover h1 span{display:block;color:#9ec5ff;font-size:30pt;margin-top:4px}
+.cover .sub{font-size:14pt;color:#d6e3f7;max-width:44ch;margin:14px 0 0}
+.cover .meta{display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:4px 34px;padding:14mm 18mm 18mm;margin-top:16mm;border-top:1px solid #ffffff2e}
+.cover .meta dt{font:700 9pt "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#9fb3cf}
+.cover .meta dd{margin:0;font:700 13pt "Barlow Condensed",sans-serif;color:#fff}
+.cover .meta div{display:flex;flex-direction:column}
+
+/* ---- running header line on content pages */
+.runhead{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--blue);padding-bottom:6px;margin-bottom:14px}
+.runhead img{height:26px}
+.runhead span{font:700 10pt "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft)}
+
+/* ---- tables */
+table{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:9.6pt}
+th{background:var(--blue);color:#fff;text-align:left;font:700 9.5pt "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:6px 8px}
+td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td code{white-space:nowrap}
+tr{break-inside:avoid}
+tbody tr:nth-child(even) td{background:#f7f9fc}
+td.id{font:700 10pt "Barlow Condensed",sans-serif;color:var(--blue);white-space:nowrap;width:1%}
+td.k{font-weight:700;width:24%}
+table.kv td:first-child{font-weight:700;width:30%;color:var(--navy)}
+tr.group td{background:var(--panel)!important;font:700 10.5pt "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--navy);padding-top:8px}
+
+/* ---- small labels */
+.pill{display:inline-block;font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:1px 8px;white-space:nowrap;border:1px solid transparent}
+.pill.built{background:#e7f6e8;color:#1f6d27;border-color:#bfe3c2}
+.pill.planned{background:#e8f0fb;color:var(--blue);border-color:#bcd0ee}
+.pill.must{background:var(--navy);color:#fff}
+.pill.should{background:#fff;color:var(--navy);border-color:var(--navy)}
+.pill.actor{background:var(--lime);color:#14250a}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.04em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 6px;color:var(--blue)}
+
+/* ---- boxes */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}
+.facts div{background:var(--panel);border-radius:8px;padding:9px 11px;border-top:4px solid var(--blue)}
+.facts div:nth-child(2){border-top-color:var(--green)}
+.facts div:nth-child(3){border-top-color:var(--lime)}
+.facts div:nth-child(4){border-top-color:var(--navy)}
+.facts b{display:block;font:800 17pt/1 "Barlow Condensed",sans-serif;color:var(--navy);margin-bottom:3px}
+.facts span{font-size:9pt;color:var(--soft);line-height:1.3;display:block}
+.note{border-left:5px solid var(--lime);background:#f4faea;padding:8px 12px;border-radius:0 8px 8px 0;margin:8px 0 12px;break-inside:avoid}
+.note.blue{border-left-color:var(--blue);background:#eef4fc}
+.note.amber{border-left-color:var(--amber);background:#fff7e8}
+.note b:first-child{color:var(--navy)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;break-inside:avoid;background:#fff}
+.card h4{margin-top:0}
+figure{margin:6px 0 14px;break-inside:avoid}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-size:9pt;color:var(--soft);margin-top:4px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-left:28px;margin:5px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:50%;background:var(--blue);color:#fff;font:700 9.5pt/19px "Barlow Condensed",sans-serif;text-align:center}
+
+/* ---- use case blocks */
+.uc{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;overflow:hidden;break-inside:avoid}
+.uc .bar{display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:7px 12px}
+.uc .bar .id{font:800 12pt "Barlow Condensed",sans-serif;color:var(--lime)}
+.uc .bar h3{color:#fff;margin:0;font-size:13.5pt;flex:1}
+.uc .bar .pill{border-color:#ffffff55}
+.uc .body{display:grid;grid-template-columns:36% 1fr;gap:0}
+.uc .meta{background:var(--panel);padding:9px 12px;font-size:9.4pt}
+.uc .meta dt{font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:6px}
+.uc .meta dt:first-child{margin-top:0}
+.uc .meta dd{margin:1px 0 0}
+.uc .flow{padding:9px 14px 6px;font-size:9.6pt}
+.uc .flow h4{font-size:10.5pt;margin:0 0 3px;color:var(--blue);letter-spacing:.04em;text-transform:uppercase}
+.uc .flow h4+ol,.uc .flow h4+ul{margin-bottom:8px}
+.uc.planned .bar{background:var(--blue)}
+
+/* ---- sign-off */
+table.sign td{height:34px}
+.footer-note{font-size:8.5pt;color:var(--soft);margin-top:14px}
+
+/* ---- header band for short documents (no separate cover page) */
+.bandhead{background:var(--navy);color:#fff;border-radius:12px;padding:16px 20px 18px;margin:0 0 14px;position:relative;overflow:hidden}
+.bandhead::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 90% 0%,#0B4EA2 0,#0B4EA200 65%)}
+.bandhead>*{position:relative}
+.bandhead .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.bandhead .logo{height:34px;background:#fff;border-radius:6px;padding:5px 10px}
+.bandhead .kind{font:700 10pt "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.bandhead h1{color:#fff;font-size:27pt;font-weight:800}
+.bandhead h1 span{color:#9ec5ff}
+.bandhead p{color:#d6e3f7;margin:6px 0 0;font-size:11pt;max-width:70ch}
+.bandhead .stripe{position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--blue) 0 55%,var(--green) 55% 85%,var(--lime) 85%)}
+.caps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin:6px 0 12px}
+.caps .card{padding:9px 11px}
+.caps .card h4{font-size:12.5pt;margin:0 0 3px;color:var(--blue)}
+.caps .card p{font-size:9.4pt;margin:0;color:var(--ink)}

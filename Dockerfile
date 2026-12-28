@@ -7,7 +7,8 @@
 #
 # Everything the app writes lives in volumes, so the image can be replaced on every deploy
 # without losing scores, passwords, uploads or backups:
-#   /app/cfg      cfg/nodecg.json: the role passwords (hashes) and the session secret
+#   /app/cfg      cfg/nodecg.json: the role passwords (hashes) and the session secret;
+#                 cfg/acos-accounts.json: who must choose a new password, and password history
 #   /app/db       NodeCG's database: teams, matches, scores, designs, API key hashes
 #   /app/assets   uploaded logos, photos, fonts
 #   /app/backups  automatic backups

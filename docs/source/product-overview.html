@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACOS · Product Overview</title>
+<style>
+{{css}}
+@page{size:A4;margin:14mm 15mm 16mm;
+  @bottom-left{content:"ACOS · Product Overview · v1.0 · December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
+</style>
+</head>
+<body>
+<div class="doc">
+<section>
+  <div class="bandhead">
+    <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">Product overview · v1.0</span></div>
+    <h1>Abacus Cricket Overlay Service <span>(ACOS)</span></h1>
+    <p>Live scoring, broadcast graphics and score screens for the Abacus Super League (ASL) 2027.</p>
+    <div class="stripe"></div>
+  </div>
+
+  <h3 style="margin-top:4px">What ACOS is</h3>
+  <p>ACOS runs the scoreboard for the ASL 2027 live stream. A scorer enters each ball on a tablet. ACOS checks it against the Laws of Cricket, keeps the scorecard, points table and statistics, and puts the score on the stream's graphics, the lawn TVs and phones, all within about two seconds. A presenter adds player cards, tables and a news ticker on the director's call.</p>
+
+  <div class="facts">
+    <div><b>One key per ball</b><span>Fast, keyboard-first scoring with the Laws checked on every entry</span></div>
+    <div><b>1.5 s air delay</b><span>A slip that is undone in time never reaches viewers</span></div>
+    <div><b>Four roles</b><span>Admin, Scorer, Presenter, Editor, each with its own password</span></div>
+    <div><b>Everywhere at once</b><span>Stream graphics, lawn TVs, phones and other systems update together</span></div>
+  </div>
+
+  <h3>What it does</h3>
+  <div class="caps">
+    <div class="card"><h4>Live scoring</h4><p>One key per ball; numbered prompts for the next batter and bowler; impossible entries refused; any earlier ball can be fixed, and everything after it recalculates.</p></div>
+    <div class="card"><h4>Broadcast graphics</h4><p>Scorebug in three styles; automatic flashes for fours, sixes, wickets and milestones; lower thirds; full-screen cards; one key takes everything off.</p></div>
+    <div class="card"><h4>News ticker</h4><p>A queue of messages that repeat or play once, can jump the queue and expire; other systems can add messages with an API key.</p></div>
+    <div class="card"><h4>Design studio</h4><p>Colours, fonts, layout, motion and brand mark edited on a draft with a live preview, then applied to air; designs can be saved and shared.</p></div>
+    <div class="card"><h4>Tournament</h4><p>Fixtures and rules per match, points table with net run rate, player statistics and leaders; semi-finals and final filled from the table.</p></div>
+    <div class="card"><h4>Scores everywhere</h4><p>Overlay for OBS or vMix, standalone screens for TVs and phones, and a public read API with a live event stream. None of these need a sign-in.</p></div>
+  </div>
+
+  <h3>How it fits together</h3>
+  <figure>
+    <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="How ACOS fits together">
+      <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B1E3F"/></marker></defs>
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="6" y="80" width="120" height="52" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="66" y="102" font-weight="700">Scorer tablet</text><text x="66" y="119" font-size="11" fill="#4a5b73">one key per ball</text>
+        <rect x="160" y="62" width="200" height="88" rx="10" fill="#0B1E3F"/>
+        <text x="260" y="92" fill="#fff" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="20">ACOS</text>
+        <text x="260" y="112" fill="#c9d8ee" font-size="11.5">checks every ball · keeps the record</text>
+        <text x="260" y="129" fill="#c9d8ee" font-size="11.5">air delay, then all outputs update</text>
+        <rect x="400" y="8" width="160" height="44" rx="8" fill="#eaf6d9" stroke="#8DC73F" stroke-width="2"/><text x="480" y="27" font-weight="700">Overlay in OBS / vMix</text><text x="480" y="43" font-size="11" fill="#3d5a1a">over the camera picture</text>
+        <rect x="596" y="8" width="158" height="44" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="675" y="27" font-weight="700">YouTube live</text><text x="675" y="43" font-size="11" fill="#4a5b73">viewers anywhere</text>
+        <rect x="400" y="84" width="160" height="44" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="480" y="103" font-weight="700">Score screens</text><text x="480" y="119" font-size="11" fill="#4a5b73">lawn TVs and phones</text>
+        <rect x="400" y="160" width="160" height="44" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="480" y="179" font-weight="700">API and live stream</text><text x="480" y="195" font-size="11" fill="#4a5b73">for other systems</text>
+        <rect x="596" y="160" width="158" height="44" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="675" y="179" font-weight="700">Other systems</text><text x="675" y="195" font-size="11" fill="#4a5b73">read scores · add ticker lines</text>
+      </g>
+      <g stroke="#0B1E3F" stroke-width="1.6" marker-end="url(#a)">
+        <line x1="126" y1="106" x2="158" y2="106"/>
+        <path d="M360 80 C380 80 380 30 398 30" fill="none"/><line x1="360" y1="106" x2="398" y2="106"/><path d="M360 132 C380 132 380 182 398 182" fill="none"/>
+        <line x1="560" y1="30" x2="594" y2="30"/><line x1="560" y1="182" x2="594" y2="182"/>
+      </g>
+    </svg>
+  </figure>
+</section>
+
+<section class="page">
+  <h3 style="margin-top:0">Who uses it</h3>
+  <table>
+    <thead><tr><th style="width:24%">Role</th><th style="width:13%">Sign-in</th><th>Uses ACOS to</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Admin (DTS IT)</td><td><code>admin</code></td><td>Install and update ACOS; passwords, API keys and backups.</td></tr>
+      <tr><td class="k">Scorer</td><td><code>scorer</code></td><td>Start each match, enter every ball, fix mistakes, control the air delay.</td></tr>
+      <tr><td class="k">Presenter</td><td><code>presenter</code></td><td>Put lower thirds, full-screen cards and ticker messages on air.</td></tr>
+      <tr><td class="k">Editor</td><td><code>editor</code></td><td>Set up teams, squads and fixtures; prepare the on-air look; fill the knockouts.</td></tr>
+      <tr><td class="k">Production crew and viewers</td><td>none</td><td>Add the overlay to OBS and the score screens to the lawn TVs; watch the stream, TVs or phones.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Built to be safe</h3>
+  <div class="cols">
+    <ul>
+      <li><b>Air delay and Hold air</b> keep slips off air.</li>
+      <li><b>Laws checked</b> before any entry is stored.</li>
+      <li><b>Any ball can be corrected</b>; figures recalculate.</li>
+      <li><b>No double entries</b> from a repeat key or second tablet.</li>
+    </ul>
+    <ul>
+      <li><b>Sign-in by role</b>, checked on every change; everyone changes their own password, and the admin resets forgotten ones.</li>
+      <li><b>Public outputs are read-only.</b></li>
+      <li><b>Automatic backups</b> every 2 minutes while scoring.</li>
+      <li><b>Restart-safe</b>: nothing lost after a restart.</li>
+    </ul>
+  </div>
+
+  <h3>Key facts</h3>
+  <table class="kv">
+    <tbody>
+      <tr><td>Runs on</td><td>A Windows venue PC (Node.js), or a server with Docker. Data stays on that machine.</td></tr>
+      <tr><td>Works with</td><td>OBS, vMix or any switcher that accepts a web page (transparent 1920 × 1080 overlay); Chrome or Edge on tablets; any TV or phone with a browser.</td></tr>
+      <tr><td>Addresses</td><td>Dashboard <code>/</code> · Overlay <code>/asl-cricket/graphics/overlay.html</code> · Screens <code>/asl-cricket/screens/</code> · API <code>/asl-cricket/api/v1</code></td></tr>
+            <tr><td>Quality</td><td>32 automated checks run on every change (GitHub Actions) before a new version is published. Built on NodeCG 2.8, an open-source broadcast graphics framework.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Where to find more</h3>
+  <table>
+    <thead><tr><th style="width:36%">Document</th><th style="width:34%">For</th><th>Where (docs/ACOS-Docs)</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Release Notes v1.0.1</td><td>What's in this version; known limitations</td><td><code>product/</code></td></tr>
+      <tr><td class="k">Crew Handbook</td><td>The crew: roles, scoring, presenting</td><td><code>ASL-Cricket-Crew-Handbook.pdf</code></td></tr>
+      <tr><td class="k">Requirements and Use Cases</td><td>Management and QA</td><td><code>requirements/</code></td></tr>
+      <tr><td class="k">QA Test Plan and Test Cases</td><td>QA: testing and sign-off</td><td><code>qa/</code></td></tr>
+      <tr><td class="k">Broadcast, Architecture, API</td><td>Production crew, developers</td><td><code>*.md</code> guides</td></tr>
+      <tr><td class="k">Deployment Guide</td><td>Admin: install, passwords, Docker</td><td><code>docs/DEPLOYMENT.md</code> in the code</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

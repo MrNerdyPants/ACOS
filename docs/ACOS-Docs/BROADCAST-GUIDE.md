@@ -28,7 +28,7 @@ flowchart LR
   BOND --> YTP["YouTube primary ingest"]
   BAK -- "RTMPS over its own 4G" --> YTB["YouTube backup ingest"]
   GPC -- "OBS fullscreen projector<br/>→ HDMI extender" --> LAWN["Two 75-inch lawn screens"]
-  APP -. "bigscreen.html (alternative)" .-> LAWN
+  APP -. "score screens or bigscreen.html (alternative)" .-> LAWN
 ```
 
 In words:
@@ -38,7 +38,7 @@ In words:
 3. Both machines run OBS. OBS takes the programme from a capture card and puts the app's transparent **overlay** on top as a Browser Source. The overlay carries the scorebug, flashes, lower thirds and full-frame cards.
 4. The scorer enters each ball on a tablet in the **Scorer** panel. The overlay follows after a short **air delay** (1.5 s by default, set in the Scorer's top bar), so a mistake undone inside that window never reaches the stream.
 5. The Graphics PC streams to YouTube's **primary** ingest through the bonded router. The backup laptop streams the same picture and score to YouTube's **backup** ingest over its own 4G.
-6. The lawn screens get the finished programme from OBS's fullscreen projector, or a plain scoreboard from `bigscreen.html`.
+6. The lawn screens get the finished programme from OBS's fullscreen projector or, without the video, ACOS's score screens (`/asl-cricket/screens/rotate`) or the `bigscreen.html` scoreboard.
 
 **Power.** The PCR, the Graphics PC, the backup laptop, the network switch and the bonded router run on Genset 2 (about 15 kVA) through the 3 kVA online UPS. Nothing else goes on that circuit: no castle blower and no food warmers.
 
@@ -91,7 +91,7 @@ Pick one at the night recce and write it on the camera sheet. Don't mix the two.
 OBS Studio 32.0.1 is already installed on this PC. Do the same set-up on the backup laptop, and give the Graphics PC a fixed IP address (for example `192.168.10.10`) so the backup laptop and the tablet always find it.
 
 **1. Start the app.**
-- First time only: `npm install`, then `npm run setup`. Setup creates one password per role (admin, scorer, presenter, editor), prints them once, and writes `cfg/nodecg.json`. See [DEPLOYMENT.md](DEPLOYMENT.md).
+- First time only: `npm install`, then `npm run setup`. Setup creates one password per role (admin, scorer, presenter, editor), prints them once, and writes `cfg/nodecg.json`. See [DEPLOYMENT.md](../DEPLOYMENT.md).
 - Every time: `npm start`.
 - Open the dashboard at `http://localhost:9090`, or `http://<graphics-pc-ip>:9090` from another device.
 
@@ -143,7 +143,7 @@ Add `&sample=1` (sample data) or `&preview=<scene>` only for design checks. Neve
 
 **11. Monitoring.** Open View → Docks → **Stats** and watch for dropped frames: network, rendering and encoding.
 
-**12. Lawn screens.** Right-click the programme preview → **Fullscreen Projector (Program)** → choose the second HDMI output, then run it to the TVs over an HDMI-over-Cat6 (HDBaseT) extender. The alternative is to open `bigscreen.html` in a browser on a mini-PC or smart TV on the LAN.
+**12. Lawn screens.** Right-click the programme preview → **Fullscreen Projector (Program)** → choose the second HDMI output, then run it to the TVs over an HDMI-over-Cat6 (HDBaseT) extender. The alternative is to show scores without the video. Open `http://<graphics-pc>:9090/asl-cricket/screens/rotate?show=score,table,fixtures,leaders&kiosk=1` (or `…/asl-cricket/graphics/bigscreen.html`) in a browser on a mini-PC or smart TV on the LAN. Neither needs a sign-in.
 
 Don't feed the lawn screens from YouTube: its delay puts the screens 10–30 s behind the field.
 
@@ -234,13 +234,13 @@ The 25 fps formats sit under the 30 fps row. YouTube's RTMP and RTMPS ingest tak
 
 | Role | Where | Job |
 |---|---|---|
-| Scorer | Laptop or tablet with a keyboard in the PCR, with a clear view of the square, next to the official scorer | Enters every ball in the **Scorer** panel. Keys: 0–7 runs (4 and 6 are boundaries); W wide, N no-ball, B bye, L leg-bye (press the extra, then the runs); R then 4 for an all-run four; X wicket (then numbered choices); S swap strike; U or Ctrl+Z undo. Picks the new batter and the next bowler with keys 1–9 when asked. A double press within a third of a second is ignored, and two devices can't record the same ball twice. |
-| Graphics operator | Graphics PC, **On air** panel | Shows and hides lower thirds and full-frame cards on the director's call, and runs the ticker. Before the day, sets the look in **Design studio**. |
+| Scorer | Laptop or tablet with a keyboard in the PCR, with a clear view of the square, next to the official scorer | Signs in as `scorer`. Enters every ball in the **Scorer** panel. Keys: 0–7 runs (4 and 6 are boundaries); W wide, N no-ball, B bye, L leg-bye (press the extra, then the runs); R then 4 for an all-run four; X wicket (then numbered choices); S swap strike; U or Ctrl+Z undo. Picks the new batter and the next bowler with keys 1–9 when asked. A double press within a third of a second is ignored, and two devices can't record the same ball twice. |
+| Graphics operator | Graphics PC, **On air** panel | Signs in as `presenter`. Shows and hides lower thirds and full-frame cards on the director's call, and runs the ticker queue. The look is set before the day in **Design studio** by the editor (Comms and design). |
 | Production director | ATEM | Calls shots and graphics. Says when a card can go up, for example after a wicket replay. |
 | Stream engineer (vendor) | OBS, Control Room, bonding router | Watches dropped frames, stream health and SIM status, and keeps the backup streaming. |
 
 **Before the day (dry run, T−7):**
-- In **Teams & players**, load all 8 squads, team colours and short names.
+- Signed in as `editor`, load all 8 squads, team colours and short names in **Teams & players**.
 - In NodeCG's **Assets** tab, upload logos, player photos, the ASL / Abacus marks and any custom fonts. Use only Abacus branding.
 - Check the 15 fixtures and the rules in **Matches**: 4 overs for the group games and semis, 5 overs for the final.
 - Score one full practice match ball by ball and stream it to the unlisted test event.

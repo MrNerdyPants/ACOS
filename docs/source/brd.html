@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACOS · Business Requirements Document v1.1</title>
+<style>
+{{css}}
+@page{size:A4;margin:16mm 16mm 18mm;
+  @top-left{content:"Abacus Cricket Overlay Service (ACOS)";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0B4EA2}
+  @top-right{content:"Business Requirements Document · v1.1";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
+  @bottom-left{content:"ACOS · Business Requirements Document · v1.1 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
+@page:first{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ================================================================== cover -->
+<section class="cover">
+  <div class="stripe"></div>
+  <div class="head"><img class="logo" src="{{logo}}" alt="Abacus"><span class="tag">ASL 2027 · DTS</span></div>
+  <div class="main">
+    <div class="kicker">Business Requirements Document</div>
+    <h1>Abacus Cricket Overlay Service <span>ACOS</span></h1>
+    <p class="sub">Live scoring, broadcast graphics and score screens for the Abacus Super League 2027, built to work on its own and open for AI add-ons.</p>
+  </div>
+  <dl class="meta">
+    <div><dt>Version</dt><dd>1.1</dd></div>
+    <div><dt>Date</dt><dd>28 December 2026</dd></div>
+    <div><dt>Status</dt><dd>For management approval</dd></div>
+    <div><dt>Owner</dt><dd>DTS</dd></div>
+  </dl>
+</section>
+
+<!-- ================================================================== document control -->
+<section>
+  <div class="runhead"><img src="{{logo}}" alt="Abacus"><span>Business Requirements · ACOS</span></div>
+  <h2>Document control</h2>
+  <table class="kv">
+    <tbody>
+      <tr><td>Document</td><td>Business Requirements Document (BRD) for the Abacus Cricket Overlay Service (ACOS)</td></tr>
+      <tr><td>Companion document</td><td>ACOS Use Case Document v1.1: how each person and system uses ACOS, step by step</td></tr>
+      <tr><td>Version and date</td><td>1.1 · 28 December 2026</td></tr>
+      <tr><td>Prepared by</td><td>Kashan Asim, DTS</td></tr>
+      <tr><td>Status</td><td>For management approval. Once approved, this version is the requirements baseline (section 14).</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Version history</h3>
+  <table>
+    <thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead>
+    <tbody><tr><td class="id">1.0</td><td>16 Dec 2026</td><td>First issue. Locks ACOS 1.0 as built and the AI add-ons planned for ACOS 1.1.</td></tr>
+    <tr><td class="id">1.1</td><td>28 Dec 2026</td><td>Adds password management, built in ACOS 1.0.1: change your own password, and the admin's reset with a one-time password (FR-27, FR-28, P10, AC-14).</td></tr></tbody>
+  </table>
+
+  <h3>Contents</h3>
+  <table>
+    <tbody>
+      <tr><td class="id">1</td><td>Summary</td><td class="id">9</td><td>Integration and extension</td></tr>
+      <tr><td class="id">2</td><td>Background and objectives</td><td class="id">10</td><td>ACOS 1.1: AI add-ons</td></tr>
+      <tr><td class="id">3</td><td>Scope</td><td class="id">11</td><td>Assumptions, constraints and dependencies</td></tr>
+      <tr><td class="id">4</td><td>Stakeholders and users</td><td class="id">12</td><td>Risks and how they are handled</td></tr>
+      <tr><td class="id">5</td><td>How ACOS works, end to end</td><td class="id">13</td><td>Acceptance criteria</td></tr>
+      <tr><td class="id">6</td><td>Business requirements</td><td class="id">14</td><td>Change control: keeping the flow safe</td></tr>
+      <tr><td class="id">7</td><td>Functional requirements</td><td class="id">15</td><td>Approval</td></tr>
+      <tr><td class="id">8</td><td>Non-functional requirements</td><td class="id"></td><td>Glossary</td></tr>
+    </tbody>
+  </table>
+
+  <h3>How to read the requirement tables</h3>
+  <p><span class="pill must">Must</span> needed for the event. <span class="pill should">Should</span> wanted, but the event can run without it.
+  <span class="pill built">Built</span> in ACOS 1.0 today, tested and deployed. <span class="pill planned">Planned</span> part of ACOS 1.1, to be built after approval.</p>
+</section>
+
+<!-- ================================================================== 1 summary -->
+<section class="page">
+    <h2><span class="no">1</span>Summary</h2>
+  <p>ACOS runs the scoreboard for the ASL 2027 live stream. A scorer enters each ball on a tablet. Within about two seconds the score appears on the broadcast graphics over the camera picture, on the lawn screens, on phones, and in any other system that reads ACOS's scores. A presenter puts player cards, tables and a news ticker on air on the director's call.</p>
+  <p><b>ACOS works fully on its own.</b> It needs no AI and no other system to run a match. It is also <b>open for extension</b>: other programs can read its scores as they happen and send lines to its ticker, under the presenter's control. This document locks the requirements for what is built (ACOS 1.0). It also locks four AI add-ons (ACOS 1.1), which use those openings without changing how ACOS works.</p>
+
+  <div class="facts">
+    <div><b>8 teams · 15 matches</b><span>Two groups of four, 12 group matches of 4 overs, semi-finals of 4 overs, a 5-over final</span></div>
+    <div><b>20 March 2027</b><span>One day in Lahore, hosted by DTS, streamed live on YouTube</span></div>
+    <div><b>ACOS 1.0 built</b><span>Tested by 32 automated checks on every change; deployed with Docker</span></div>
+    <div><b>ACOS 1.1 planned</b><span>AI commentary with approval, match reports, win chances: about $10 of AI for the day</span></div>
+  </div>
+
+  <h3>What management is asked to approve</h3>
+  <ol class="steps">
+    <li>The requirements of ACOS 1.0 (sections 6 to 8) as the baseline that future changes must keep.</li>
+    <li>The integration rules (section 9) that every add-on must follow.</li>
+    <li>The four AI add-ons for ACOS 1.1 (section 10), their controls and their budget.</li>
+    <li>The change control process (section 14).</li>
+  </ol>
+
+  <!-- ================================================================== 2 background -->
+  <h2 style="margin-top:14px"><span class="no">2</span>Background and objectives</h2>
+  <p>ASL 2027 is a one-day cricket tournament for Abacus staff, with a live YouTube stream for colleagues who can't attend and big screens on the lawn for those who can. Matches are short (4 or 5 overs a side) and fast, so the scoreboard must keep up ball by ball without mistakes reaching the stream. The crew is small and made up mostly of staff volunteers, so each person needs a simple screen for a single job.</p>
+  <table>
+    <thead><tr><th>#</th><th>Objective</th></tr></thead>
+    <tbody>
+      <tr><td class="id">O1</td><td>TV-style live graphics on the stream, in Abacus branding.</td></tr>
+      <tr><td class="id">O2</td><td>Fast, accurate scoring: one key per ball, the Laws of Cricket checked, any mistake fixable before it reaches viewers.</td></tr>
+      <tr><td class="id">O3</td><td>Scores everywhere, with no extra work: stream, lawn screens, phones and other systems.</td></tr>
+      <tr><td class="id">O4</td><td>A small crew: each role has its own sign-in and its own screen.</td></tr>
+      <tr><td class="id">O5</td><td>Safe and dependable: no lost scores, automatic backups, quick recovery.</td></tr>
+      <tr><td class="id">O6</td><td>Open for extension: AI and other add-ons plug in without changing the core.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================== 3 scope / 4 stakeholders -->
+<section>
+    <h2><span class="no">3</span>Scope</h2>
+  <div class="cols">
+    <div class="card"><h4>In scope: ACOS 1.0 <span class="pill built">Built</span></h4>
+      <ul><li>Tournament set-up: teams, squads, fixtures, rules</li><li>Ball-by-ball scoring with checks and corrections</li><li>On-air graphics: scorebug, flashes, lower thirds, cards, ticker</li><li>On-air design studio</li><li>Points tables, results, statistics, knockouts</li><li>Standalone score screens for TVs and phones</li><li>Public scores API, live event stream and ticker API</li><li>Sign-in by role, password change and reset, backups, Docker deployment</li></ul></div>
+    <div class="card"><h4>In scope: ACOS 1.1 <span class="pill planned">Planned</span></h4>
+      <ul><li>AI commentary lines for the ticker</li><li>Presenter approval of AI lines</li><li>AI match reports</li><li>Win chances and projected scores</li></ul>
+      <h4>Out of scope</h4>
+      <ul><li>Cameras, video switching and streaming (OBS or vMix), the YouTube channel</li><li>Spoken (voice) commentary</li><li>Ball tracking and reviews</li><li>Prizes, betting or anything involving money</li><li>For later: Urdu ticker, a question-and-answer assistant</li></ul></div>
+  </div>
+
+  <h2 style="margin-top:12px"><span class="no">4</span>Stakeholders and users</h2>
+  <table>
+    <thead><tr><th>Who</th><th>Sign-in</th><th>Uses ACOS to</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Management</td><td>—</td><td>Approve this document and the AI budget; receive match reports.</td></tr>
+      <tr><td class="k">Admin (DTS IT)</td><td><code>admin</code></td><td>Install and update ACOS, manage passwords and API keys, take and restore backups.</td></tr>
+      <tr><td class="k">Scorer (two, taking turns)</td><td><code>scorer</code></td><td>Start each match and enter every ball; fix mistakes; control the air delay.</td></tr>
+      <tr><td class="k">Presenter (graphics operator)</td><td><code>presenter</code></td><td>Put graphics and ticker messages on air on the director's call; approve AI lines (1.1).</td></tr>
+      <tr><td class="k">Editor (tournament lead, Comms and design)</td><td><code>editor</code></td><td>Set up teams, squads and fixtures; prepare the on-air look; fill the knockouts; review AI match reports (1.1).</td></tr>
+      <tr><td class="k">Production crew</td><td>none</td><td>Add the ACOS overlay to OBS or vMix and the screens to the lawn TVs.</td></tr>
+      <tr><td class="k">Viewers</td><td>none</td><td>Watch the stream, the lawn screens or the score pages on their phones.</td></tr>
+      <tr><td class="k">Other systems</td><td>API key</td><td>Read scores (no key) and post ticker messages (key), for example the ACOS AI service in 1.1.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================== 5 end to end -->
+<section>
+    <h2><span class="no">5</span>How ACOS works, end to end</h2>
+  <figure>
+    <svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="ACOS end-to-end flow">
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B1E3F"/></marker>
+        <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B4EA2"/></marker>
+      </defs>
+      <g font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="12" fill="#4a5b73" letter-spacing="1.5">
+        <text x="8" y="60">VIDEO</text><text x="8" y="170">SCORES</text><text x="8" y="282">AI (1.1)</text>
+      </g>
+      <line x1="8" y1="104" x2="752" y2="104" stroke="#d6dfeb"/><line x1="8" y1="226" x2="752" y2="226" stroke="#d6dfeb"/>
+      <!-- video lane -->
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="100" y="32" width="120" height="48" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="160" y="53" font-weight="700">Cameras</text><text x="160" y="69" fill="#4a5b73" font-size="11">five at the ground</text>
+        <rect x="245" y="32" width="120" height="48" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="305" y="53" font-weight="700">Video switcher</text><text x="305" y="69" fill="#4a5b73" font-size="11">director cuts</text>
+        <rect x="390" y="32" width="130" height="48" rx="8" fill="#eaf6d9" stroke="#8DC73F" stroke-width="2"/><text x="455" y="53" font-weight="700">OBS / vMix</text><text x="455" y="69" fill="#3d5a1a" font-size="11">adds the ACOS overlay</text>
+        <rect x="560" y="32" width="130" height="48" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="625" y="53" font-weight="700">YouTube live</text><text x="625" y="69" fill="#4a5b73" font-size="11">viewers anywhere</text>
+      </g>
+      <g stroke="#0B1E3F" stroke-width="1.6" marker-end="url(#a)"><line x1="220" y1="56" x2="243" y2="56"/><line x1="365" y1="56" x2="388" y2="56"/><line x1="520" y1="56" x2="558" y2="56"/></g>
+      <!-- scores lane -->
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="100" y="138" width="120" height="54" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="160" y="161" font-weight="700">Scorer tablet</text><text x="160" y="177" fill="#4a5b73" font-size="11">one key per ball</text>
+        <rect x="245" y="128" width="275" height="74" rx="10" fill="#0B1E3F"/>
+        <text x="382" y="152" fill="#fff" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="19">ACOS</text>
+        <text x="382" y="170" fill="#c9d8ee" font-size="11.5">checks every ball · keeps the ball-by-ball record</text>
+        <text x="382" y="186" fill="#c9d8ee" font-size="11.5">air delay (1.5 s), then everything updates together</text>
+        <rect x="560" y="122" width="130" height="36" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="625" y="144" font-weight="700">Lawn TVs and phones</text>
+        <rect x="560" y="170" width="130" height="36" rx="8" fill="#f2f6fb" stroke="#b8c6da"/><text x="625" y="192" font-weight="700">API and live stream</text>
+      </g>
+      <g stroke="#0B1E3F" stroke-width="1.6" marker-end="url(#a)"><line x1="220" y1="165" x2="243" y2="165"/><line x1="520" y1="140" x2="558" y2="140"/><line x1="520" y1="188" x2="558" y2="188"/><line x1="455" y1="128" x2="455" y2="82"/></g>
+      <text x="462" y="112" font-size="11" fill="#0B1E3F" font-weight="700">overlay</text>
+      <!-- AI lane -->
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="560" y="258" width="130" height="52" rx="8" fill="#e8f0fb" stroke="#0B4EA2" stroke-dasharray="5 4"/><text x="625" y="279" font-weight="700" fill="#0B4EA2">ACOS AI</text><text x="625" y="295" fill="#0B4EA2" font-size="11">lines · reports · chances</text>
+        <rect x="245" y="258" width="250" height="52" rx="8" fill="#e8f0fb" stroke="#0B4EA2" stroke-dasharray="5 4"/><text x="370" y="279" font-weight="700" fill="#0B4EA2">Presenter approves suggestions</text><text x="370" y="295" fill="#0B4EA2" font-size="11">On air panel: approve, edit or discard</text>
+      </g>
+      <g stroke="#0B4EA2" stroke-width="1.6" marker-end="url(#g)" stroke-dasharray="5 4"><line x1="625" y1="206" x2="625" y2="256"/><line x1="560" y1="290" x2="497" y2="290"/><line x1="370" y1="258" x2="370" y2="204"/></g>
+      <text x="632" y="236" font-size="11" fill="#0B4EA2" font-weight="700">reads balls</text>
+      <text x="528" y="282" font-size="11" fill="#0B4EA2" font-weight="700" text-anchor="middle">suggests</text>
+      <text x="378" y="236" font-size="11" fill="#0B4EA2" font-weight="700">approved → ticker</text>
+    </svg>
+    <figcaption>Solid: ACOS 1.0, built. Dashed: the ACOS 1.1 AI add-ons, which use ACOS's existing openings: the live stream to read, the ticker to suggest.</figcaption>
+  </figure>
+  <ol class="steps">
+    <li><b>Before the day,</b> the editor sets up teams, squads, fixtures and the on-air look; the admin sets up sign-ins and the production crew adds the overlay to OBS.</li>
+    <li><b>At each match,</b> the scorer starts the match (toss, openers, bowler) and then enters every ball with one key.</li>
+    <li><b>ACOS checks each entry</b> against the Laws, stores it, and recalculates the score, statistics and tables.</li>
+    <li><b>After the air delay,</b> the overlay, lawn screens, phones and API all update together. A mistake fixed within the delay is never seen.</li>
+    <li><b>The presenter</b> adds player cards, tables and ticker messages on the director's call.</li>
+    <li><b>OBS</b> lays the overlay over the camera picture and streams it to YouTube.</li>
+    <li><b>Add-ons (1.1)</b> read the same live stream and suggest ticker lines; the presenter decides what goes on air.</li>
+  </ol>
+</section>
+
+<!-- ================================================================== 6 business requirements -->
+<section>
+    <h2><span class="no">6</span>Business requirements</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Requirement</th><th>Objective</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">BR-01</td><td>Show a live, Abacus-branded scoreboard over the stream for every match.</td><td>O1</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-02</td><td>Let one scorer record every ball quickly, with the Laws checked and any mistake fixable.</td><td>O2</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-03</td><td>Keep mistakes off air: a short delay before changes are shown, and a hold for reviews.</td><td>O2</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-04</td><td>Let a presenter show player, match and tournament graphics and a news ticker on cue.</td><td>O1</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-05</td><td>Keep points tables, results and player statistics up to date automatically.</td><td>O3</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-06</td><td>Show scores on lawn TVs and phones without the video.</td><td>O3</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-07</td><td>Give each crew role its own sign-in, limited to its own job.</td><td>O4, O5</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-08</td><td>Let other systems read scores, and post ticker messages, in a controlled way.</td><td>O3, O6</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-09</td><td>Never lose scores: automatic backups and a restore in minutes.</td><td>O5</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-10</td><td>Install and update reliably on a venue PC or a cloud server.</td><td>O5</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">BR-11</td><td>Add AI commentary, match reports and win chances without changing the core flow, under human control and within a small budget.</td><td>O6</td><td><span class="pill planned">Planned</span></td></tr>
+    </tbody>
+  </table>
+
+  <!-- ================================================================== 7 functional -->
+  <h2 style="margin-top:14px"><span class="no">7</span>Functional requirements</h2>
+  <p class="muted">All of these are built in ACOS 1.0. The Use Case Document shows how each is used.</p>
+  <table>
+    <thead><tr><th>ID</th><th>Requirement</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr class="group"><td colspan="3">A · Tournament set-up (Editor)</td></tr>
+      <tr><td class="id">FR-01</td><td>Teams with name, 2–5 letter code, three colours and logo; squads of up to 40 players with photo, role, captain and keeper; a whole squad can be pasted at once.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-02</td><td>Fixtures for the group stage, semi-finals and final, with start time, teams, toss, playing XI and rules per match: overs, players per side, runs for wides and no-balls, free hit, bowler limit, consecutive overs, last man stands, super over.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-03</td><td>Semi-finals and the final filled from the points table once a group is complete (A1st v B2nd, B1st v A2nd, winners meet in the final).</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-04</td><td>Points table with points for a win, tie and no result (2, 1 and 1 by default, editable) and net run rate (a side bowled out counts its full overs).</td><td><span class="pill must">Must</span></td></tr>
+      <tr class="group"><td colspan="3">B · Scoring (Scorer)</td></tr>
+      <tr><td class="id">FR-05</td><td>One key per ball: runs 0–7, wide, no-ball, byes, leg-byes, wicket, swap strike, undo.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-06</td><td>ACOS asks for the openers, the next batter and the next bowler, offering numbered choices.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-07</td><td>Every entry is checked against the Laws before it is stored (for example: no consecutive overs by one bowler, no "bowled" off a wide, free hit after a no-ball, the 2022 caught law); an impossible entry is refused with a plain message.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-08</td><td>Any earlier ball can be edited, inserted or deleted; everything after it recalculates.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-09</td><td>No double entries: a repeated key press is ignored, and two devices can't record the same ball.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-10</td><td>Special cases: retirement, penalty runs, revised target or overs, ending an innings, ties and super overs, results by decision.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-11</td><td>Air delay from 0 to 5 seconds (default 1.5 s), Hold air and Send now.</td><td><span class="pill must">Must</span></td></tr>
+      <tr class="group"><td colspan="3">C · On-air graphics (Presenter)</td></tr>
+      <tr><td class="id">FR-12</td><td>Scorebug in three styles (strip, corner, ribbon) showing teams, score, overs, batters, bowler, this over and the chase.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-13</td><td>Automatic flashes for four, six, wicket, milestones and free hit, each played once only, even if the page reloads or a ball is undone.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-14</td><td>Lower thirds: striker, non-striker, bowler, partnership, chase, toss, any player, custom message; each goes off after a set time.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-15</td><td>Full-screen cards: match intro, toss, batting and bowling card per innings, summary, result with player of the match, points table, playing XI, coming up, leaders.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-16</td><td>Take all graphics off with one key.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-17</td><td>Ticker queue: messages repeat or play once, can jump the queue or be removed, speed set, messages saved for later; messages from other systems show where they came from.</td><td><span class="pill must">Must</span></td></tr>
+      <tr class="group"><td colspan="3">D · Design (Editor)</td></tr>
+      <tr><td class="id">FR-18</td><td>Design studio: style, position, size, colours, fonts, motion, flash wording and brand mark, edited as a draft with a preview, then applied to air; designs can be saved, exported and imported.</td><td><span class="pill should">Should</span></td></tr>
+      <tr class="group"><td colspan="3">E · Outputs</td></tr>
+      <tr><td class="id">FR-19</td><td>Transparent 1920 × 1080 overlay and a full big-screen scoreboard for OBS or vMix; they open without a sign-in and are read-only.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-20</td><td>Standalone screens for TVs and phones: live score, scorecard, points table, fixtures and results, leaders, and a rotating view; no sign-in.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-21</td><td>Public read API (version 1): live score, matches, scorecards, ball by ball, teams, players, tables, leaders, design; plus a live event stream with one event per ball.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-22</td><td>Ticker API for other systems, using an API key: add a message (once or repeat, play next, expiry), remove or clear its own messages, switch the ticker on or off.</td><td><span class="pill must">Must</span></td></tr>
+      <tr class="group"><td colspan="3">F · Access, data and deployment (Admin)</td></tr>
+      <tr><td class="id">FR-23</td><td>Four roles (Admin, Scorer, Presenter, Editor), each with its own password; ACOS checks every change against the person's role.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-24</td><td>API keys for other systems: created by the admin, shown once, revocable at once; only a scrambled copy is stored.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-25</td><td>Backups every 2 minutes while scoring and at every innings break and result (newest 200 kept); download and restore from the dashboard.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-26</td><td>Docker image tested and built automatically on every change (GitHub Actions); one-command update on the server, with no data lost.</td><td><span class="pill should">Should</span></td></tr>
+      <tr><td class="id">FR-27</td><td>Each person can change their own role's password in the dashboard. The new password works at once, without a restart, and the account is signed out everywhere else.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-28</td><td>The admin can reset any other account's password. The old one stops working at once and that account is signed out; the admin gets a one-time password, shown once, valid for one sign-in within 24 hours. That sign-in must choose a new password before anything else works. Every change and reset is recorded (who, whose, when), never the password.</td><td><span class="pill must">Must</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================== 8 non-functional -->
+<section>
+    <h2><span class="no">8</span>Non-functional requirements</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Area</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td class="id">NFR-01</td><td class="k">Speed</td><td>A scored ball shows on the scorer's screen at once, and on air within one second after the air delay.</td></tr>
+      <tr><td class="id">NFR-02</td><td class="k">Accuracy</td><td>Every figure is recalculated from the ball-by-ball record, so the score, scorecards, tables and statistics can never disagree.</td></tr>
+      <tr><td class="id">NFR-03</td><td class="k">Reliability</td><td>Data is saved continuously and survives restarts and updates; graphics are correct straight after a restart; ACOS restarts itself after a crash.</td></tr>
+      <tr><td class="id">NFR-04</td><td class="k">Availability</td><td>On a venue PC, ACOS keeps working if the internet fails (only the YouTube stream stops). A cloud server needs the venue's internet.</td></tr>
+      <tr><td class="id">NFR-05</td><td class="k">Security</td><td>Passwords and API keys stored only in scrambled form; HTTPS on servers; changes accepted only from ACOS's own dashboard; public outputs read-only; dashboard access limited to the venue (recommended).</td></tr>
+      <tr><td class="id">NFR-06</td><td class="k">Privacy and house rules</td><td>Only names, team, role and photo of players, and scores, are published. No personal details and no prize values on air.</td></tr>
+      <tr><td class="id">NFR-07</td><td class="k">Compatibility</td><td>Works with OBS, vMix or any switcher that takes a web page; Chrome or Edge on tablets; any TV or phone with a browser.</td></tr>
+      <tr><td class="id">NFR-08</td><td class="k">Quality gate</td><td>All automated checks (32 today) must pass before a new version is published.</td></tr>
+      <tr><td class="id">NFR-09</td><td class="k">Ease of use</td><td>Plain-language messages; keyboard-first scoring; large buttons for tablets; each role sees only its own screens.</td></tr>
+      <tr><td class="id">NFR-10</td><td class="k">Maintainability</td><td>Architecture, API and deployment are documented; add-ons connect without changes to the core.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ================================================================== 9 integration -->
+  <h2 style="margin-top:14px"><span class="no">9</span>Integration and extension</h2>
+  <p>ACOS is open for extension through three openings. Every add-on, including the ACOS AI service, must follow these rules.</p>
+  <table>
+    <thead><tr><th>#</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td class="id">IR-01</td><td><b>ACOS is the single source of truth.</b> Add-ons never change scores, teams or fixtures.</td></tr>
+      <tr><td class="id">IR-02</td><td><b>Add-ons read</b> through the public API and the live event stream, which show exactly what is on air, after the air delay.</td></tr>
+      <tr><td class="id">IR-03</td><td><b>Add-ons write only</b> to the ticker, with their own API key. The presenter stays in control of what goes on air.</td></tr>
+      <tr><td class="id">IR-04</td><td><b>ACOS never depends on an add-on.</b> If one stops or misbehaves, scoring, graphics and screens carry on, and its key can be revoked at once.</td></tr>
+      <tr><td class="id">IR-05</td><td><b>The API only grows.</b> Version 1 fields are added but never renamed or removed; a change that would break an add-on needs a version 2.</td></tr>
+      <tr><td class="id">IR-06</td><td><b>Each add-on owns</b> its costs, its key, its logs and its data-sharing approval.</td></tr>
+    </tbody>
+  </table>
+  <table>
+    <thead><tr><th>Opening</th><th>Direction</th><th>Gives</th><th>Access</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Live event stream</td><td>ACOS → add-on</td><td>Every ball as it goes on air (with a one-line description and the figures), match status, corrections, table changes</td><td>Open</td></tr>
+      <tr><td class="k">Read API</td><td>ACOS → add-on</td><td>Live score, scorecards, ball by ball, teams, players, tables, leaders</td><td>Open</td></tr>
+      <tr><td class="k">Ticker API</td><td>Add-on → ACOS</td><td>Add or remove ticker messages; once or repeat; play next; expiry</td><td>API key</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================== 10 AI -->
+<section>
+    <h2><span class="no">10</span>ACOS 1.1: AI add-ons <span class="pill planned">Planned</span></h2>
+  <p>The AI add-ons run as a separate service, <b>ACOS AI</b>, next to ACOS. It reads the live event stream, uses Anthropic's Claude models to write text, and sends suggestions to the ticker. Only one add-on (AI-2) needs a small change inside ACOS; the rest use the openings ACOS already has.</p>
+  <div class="note blue"><b>The rule for every AI add-on:</b> the AI only words the facts ACOS gives it. Numbers come from ACOS (or, for win chances, from a formula), never from the AI's own knowledge. A person approves every line before it goes on air.</div>
+
+  <h3>AI-1 · Commentary lines</h3>
+  <table>
+    <tbody>
+      <tr><td class="id">AI-1.1</td><td>Writes one short line for the moments that matter: four, six, wicket, batter milestone (25 and 50), end of over (a short summary), and the chase in the last two overs.</td></tr>
+      <tr><td class="id">AI-1.2</td><td>Uses only the facts in ACOS's ball event; English; one sentence of at most 120 characters; follows the house rules: no prize values, no personal details, no criticism of individuals, no betting language.</td></tr>
+      <tr><td class="id">AI-1.3</td><td>No flooding: at most two lines per over, plus one for each wicket.</td></tr>
+      <tr><td class="id">AI-1.4</td><td>Each line is sent as a suggestion (AI-2) to play once and expire after 60 seconds; lines for wickets and sixes ask to play next.</td></tr>
+      <tr><td class="id">AI-1.5</td><td>If the scorer corrects an earlier ball, ACOS AI withdraws its suggestions for that over.</td></tr>
+      <tr><td class="id">AI-1.6</td><td>If the AI is slow or unavailable, nothing is sent. ACOS is not affected.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>AI-2 · Presenter approval <span class="pill planned">Small change to ACOS</span></h3>
+  <table>
+    <tbody>
+      <tr><td class="id">AI-2.1</td><td>Messages from an AI key arrive in the On air panel as <b>Suggested</b>, not on air.</td></tr>
+      <tr><td class="id">AI-2.2</td><td>The presenter can <b>Approve</b> (it joins the ticker queue), <b>Edit</b> then approve, or <b>Discard</b>, each with one click.</td></tr>
+      <tr><td class="id">AI-2.3</td><td>An <b>Auto-send</b> switch per API key lets trusted suggestions skip approval. It is off by default.</td></tr>
+      <tr><td class="id">AI-2.4</td><td>A suggestion not approved before its expiry disappears.</td></tr>
+      <tr><td class="id">AI-2.5</td><td>Only the Presenter and Admin roles can approve. ACOS records who approved each line.</td></tr>
+      <tr><td class="id">AI-2.6</td><td>The ticker API reports each message's state: suggested, queued, played or discarded.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>AI-3 · Match reports</h3>
+  <table>
+    <tbody>
+      <tr><td class="id">AI-3.1</td><td>At each innings break and result, writes a headline and a 3–4 sentence report from the scorecard.</td></tr>
+      <tr><td class="id">AI-3.2</td><td>Every number in a report is checked against the scorecard; a report that fails the check is not sent.</td></tr>
+      <tr><td class="id">AI-3.3</td><td>The headline goes to the ticker as a suggestion (AI-2). The full report goes to Comms as a draft (Teams channel or email); a person publishes it.</td></tr>
+      <tr><td class="id">AI-3.4</td><td>Ready within two minutes of the innings ending.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>AI-4 · Win chances and projected scores</h3>
+  <table>
+    <tbody>
+      <tr><td class="id">AI-4.1</td><td>Calculated by a formula from runs needed, balls left and wickets in hand, refined by the results earlier in the day, and not guessed by the AI.</td></tr>
+      <tr><td class="id">AI-4.2</td><td>Always labelled an estimate and rounded to the nearest 5%, for example "Win chance (estimate): Finance 35%".</td></tr>
+      <tr><td class="id">AI-4.3</td><td>In a chase, offered from the second over: at the start of each over and after each wicket, as a suggestion (AI-2). The AI writes the sentence around the number.</td></tr>
+      <tr><td class="id">AI-4.4</td><td>In the first innings, a projected score range instead of a percentage.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+    <h3 style="margin-top:0">Running ACOS AI</h3>
+  <table>
+    <tbody>
+      <tr><td class="id">AI-5.1</td><td>Runs as its own Docker container beside ACOS, with its own ACOS API key and its own Anthropic account key.</td></tr>
+      <tr><td class="id">AI-5.2</td><td>Each add-on (AI-1, AI-3, AI-4) can be switched on or off without restarting ACOS.</td></tr>
+      <tr><td class="id">AI-5.3</td><td>A daily spending cap (proposed: $25); when reached, ACOS AI stops sending and tells the admin.</td></tr>
+      <tr><td class="id">AI-5.4</td><td>Every suggestion is logged with its time, the ball it was about, the text, and whether it was approved, edited or discarded.</td></tr>
+      <tr><td class="id">AI-5.5</td><td>Only scores, team names and player names are sent to the AI provider. This needs the company's data-sharing approval before use.</td></tr>
+      <tr><td class="id">AI-5.6</td><td>Default model Claude Opus 5.5; Claude Haiku 5.5 is a lower-cost option for commentary lines.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Estimated AI cost for the tournament day</h3>
+  <table>
+    <thead><tr><th>Add-on</th><th>Volume in the day</th><th>Claude Opus 5.5</th><th>Claude Haiku 5.5</th></tr></thead>
+    <tbody>
+      <tr><td class="k">AI-1 Commentary lines</td><td>about 350 lines</td><td>about $6</td><td>about $0.15</td></tr>
+      <tr><td class="k">AI-2 Presenter approval</td><td>no AI use</td><td>$0</td><td>$0</td></tr>
+      <tr><td class="k">AI-3 Match reports</td><td>about 45 (innings and matches)</td><td>about $2</td><td>about $0.05</td></tr>
+      <tr><td class="k">AI-4 Win chances</td><td>about 100 lines</td><td>about $1</td><td>about $0.03</td></tr>
+      <tr><td class="k">Total</td><td></td><td><b>about $9–10</b></td><td><b>under $0.25</b></td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Based on Anthropic's list prices in December 2026 (Claude Opus 5.5: $4 per million input tokens and $20 per million output; Claude Haiku 5.5: $0.10 and $0.50) and about 800 deliveries in the day. It excludes building the service and staff time. Running ACOS AI needs no extra server; it shares ACOS's.</p>
+
+  <h3>Change needed inside ACOS for 1.1</h3>
+  <p>Only <b>AI-2</b>: a "suggested" state for ticker messages from API keys, the Approve, Edit and Discard buttons and an Auto-send switch in the On air panel, and the message state in the ticker API. Everything else uses existing openings. The change must keep all protected behaviours (section 14).</p>
+
+  <!-- ================================================================== 11 assumptions -->
+  <h2 style="margin-top:14px"><span class="no">11</span>Assumptions, constraints and dependencies</h2>
+  <div class="cols">
+    <div class="card"><h4>Assumptions</h4><ul>
+      <li>One match is live at a time.</li>
+      <li>Squads are entered before the dry run.</li>
+      <li>The production network at the venue is private (not guest Wi-Fi).</li>
+      <li>Tablets run Chrome or Edge.</li></ul></div>
+    <div class="card"><h4>Constraints</h4><ul>
+      <li>Overlay size is 1920 × 1080.</li>
+      <li>English only in ACOS 1.0 and 1.1.</li>
+      <li>Every signed-in role can still open NodeCG's own built-in tabs (graphics list, mixer, uploads, settings); roles cover ACOS's screens and every change.</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:10px"><h4>Dependencies</h4>
+    <p style="margin:0">NodeCG 2.8 (open-source broadcast graphics framework) and Node.js 24; Docker for servers; GitHub for code, tests and images; OBS or vMix and YouTube for the stream. For ACOS 1.1: an Anthropic API account and internet access for the ACOS AI service.</p></div>
+</section>
+
+<!-- ================================================================== 12 risks / 13 acceptance -->
+<section>
+    <h2><span class="no">12</span>Risks and how they are handled</h2>
+  <table>
+    <thead><tr><th>Risk</th><th>Handled by</th></tr></thead>
+    <tbody>
+      <tr><td class="k">A wrong score on air</td><td>Laws checked on entry (FR-07); air delay and Hold (FR-11); any ball can be fixed (FR-08).</td></tr>
+      <tr><td class="k">The ACOS PC or server fails</td><td>Backups every 2 minutes (FR-25); restore in minutes; a backup laptop showing the same overlay; automatic restart (NFR-03).</td></tr>
+      <tr><td class="k">The internet fails</td><td>Run ACOS on a venue PC for match day (NFR-04); the lawn screens keep working.</td></tr>
+      <tr><td class="k">Someone changes what isn't theirs</td><td>Sign-in by role, checked on every change (FR-23); HTTPS and venue-only dashboard on servers (NFR-05).</td></tr>
+      <tr><td class="k">A password is forgotten, or a crew member leaves</td><td>The admin resets it from the dashboard with a one-time password; everyone can change their own (FR-27, FR-28).</td></tr>
+      <tr><td class="k">AI writes something wrong or unsuitable</td><td>Facts-only input (AI-1.2); number checks (AI-3.2); presenter approval (AI-2); expiry (AI-1.4); the ticker can be switched off at once.</td></tr>
+      <tr><td class="k">AI costs grow</td><td>Daily spending cap (AI-5.3); lower-cost model option (AI-5.6).</td></tr>
+      <tr><td class="k">A later change breaks the flow</td><td>Change control (section 14); automated checks before every release (NFR-08).</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:14px"><span class="no">13</span>Acceptance criteria</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Test at the dry run</th><th>Release</th></tr></thead>
+    <tbody>
+      <tr><td class="id">AC-01</td><td>A full 4-over match scored with every kind of ball; scoreboard, scorecard, table and leaders are all correct.</td><td>1.0</td></tr>
+      <tr><td class="id">AC-02</td><td>A wrong ball fixed three overs later; every figure after it recalculates.</td><td>1.0</td></tr>
+      <tr><td class="id">AC-03</td><td>A slip undone within 1.5 seconds never appears on the stream.</td><td>1.0</td></tr>
+      <tr><td class="id">AC-04</td><td>Signed in as each of the four roles, each person can do their own job and nothing else.</td><td>1.0</td></tr>
+      <tr><td class="id">AC-05</td><td>The overlay in OBS, the lawn screens and a phone update together, with no sign-in.</td><td>1.0</td></tr>
+      <tr><td class="id">AC-06</td><td>ACOS restarted, and restored from a backup, within 5 minutes with no score lost.</td><td>1.0</td></tr>
+      <tr><td class="id">AC-07</td><td>All automated checks pass on GitHub before the release is deployed.</td><td>1.0</td></tr>
+      <tr><td class="id">AC-08</td><td>With Auto-send off, no AI line reaches air without approval.</td><td>1.1</td></tr>
+      <tr><td class="id">AC-09</td><td>100 sample AI lines reviewed: no wrong numbers and no house-rule breaks.</td><td>1.1</td></tr>
+      <tr><td class="id">AC-10</td><td>Every number in every test match report matches the scorecard.</td><td>1.1</td></tr>
+      <tr><td class="id">AC-11</td><td>Win chances are always labelled estimates and never shown before the second over of a chase.</td><td>1.1</td></tr>
+      <tr><td class="id">AC-12</td><td>Stopping ACOS AI mid-match doesn't affect scoring, graphics or screens.</td><td>1.1</td></tr>
+      <tr><td class="id">AC-13</td><td>A full rehearsal stays under the daily AI spending cap.</td><td>1.1</td></tr>
+      <tr><td class="id">AC-14</td><td>A forgotten password is reset by the admin; the person signs in once with the one-time password and must choose a new one; the old and the one-time passwords then no longer work.</td><td>1.0.1</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================== 14 change control / 15 approval -->
+<section class="page">
+    <h2><span class="no">14</span>Change control: keeping the flow safe</h2>
+  <p>Once approved, this document is the baseline. A new feature or change is welcome, as long as it doesn't break what is here.</p>
+  <ol class="steps">
+    <li><b>Name it.</b> Each change lists the requirement IDs it adds or changes, and this document and the Use Case Document get a new version.</li>
+    <li><b>Keep the protected behaviours</b> below. A change that would alter one needs management approval first.</li>
+    <li><b>Prove it.</b> Add automated checks for the change; all checks must pass on GitHub before release (NFR-08).</li>
+    <li><b>Rehearse it.</b> Try it at a dry run, and take a backup before deploying.</li>
+    <li><b>Freeze before the event.</b> Proposed: from 6 March 2027 (two weeks before the event), fixes only.</li>
+  </ol>
+  <h3>Protected behaviours</h3>
+  <table>
+    <thead><tr><th>#</th><th>Must always hold</th><th>Requirements</th></tr></thead>
+    <tbody>
+      <tr><td class="id">P1</td><td>Scores come only from the ball-by-ball record, and fixing a ball recalculates everything after it.</td><td>FR-08, NFR-02</td></tr>
+      <tr><td class="id">P2</td><td>Every entry is checked against the Laws before it is stored.</td><td>FR-07</td></tr>
+      <tr><td class="id">P3</td><td>The air delay and Hold apply to everything viewers see: overlay, screens, API, stream.</td><td>FR-11</td></tr>
+      <tr><td class="id">P4</td><td>Each flash plays once.</td><td>FR-13</td></tr>
+      <tr><td class="id">P5</td><td>Every change is checked against the person's role.</td><td>FR-23</td></tr>
+      <tr><td class="id">P6</td><td>Overlay, screens and the read API stay public and read-only.</td><td>FR-19 – FR-21</td></tr>
+      <tr><td class="id">P7</td><td>API version 1 fields are never renamed or removed.</td><td>IR-05</td></tr>
+      <tr><td class="id">P8</td><td>Data survives restarts and updates.</td><td>NFR-03</td></tr>
+      <tr><td class="id">P9</td><td>ACOS never depends on an add-on.</td><td>IR-04</td></tr>
+      <tr><td class="id">P10</td><td>Passwords are never stored, logged or shown as text; a one-time password is shown once, to the admin who made it.</td><td>FR-27, FR-28</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="margin-top:14px"><span class="no">15</span>Approval</h2>
+  <table class="sign">
+    <thead><tr><th style="width:26%">Role</th><th style="width:28%">Name</th><th style="width:26%">Signature</th><th>Date</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Event sponsor</td><td></td><td></td><td></td></tr>
+      <tr><td class="k">DTS lead</td><td></td><td></td><td></td></tr>
+      <tr><td class="k">Tournament lead</td><td></td><td></td><td></td></tr>
+      <tr><td class="k">Prepared by</td><td>Kashan Asim, DTS</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================== glossary -->
+<section>
+    <h2>Glossary</h2>
+  <table class="kv">
+    <tbody>
+      <tr><td>Air delay</td><td>A short wait (1.5 s by default) before a change reaches viewers, so a slip can be undone unseen.</td></tr>
+      <tr><td>API</td><td>The way other systems read ACOS's scores (and, with a key, add ticker messages) without the dashboard.</td></tr>
+      <tr><td>API key</td><td>A long secret code given to one other system, for example ACOS AI; it can be revoked at any time.</td></tr>
+      <tr><td>Card</td><td>A full-screen graphic, such as a batting card or the points table.</td></tr>
+      <tr><td>Dashboard</td><td>ACOS's screens for the crew (Scorer, On air, Matches, Teams and players, Design studio, Points table, Backup and settings).</td></tr>
+      <tr><td>Flash</td><td>A short animated graphic for a four, six, wicket, milestone or free hit.</td></tr>
+      <tr><td>Live event stream</td><td>A continuous feed from ACOS that announces each ball and change as it goes on air.</td></tr>
+      <tr><td>Lower third</td><td>A graphic across the lower part of the screen, such as a player's name and figures.</td></tr>
+      <tr><td>Net run rate (NRR)</td><td>The tie-breaker in the points table: a side's scoring rate minus its opponents'.</td></tr>
+      <tr><td>NodeCG</td><td>The open-source broadcast-graphics framework ACOS is built on.</td></tr>
+      <tr><td>OBS, vMix</td><td>The programs that combine the camera picture with the overlay and send it to YouTube.</td></tr>
+      <tr><td>One-time password</td><td>A temporary password the admin gets when resetting someone's password. It works for one sign-in within 24 hours; the person then chooses their own.</td></tr>
+      <tr><td>Overlay</td><td>ACOS's transparent graphics layer that sits on top of the camera picture.</td></tr>
+      <tr><td>Scorebug</td><td>The always-on score bar on the stream.</td></tr>
+      <tr><td>Super over</td><td>A one-over play-off to settle a tie.</td></tr>
+      <tr><td>Ticker</td><td>The line of moving text along the bottom of the stream.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</div>
+</body>
+</html>

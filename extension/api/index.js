@@ -9,6 +9,7 @@
  *   /asl-cricket/graphics/…      the OBS overlay and big screen, without a login (public-graphics.js)
  *   /asl-cricket/actions/<name>  dashboard actions (POST), checked against the person's role
  *   /asl-cricket/me              who is signed in, their role and the panels they may open
+ *   /asl-cricket/account/…       change my password; admin: reset passwords (api/account.js)
  *
  * The public part needs no login: reading (scores, screens, graphics) is open to anyone who can
  * reach the server, and writing (the ticker) needs an API key (apikeys.js, docs/API.md). The
@@ -20,6 +21,7 @@
 const path = require("node:path");
 const { UserError, fail } = require("../util.js");
 const { ROLES, roleOf, can, whoCan } = require("../roles.js");
+const mountAccountRoutes = require("./account.js");
 const publicGraphics = require("./public-graphics.js");
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -31,7 +33,7 @@ const ACTION_LIMIT = 10 * 1024 * 1024; // dashboard actions; a restored backup c
 const ACTION_TYPE = "application/vnd.asl-action+json"; // NodeCG's own parser (100 KB limit) leaves this type to us
 
 module.exports = function mountHttp(ctx) {
-  const { nodecg, store, views, feed, ticker, apiKeys, actions, log } = ctx;
+  const { nodecg, store, views, feed, ticker, apiKeys, actions, accounts, log } = ctx;
   const out = ctx.shapes; // the public JSON shapes (public.js)
   const loginEnabled = !!(nodecg.config && nodecg.config.login && nodecg.config.login.enabled);
   const router = nodecg.Router();
@@ -236,7 +238,14 @@ module.exports = function mountHttp(ctx) {
     res.set("Cache-Control", "no-store");
     const role = roleOf(req, loginEnabled);
     const r = role ? ROLES[role] : null;
-    res.json({ login: loginEnabled, signedIn: !!role, user: req.user ? req.user.name : null, role, label: r ? r.label : null, about: r ? r.about : null, panels: r ? r.panels : [] });
+    const user = req.user ? req.user.name : null;
+    const account = {
+      available: accounts.available(),
+      mustChangePassword: !!(role && user && accounts.available() && accounts.status(user).mustChange),
+      canManage: !!(role && can(role, "account:manage")),
+      minLength: accounts.MIN_LENGTH,
+    };
+    res.json({ login: loginEnabled, signedIn: !!role, user, role, label: r ? r.label : null, about: r ? r.about : null, panels: r ? r.panels : [], account });
   });
 
   // Only this app's own dashboard can call actions: it sends a custom header, which a page on
@@ -258,6 +267,9 @@ module.exports = function mountHttp(ctx) {
     if (!fromDashboard(req)) return reply(403, "BAD_ORIGIN", "Actions can only come from this app's dashboard.");
     const role = roleOf(req, loginEnabled);
     if (!role) return reply(401, "SIGNED_OUT", "You're signed out. Reload the dashboard and sign in again.");
+    if (req.user && accounts.available() && accounts.status(req.user.name).mustChange) {
+      return reply(403, "CHANGE_PASSWORD", "You signed in with a one-time password. Choose your new password first.");
+    }
     if (!actions.has(name)) return reply(404, "NO_ACTION", `Unknown action: ${name}`);
     if (!can(role, name)) return reply(403, "NOT_ALLOWED", `You're signed in as ${ROLES[role].label}. This needs ${whoCan(name)}.`);
     let data;
@@ -270,6 +282,9 @@ module.exports = function mountHttp(ctx) {
     if (result.ok && name !== "score" && !name.startsWith("ticker:") && name !== "graphics:set") log.info("%s (%s) ran %s", req.user ? req.user.name : "local", role, name);
     res.status(result.ok ? 200 : 400).json(result);
   });
+
+  // ------------------------------------------------------------------ accounts and passwords
+  mountAccountRoutes({ router, accounts, roleOf: (req) => roleOf(req, loginEnabled), fromDashboard, readJson, log });
 
   // ------------------------------------------------------------------ OBS graphics without a login
   publicGraphics({ router, nodecg, store });

@@ -1,0 +1,2111 @@
+{
+ "app": "asl-cricket",
+ "version": 1,
+ "exportedAt": "2026-12-22T09:00:00.000Z",
+ "teams": [
+  {
+   "id": "A1",
+   "name": "Team A1",
+   "short": "TA1",
+   "group": "A",
+   "color": "#0B4EA2",
+   "color2": "#4DB848",
+   "text": "#FFFFFF",
+   "logo": "",
+   "players": [
+    {
+     "id": "p_e7e3bfa718",
+     "name": "Ali Raza",
+     "short": "",
+     "number": "1",
+     "photo": "",
+     "role": "bat",
+     "captain": true,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_be7fb48261",
+     "name": "Usman Sheikh",
+     "short": "",
+     "number": "2",
+     "photo": "",
+     "role": "wk",
+     "captain": false,
+     "keeper": true,
+     "inactive": false
+    },
+    {
+     "id": "p_d6260f7677",
+     "name": "Hamza Hussain",
+     "short": "",
+     "number": "3",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_007ef29fb7",
+     "name": "Bilal Rauf",
+     "short": "",
+     "number": "4",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_62a9fc0763",
+     "name": "Saad Butt",
+     "short": "",
+     "number": "5",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_e91e603f4e",
+     "name": "Fahad Mirza",
+     "short": "",
+     "number": "6",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_58256bb222",
+     "name": "Zain Aslam",
+     "short": "",
+     "number": "7",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_c13bfc9f27",
+     "name": "Hassan Malik",
+     "short": "",
+     "number": "8",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_b745c6ce87",
+     "name": "Omer Chaudhry",
+     "short": "",
+     "number": "9",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_8f8624e329",
+     "name": "Talha Siddiqui",
+     "short": "",
+     "number": "10",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_285678889d",
+     "name": "Shoaib Ahmed",
+     "short": "",
+     "number": "11",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_c2a74a1758",
+     "name": "Danish Iqbal",
+     "short": "",
+     "number": "12",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_b8a6e9da26",
+     "name": "Waqas Akhtar",
+     "short": "",
+     "number": "13",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    }
+   ]
+  },
+  {
+   "id": "A2",
+   "name": "Team A2",
+   "short": "TA2",
+   "group": "A",
+   "color": "#C62828",
+   "color2": "#FFB300",
+   "text": "#FFFFFF",
+   "logo": "",
+   "players": [
+    {
+     "id": "p_2622ebd3b3",
+     "name": "Bilal Khan",
+     "short": "",
+     "number": "1",
+     "photo": "",
+     "role": "bat",
+     "captain": true,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_9ad4cdec4e",
+     "name": "Saad Qureshi",
+     "short": "",
+     "number": "2",
+     "photo": "",
+     "role": "wk",
+     "captain": false,
+     "keeper": true,
+     "inactive": false
+    },
+    {
+     "id": "p_29871c2fef",
+     "name": "Fahad Javed",
+     "short": "",
+     "number": "3",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_9447717ac3",
+     "name": "Zain Raza",
+     "short": "",
+     "number": "4",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_929ef7a98b",
+     "name": "Hassan Sheikh",
+     "short": "",
+     "number": "5",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_bd1f734486",
+     "name": "Omer Hussain",
+     "short": "",
+     "number": "6",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_8332c770ed",
+     "name": "Talha Rauf",
+     "short": "",
+     "number": "7",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_02daf9fcda",
+     "name": "Shoaib Butt",
+     "short": "",
+     "number": "8",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_e1bc961f9c",
+     "name": "Danish Mirza",
+     "short": "",
+     "number": "9",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_be3e7f7b18",
+     "name": "Waqas Aslam",
+     "short": "",
+     "number": "10",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_281cdf29f6",
+     "name": "Imran Malik",
+     "short": "",
+     "number": "11",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_db227fb038",
+     "name": "Junaid Chaudhry",
+     "short": "",
+     "number": "12",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_da324a4886",
+     "name": "Kashif Siddiqui",
+     "short": "",
+     "number": "13",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    }
+   ]
+  },
+  {
+   "id": "A3",
+   "name": "Team A3",
+   "short": "TA3",
+   "group": "A",
+   "color": "#2E7D32",
+   "color2": "#C0CA33",
+   "text": "#FFFFFF",
+   "logo": "",
+   "players": [
+    {
+     "id": "p_eb6171506a",
+     "name": "Zain Ahmed",
+     "short": "",
+     "number": "1",
+     "photo": "",
+     "role": "bat",
+     "captain": true,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_618b0e8505",
+     "name": "Hassan Iqbal",
+     "short": "",
+     "number": "2",
+     "photo": "",
+     "role": "wk",
+     "captain": false,
+     "keeper": true,
+     "inactive": false
+    },
+    {
+     "id": "p_3a7806e1d5",
+     "name": "Omer Akhtar",
+     "short": "",
+     "number": "3",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_52dabd807b",
+     "name": "Talha Khan",
+     "short": "",
+     "number": "4",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_2acc10c210",
+     "name": "Shoaib Qureshi",
+     "short": "",
+     "number": "5",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_7ea995c69e",
+     "name": "Danish Javed",
+     "short": "",
+     "number": "6",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_6383ca6131",
+     "name": "Waqas Raza",
+     "short": "",
+     "number": "7",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_318c5e82b0",
+     "name": "Imran Sheikh",
+     "short": "",
+     "number": "8",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_395372e465",
+     "name": "Junaid Hussain",
+     "short": "",
+     "number": "9",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_0666653301",
+     "name": "Kashif Rauf",
+     "short": "",
+     "number": "10",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_5b618dd42b",
+     "name": "Ali Butt",
+     "short": "",
+     "number": "11",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_db75270d5c",
+     "name": "Usman Mirza",
+     "short": "",
+     "number": "12",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_54dfecd418",
+     "name": "Hamza Aslam",
+     "short": "",
+     "number": "13",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    }
+   ]
+  },
+  {
+   "id": "A4",
+   "name": "Team A4",
+   "short": "TA4",
+   "group": "A",
+   "color": "#6A1B9A",
+   "color2": "#F48FB1",
+   "text": "#FFFFFF",
+   "logo": "",
+   "players": [
+    {
+     "id": "p_20c27701d7",
+     "name": "Talha Malik",
+     "short": "",
+     "number": "1",
+     "photo": "",
+     "role": "bat",
+     "captain": true,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_b8006cbd90",
+     "name": "Shoaib Chaudhry",
+     "short": "",
+     "number": "2",
+     "photo": "",
+     "role": "wk",
+     "captain": false,
+     "keeper": true,
+     "inactive": false
+    },
+    {
+     "id": "p_3cc2bc4008",
+     "name": "Danish Siddiqui",
+     "short": "",
+     "number": "3",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_b50c14b23f",
+     "name": "Waqas Ahmed",
+     "short": "",
+     "number": "4",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_3295e2cd3c",
+     "name": "Imran Iqbal",
+     "short": "",
+     "number": "5",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_24456f0cf5",
+     "name": "Junaid Akhtar",
+     "short": "",
+     "number": "6",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_62e608f864",
+     "name": "Kashif Khan",
+     "short": "",
+     "number": "7",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_e19a90a5e7",
+     "name": "Ali Qureshi",
+     "short": "",
+     "number": "8",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_337ad6091f",
+     "name": "Usman Javed",
+     "short": "",
+     "number": "9",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_504fb0d34e",
+     "name": "Hamza Raza",
+     "short": "",
+     "number": "10",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_aedf3842c7",
+     "name": "Bilal Sheikh",
+     "short": "",
+     "number": "11",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_9969c336d9",
+     "name": "Saad Hussain",
+     "short": "",
+     "number": "12",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_d134f0b9c3",
+     "name": "Fahad Rauf",
+     "short": "",
+     "number": "13",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    }
+   ]
+  },
+  {
+   "id": "B1",
+   "name": "Team B1",
+   "short": "TB1",
+   "group": "B",
+   "color": "#E65100",
+   "color2": "#263238",
+   "text": "#FFFFFF",
+   "logo": "",
+   "players": [
+    {
+     "id": "p_6fd214c43a",
+     "name": "Waqas Butt",
+     "short": "",
+     "number": "1",
+     "photo": "",
+     "role": "bat",
+     "captain": true,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_8ec46d1ea2",
+     "name": "Imran Mirza",
+     "short": "",
+     "number": "2",
+     "photo": "",
+     "role": "wk",
+     "captain": false,
+     "keeper": true,
+     "inactive": false
+    },
+    {
+     "id": "p_8462f9bd08",
+     "name": "Junaid Aslam",
+     "short": "",
+     "number": "3",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_f6415eb2b7",
+     "name": "Kashif Malik",
+     "short": "",
+     "number": "4",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_6dd5d73264",
+     "name": "Ali Chaudhry",
+     "short": "",
+     "number": "5",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_2ece0ce9b7",
+     "name": "Usman Siddiqui",
+     "short": "",
+     "number": "6",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_13626e69ed",
+     "name": "Hamza Ahmed",
+     "short": "",
+     "number": "7",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_e457e1d90c",
+     "name": "Bilal Iqbal",
+     "short": "",
+     "number": "8",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_5f6b48f143",
+     "name": "Saad Akhtar",
+     "short": "",
+     "number": "9",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_8734ec6b76",
+     "name": "Fahad Khan",
+     "short": "",
+     "number": "10",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_3402caa37e",
+     "name": "Zain Qureshi",
+     "short": "",
+     "number": "11",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_f99e1bec4f",
+     "name": "Hassan Javed",
+     "short": "",
+     "number": "12",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_9329cdee93",
+     "name": "Omer Raza",
+     "short": "",
+     "number": "13",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    }
+   ]
+  },
+  {
+   "id": "B2",
+   "name": "Team B2",
+   "short": "TB2",
+   "group": "B",
+   "color": "#00838F",
+   "color2": "#FFEE58",
+   "text": "#FFFFFF",
+   "logo": "",
+   "players": [
+    {
+     "id": "p_7b236feb8f",
+     "name": "Kashif Sheikh",
+     "short": "",
+     "number": "1",
+     "photo": "",
+     "role": "bat",
+     "captain": true,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_4499ca6824",
+     "name": "Ali Hussain",
+     "short": "",
+     "number": "2",
+     "photo": "",
+     "role": "wk",
+     "captain": false,
+     "keeper": true,
+     "inactive": false
+    },
+    {
+     "id": "p_ff3d148a42",
+     "name": "Usman Rauf",
+     "short": "",
+     "number": "3",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_ac1d311f9c",
+     "name": "Hamza Butt",
+     "short": "",
+     "number": "4",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_1d2c60070d",
+     "name": "Bilal Mirza",
+     "short": "",
+     "number": "5",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_46c434dd72",
+     "name": "Saad Aslam",
+     "short": "",
+     "number": "6",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_a28deabf52",
+     "name": "Fahad Malik",
+     "short": "",
+     "number": "7",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_ea514d6c40",
+     "name": "Zain Chaudhry",
+     "short": "",
+     "number": "8",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_c61a54faf9",
+     "name": "Hassan Siddiqui",
+     "short": "",
+     "number": "9",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_978e3eeabf",
+     "name": "Omer Ahmed",
+     "short": "",
+     "number": "10",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_a0f4f59236",
+     "name": "Talha Iqbal",
+     "short": "",
+     "number": "11",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_fa49a6303d",
+     "name": "Shoaib Akhtar",
+     "short": "",
+     "number": "12",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_a21ab751f5",
+     "name": "Danish Khan",
+     "short": "",
+     "number": "13",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    }
+   ]
+  },
+  {
+   "id": "B3",
+   "name": "Team B3",
+   "short": "TB3",
+   "group": "B",
+   "color": "#283593",
+   "color2": "#90CAF9",
+   "text": "#FFFFFF",
+   "logo": "",
+   "players": [
+    {
+     "id": "p_f76b0274cc",
+     "name": "Hamza Qureshi",
+     "short": "",
+     "number": "1",
+     "photo": "",
+     "role": "bat",
+     "captain": true,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_244d191f70",
+     "name": "Bilal Javed",
+     "short": "",
+     "number": "2",
+     "photo": "",
+     "role": "wk",
+     "captain": false,
+     "keeper": true,
+     "inactive": false
+    },
+    {
+     "id": "p_7fb8b41398",
+     "name": "Saad Raza",
+     "short": "",
+     "number": "3",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_9469cea085",
+     "name": "Fahad Sheikh",
+     "short": "",
+     "number": "4",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_9aeb4b1bb0",
+     "name": "Zain Hussain",
+     "short": "",
+     "number": "5",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_70557b3419",
+     "name": "Hassan Rauf",
+     "short": "",
+     "number": "6",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_9a923e6e57",
+     "name": "Omer Butt",
+     "short": "",
+     "number": "7",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_a544a6fa65",
+     "name": "Talha Mirza",
+     "short": "",
+     "number": "8",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_afac089335",
+     "name": "Shoaib Aslam",
+     "short": "",
+     "number": "9",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_fb2c90728b",
+     "name": "Danish Malik",
+     "short": "",
+     "number": "10",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_20e2bece42",
+     "name": "Waqas Chaudhry",
+     "short": "",
+     "number": "11",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_5da568c45a",
+     "name": "Imran Siddiqui",
+     "short": "",
+     "number": "12",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_784133fc2a",
+     "name": "Junaid Ahmed",
+     "short": "",
+     "number": "13",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    }
+   ]
+  },
+  {
+   "id": "B4",
+   "name": "Team B4",
+   "short": "TB4",
+   "group": "B",
+   "color": "#AD1457",
+   "color2": "#00BFA5",
+   "text": "#FFFFFF",
+   "logo": "",
+   "players": [
+    {
+     "id": "p_0442162859",
+     "name": "Fahad Iqbal",
+     "short": "",
+     "number": "1",
+     "photo": "",
+     "role": "bat",
+     "captain": true,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_ef1253c89f",
+     "name": "Zain Akhtar",
+     "short": "",
+     "number": "2",
+     "photo": "",
+     "role": "wk",
+     "captain": false,
+     "keeper": true,
+     "inactive": false
+    },
+    {
+     "id": "p_324ae4cc4a",
+     "name": "Hassan Khan",
+     "short": "",
+     "number": "3",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_6237a184fb",
+     "name": "Omer Qureshi",
+     "short": "",
+     "number": "4",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_a762b176b3",
+     "name": "Talha Javed",
+     "short": "",
+     "number": "5",
+     "photo": "",
+     "role": "bat",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_7085447fca",
+     "name": "Shoaib Raza",
+     "short": "",
+     "number": "6",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_ecce07ef89",
+     "name": "Danish Sheikh",
+     "short": "",
+     "number": "7",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_f4acde2fac",
+     "name": "Waqas Hussain",
+     "short": "",
+     "number": "8",
+     "photo": "",
+     "role": "all",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_747c7795ea",
+     "name": "Imran Rauf",
+     "short": "",
+     "number": "9",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_842963bebd",
+     "name": "Junaid Butt",
+     "short": "",
+     "number": "10",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_b2aae33585",
+     "name": "Kashif Mirza",
+     "short": "",
+     "number": "11",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_6ac24ef7a6",
+     "name": "Ali Aslam",
+     "short": "",
+     "number": "12",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    },
+    {
+     "id": "p_95f60d33a1",
+     "name": "Usman Malik",
+     "short": "",
+     "number": "13",
+     "photo": "",
+     "role": "bowl",
+     "captain": false,
+     "keeper": false,
+     "inactive": false
+    }
+   ]
+  }
+ ],
+ "matches": [
+  {
+   "id": "M01",
+   "no": 1,
+   "title": "Match 1",
+   "stage": "group",
+   "group": "A",
+   "teams": [
+    "A1",
+    "A2"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M02",
+   "no": 2,
+   "title": "Match 2",
+   "stage": "group",
+   "group": "B",
+   "teams": [
+    "B1",
+    "B2"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M03",
+   "no": 3,
+   "title": "Match 3",
+   "stage": "group",
+   "group": "A",
+   "teams": [
+    "A3",
+    "A4"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M04",
+   "no": 4,
+   "title": "Match 4",
+   "stage": "group",
+   "group": "B",
+   "teams": [
+    "B3",
+    "B4"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M05",
+   "no": 5,
+   "title": "Match 5",
+   "stage": "group",
+   "group": "A",
+   "teams": [
+    "A1",
+    "A3"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M06",
+   "no": 6,
+   "title": "Match 6",
+   "stage": "group",
+   "group": "B",
+   "teams": [
+    "B1",
+    "B3"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M07",
+   "no": 7,
+   "title": "Match 7",
+   "stage": "group",
+   "group": "A",
+   "teams": [
+    "A2",
+    "A4"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M08",
+   "no": 8,
+   "title": "Match 8",
+   "stage": "group",
+   "group": "B",
+   "teams": [
+    "B2",
+    "B4"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M09",
+   "no": 9,
+   "title": "Match 9",
+   "stage": "group",
+   "group": "A",
+   "teams": [
+    "A1",
+    "A4"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M10",
+   "no": 10,
+   "title": "Match 10",
+   "stage": "group",
+   "group": "B",
+   "teams": [
+    "B1",
+    "B4"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M11",
+   "no": 11,
+   "title": "Match 11",
+   "stage": "group",
+   "group": "A",
+   "teams": [
+    "A2",
+    "A3"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M12",
+   "no": 12,
+   "title": "Match 12",
+   "stage": "group",
+   "group": "B",
+   "teams": [
+    "B2",
+    "B3"
+   ],
+   "slots": null,
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M13",
+   "no": 13,
+   "title": "Semi-final 1",
+   "stage": "semi",
+   "group": "",
+   "teams": [
+    null,
+    null
+   ],
+   "slots": [
+    "A#1",
+    "B#2"
+   ],
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M14",
+   "no": 14,
+   "title": "Semi-final 2",
+   "stage": "semi",
+   "group": "",
+   "teams": [
+    null,
+    null
+   ],
+   "slots": [
+    "B#1",
+    "A#2"
+   ],
+   "rules": {
+    "oversPerInnings": 4,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  },
+  {
+   "id": "M15",
+   "no": 15,
+   "title": "Final",
+   "stage": "final",
+   "group": "",
+   "teams": [
+    null,
+    null
+   ],
+   "slots": [
+    "W:M13",
+    "W:M14"
+   ],
+   "rules": {
+    "oversPerInnings": 5,
+    "ballsPerOver": 6,
+    "playersPerSide": 11,
+    "wideRuns": 1,
+    "noBallRuns": 1,
+    "freeHit": true,
+    "newBatterOnStrikeAfterCatch": true,
+    "maxOversPerBowler": 0,
+    "consecutiveOvers": false,
+    "lastManStands": false,
+    "superOverOvers": 1,
+    "superOverWickets": 2
+   },
+   "toss": null,
+   "xi": {},
+   "events": []
+  }
+ ],
+ "tournament": {
+  "name": "ASL 2027",
+  "fullName": "Abacus Super League 2027",
+  "host": "Hosted by DTS",
+  "date": "Saturday 20 March 2027",
+  "venue": "Lahore",
+  "groups": [
+   "A",
+   "B"
+  ],
+  "points": {
+   "win": 2,
+   "tie": 1,
+   "noResult": 1
+  },
+  "defaults": {
+   "oversPerInnings": 4,
+   "ballsPerOver": 6,
+   "playersPerSide": 11,
+   "wideRuns": 1,
+   "noBallRuns": 1,
+   "freeHit": true,
+   "newBatterOnStrikeAfterCatch": true,
+   "maxOversPerBowler": 0,
+   "consecutiveOvers": false,
+   "lastManStands": false,
+   "superOverOvers": 1,
+   "superOverWickets": 2
+  }
+ },
+ "liveMatchId": "M01",
+ "theme": {
+  "name": "ASL Blue",
+  "skin": "strip",
+  "position": {
+   "v": "bottom",
+   "h": "center",
+   "x": 64,
+   "y": 40
+  },
+  "scale": 1,
+  "colors": {
+   "panel": "#0B1E3F",
+   "panel2": "#0B4EA2",
+   "text": "#FFFFFF",
+   "muted": "#B9C7DD",
+   "accent": "#4DB848",
+   "accent2": "#8DC73F",
+   "highlight": "#FFD23F",
+   "four": "#1E88E5",
+   "six": "#7C4DFF",
+   "wicket": "#E53935",
+   "extra": "#5C6B80",
+   "dot": "#24344F",
+   "tickerBg": "#0B4EA2",
+   "tickerText": "#FFFFFF"
+  },
+  "useTeamColors": true,
+  "fonts": {
+   "display": "Barlow Condensed",
+   "body": "Source Sans 3"
+  },
+  "radius": 10,
+  "opacity": 0.96,
+  "shadow": 0.45,
+  "uppercase": true,
+  "animation": {
+   "style": "slide",
+   "speed": 1
+  },
+  "flash": {
+   "four": true,
+   "six": true,
+   "wicket": true,
+   "freeHit": true,
+   "milestone": true,
+   "fourText": "FOUR",
+   "sixText": "SIX",
+   "wicketText": "WICKET",
+   "freeHitText": "FREE HIT",
+   "milestones": [
+    25,
+    50,
+    100
+   ],
+   "durationMs": 3200
+  },
+  "show": {
+   "logos": true,
+   "thisOver": true,
+   "bowler": true,
+   "crr": true,
+   "rrr": true,
+   "projected": false,
+   "partnership": false,
+   "matchTitle": true
+  },
+  "brand": {
+   "on": true,
+   "logo": "/assets/asl-cricket/brand/Abacus-logo.png",
+   "plate": true,
+   "title": "ASL 2027",
+   "subtitle": "Abacus Super League",
+   "corner": "top-right"
+  },
+  "background": "",
+  "customCss": ""
+ },
+ "themePresets": [
+  {
+   "name": "ASL Blue",
+   "skin": "strip",
+   "position": {
+    "v": "bottom",
+    "h": "center",
+    "x": 64,
+    "y": 40
+   },
+   "scale": 1,
+   "colors": {
+    "panel": "#0B1E3F",
+    "panel2": "#0B4EA2",
+    "text": "#FFFFFF",
+    "muted": "#B9C7DD",
+    "accent": "#4DB848",
+    "accent2": "#8DC73F",
+    "highlight": "#FFD23F",
+    "four": "#1E88E5",
+    "six": "#7C4DFF",
+    "wicket": "#E53935",
+    "extra": "#5C6B80",
+    "dot": "#24344F",
+    "tickerBg": "#0B4EA2",
+    "tickerText": "#FFFFFF"
+   },
+   "useTeamColors": true,
+   "fonts": {
+    "display": "Barlow Condensed",
+    "body": "Source Sans 3"
+   },
+   "radius": 10,
+   "opacity": 0.96,
+   "shadow": 0.45,
+   "uppercase": true,
+   "animation": {
+    "style": "slide",
+    "speed": 1
+   },
+   "flash": {
+    "four": true,
+    "six": true,
+    "wicket": true,
+    "freeHit": true,
+    "milestone": true,
+    "fourText": "FOUR",
+    "sixText": "SIX",
+    "wicketText": "WICKET",
+    "freeHitText": "FREE HIT",
+    "milestones": [
+     25,
+     50,
+     100
+    ],
+    "durationMs": 3200
+   },
+   "show": {
+    "logos": true,
+    "thisOver": true,
+    "bowler": true,
+    "crr": true,
+    "rrr": true,
+    "projected": false,
+    "partnership": false,
+    "matchTitle": true
+   },
+   "brand": {
+    "on": true,
+    "logo": "/assets/asl-cricket/brand/Abacus-logo.png",
+    "plate": true,
+    "title": "ASL 2027",
+    "subtitle": "Abacus Super League",
+    "corner": "top-right"
+   },
+   "background": "",
+   "customCss": ""
+  },
+  {
+   "name": "Night Final",
+   "skin": "corner",
+   "position": {
+    "v": "top",
+    "h": "left",
+    "x": 56,
+    "y": 44
+   },
+   "scale": 1,
+   "colors": {
+    "panel": "#0E0F14",
+    "panel2": "#1C1F2A",
+    "text": "#FFFFFF",
+    "muted": "#A9AFBF",
+    "accent": "#F5B700",
+    "accent2": "#FFD54F",
+    "highlight": "#F5B700",
+    "four": "#1E88E5",
+    "six": "#7C4DFF",
+    "wicket": "#E53935",
+    "extra": "#5C6B80",
+    "dot": "#24344F",
+    "tickerBg": "#14161E",
+    "tickerText": "#F5B700"
+   },
+   "useTeamColors": false,
+   "fonts": {
+    "display": "Bebas Neue",
+    "body": "Source Sans 3"
+   },
+   "radius": 4,
+   "opacity": 0.96,
+   "shadow": 0.45,
+   "uppercase": true,
+   "animation": {
+    "style": "slide",
+    "speed": 1
+   },
+   "flash": {
+    "four": true,
+    "six": true,
+    "wicket": true,
+    "freeHit": true,
+    "milestone": true,
+    "fourText": "FOUR",
+    "sixText": "SIX",
+    "wicketText": "WICKET",
+    "freeHitText": "FREE HIT",
+    "milestones": [
+     25,
+     50,
+     100
+    ],
+    "durationMs": 3200
+   },
+   "show": {
+    "logos": true,
+    "thisOver": true,
+    "bowler": true,
+    "crr": true,
+    "rrr": true,
+    "projected": false,
+    "partnership": false,
+    "matchTitle": true
+   },
+   "brand": {
+    "on": true,
+    "logo": "/assets/asl-cricket/brand/Abacus-logo.png",
+    "plate": true,
+    "title": "ASL 2027",
+    "subtitle": "Abacus Super League",
+    "corner": "top-right"
+   },
+   "background": "",
+   "customCss": ""
+  },
+  {
+   "name": "Clean Light",
+   "skin": "ribbon",
+   "position": {
+    "v": "bottom",
+    "h": "center",
+    "x": 64,
+    "y": 40
+   },
+   "scale": 1,
+   "colors": {
+    "panel": "#FFFFFF",
+    "panel2": "#EEF3FA",
+    "text": "#0B1E3F",
+    "muted": "#55657F",
+    "accent": "#0B4EA2",
+    "accent2": "#4DB848",
+    "highlight": "#0B4EA2",
+    "four": "#1E88E5",
+    "six": "#7C4DFF",
+    "wicket": "#E53935",
+    "extra": "#8A96A8",
+    "dot": "#D6DEEA",
+    "tickerBg": "#FFFFFF",
+    "tickerText": "#0B1E3F"
+   },
+   "useTeamColors": true,
+   "fonts": {
+    "display": "Barlow Condensed",
+    "body": "Source Sans 3"
+   },
+   "radius": 999,
+   "opacity": 0.96,
+   "shadow": 0.25,
+   "uppercase": true,
+   "animation": {
+    "style": "slide",
+    "speed": 1
+   },
+   "flash": {
+    "four": true,
+    "six": true,
+    "wicket": true,
+    "freeHit": true,
+    "milestone": true,
+    "fourText": "FOUR",
+    "sixText": "SIX",
+    "wicketText": "WICKET",
+    "freeHitText": "FREE HIT",
+    "milestones": [
+     25,
+     50,
+     100
+    ],
+    "durationMs": 3200
+   },
+   "show": {
+    "logos": true,
+    "thisOver": true,
+    "bowler": true,
+    "crr": true,
+    "rrr": true,
+    "projected": false,
+    "partnership": false,
+    "matchTitle": true
+   },
+   "brand": {
+    "on": true,
+    "logo": "/assets/asl-cricket/brand/Abacus-logo.png",
+    "plate": true,
+    "title": "ASL 2027",
+    "subtitle": "Abacus Super League",
+    "corner": "top-right"
+   },
+   "background": "",
+   "customCss": ""
+  },
+  {
+   "name": "Pitch Green",
+   "skin": "strip",
+   "position": {
+    "v": "bottom",
+    "h": "center",
+    "x": 64,
+    "y": 40
+   },
+   "scale": 1,
+   "colors": {
+    "panel": "#0F2A1A",
+    "panel2": "#2F9A44",
+    "text": "#FFFFFF",
+    "muted": "#BFD8C5",
+    "accent": "#8DC73F",
+    "accent2": "#4DB848",
+    "highlight": "#FFE066",
+    "four": "#1E88E5",
+    "six": "#7C4DFF",
+    "wicket": "#E53935",
+    "extra": "#5C6B80",
+    "dot": "#24344F",
+    "tickerBg": "#2F9A44",
+    "tickerText": "#FFFFFF"
+   },
+   "useTeamColors": true,
+   "fonts": {
+    "display": "Barlow Condensed",
+    "body": "Source Sans 3"
+   },
+   "radius": 0,
+   "opacity": 0.96,
+   "shadow": 0.45,
+   "uppercase": true,
+   "animation": {
+    "style": "slide",
+    "speed": 1
+   },
+   "flash": {
+    "four": true,
+    "six": true,
+    "wicket": true,
+    "freeHit": true,
+    "milestone": true,
+    "fourText": "FOUR",
+    "sixText": "SIX",
+    "wicketText": "WICKET",
+    "freeHitText": "FREE HIT",
+    "milestones": [
+     25,
+     50,
+     100
+    ],
+    "durationMs": 3200
+   },
+   "show": {
+    "logos": true,
+    "thisOver": true,
+    "bowler": true,
+    "crr": true,
+    "rrr": true,
+    "projected": false,
+    "partnership": false,
+    "matchTitle": true
+   },
+   "brand": {
+    "on": true,
+    "logo": "/assets/asl-cricket/brand/Abacus-logo.png",
+    "plate": true,
+    "title": "ASL 2027",
+    "subtitle": "Abacus Super League",
+    "corner": "top-right"
+   },
+   "background": "",
+   "customCss": ""
+  }
+ ]
+}

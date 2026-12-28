@@ -11,6 +11,7 @@
  *   feed.js        live events (ball, status, …) for the API's stream
  *   apikeys.js     keys for programs that write through the API
  *   roles.js       who may open which panel and run which action
+ *   accounts.js    sign-in, changing passwords, the admin's reset with one-time passwords
  *   backups.js     backup files
  *   actions/       what the dashboard panels can ask the server to do
  *   api/           HTTP API, live stream, screens, media, and the role-checked action route
@@ -25,6 +26,7 @@ const createTicker = require("./ticker.js");
 const { createFeed } = require("./feed.js");
 const createApiKeys = require("./apikeys.js");
 const createBackups = require("./backups.js");
+const { createAccounts } = require("./accounts.js");
 const createPublic = require("./api/public.js");
 const registerActions = require("./actions/index.js");
 const mountHttp = require("./api/index.js");
@@ -40,12 +42,14 @@ module.exports = function (nodecg) {
   const feed = createFeed({ store, views, publicLive: shapes.live });
   const apiKeys = createApiKeys({ store });
   const backups = createBackups({ store, log });
+  const accounts = createAccounts({ nodecg, log });
+  accounts.installStrategy(); // NodeCG's sign-in now reads passwords live, so changes work without a restart
 
   store.ticker.on("change", (nv, ov) => {
     if (ov) feed.emit("ticker", shapes.ticker());
   });
 
-  const ctx = { nodecg, log, store, views, publisher, ticker, feed, apiKeys, backups, shapes };
+  const ctx = { nodecg, log, store, views, publisher, ticker, feed, apiKeys, backups, shapes, accounts };
   ctx.actions = registerActions(ctx);
   mountHttp(ctx);
 

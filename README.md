@@ -1,6 +1,8 @@
-# ASL 2027 live cricket score overlay
+# ACOS: Abacus Cricket Overlay Service
 
-A scoring console and broadcast graphics for ASL 2027. The scorer enters each ball, and the score appears on top of the camera feed in OBS (or vMix, or any switcher that takes a web page). From there it streams to YouTube or any other platform.
+Live scoring, broadcast graphics and score screens for the Abacus Super League (ASL) 2027.
+
+The scorer enters each ball, and the score appears on top of the camera feed in OBS (or vMix, or any switcher that takes a web page). From there it streams to YouTube or any other platform. The same scores appear on the lawn TVs, on phones, and to other systems through an API.
 
 It's built on **[NodeCG](https://github.com/nodecg/nodecg)** 2.8.2, an open-source framework for live broadcast graphics (MIT licence, about 1.3k GitHub stars, used for esports and speedrun broadcasts). NodeCG supplies:
 - the dashboard
@@ -12,16 +14,26 @@ It's built on **[NodeCG](https://github.com/nodecg/nodecg)** 2.8.2, an open-sour
 This project adds the cricket parts:
 - the scoring engine
 - the consoles
-- the graphics
+- the graphics and score screens
 - the design system
+- roles, the API and the ticker queue
 
-> How the cameras reach the switcher, where the overlay is added, and how the stream gets to YouTube: **[docs/BROADCAST-GUIDE.md](docs/BROADCAST-GUIDE.md)**.
->
-> **For developers:** how the code is organised and where new features plug in: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. The HTTP API (scores, live stream, ticker): **[docs/API.md](docs/API.md)**. Installing on a server: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**.
->
-> **Crew handbook (roles, set-up, scoring, presenting, match-day runbook):** [docs/ASL-Cricket-Crew-Handbook.html](docs/ASL-Cricket-Crew-Handbook.html), interactive, or [the PDF](docs/ASL-Cricket-Crew-Handbook.pdf) for print.
-> - **To rebuild it** after editing `docs/handbook/template.html`: run `python docs/handbook/build.py`.
-> - **For the PDF:** open the HTML with `?print` added to the address, then print to PDF.
+## Documentation
+
+| For | Document |
+|---|---|
+| Everyone | [Product Overview](docs/ACOS-Docs/product/ACOS-Product-Overview.pdf): what ACOS is, in two pages |
+| Everyone | [Release Notes v1.0.1](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.1.pdf): what's new (passwords in the dashboard) and known limitations; [v1.0](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.pdf) |
+| The crew | [Crew Handbook](docs/ACOS-Docs/ASL-Cricket-Crew-Handbook.html), interactive ([PDF](docs/ACOS-Docs/ASL-Cricket-Crew-Handbook.pdf)): roles, set-up, scoring, presenting, match-day runbook |
+| Management | [Business Requirements](docs/ACOS-Docs/requirements/ACOS-BRD.pdf) and [Use Cases](docs/ACOS-Docs/requirements/ACOS-Use-Cases.pdf): the locked requirements and every user flow |
+| QA | [QA pack](docs/ACOS-Docs/qa/README.md): test plan, test cases workbook, test data |
+| Admin | [Deployment Guide](docs/DEPLOYMENT.md): install, passwords, Docker, GitHub Actions, HTTPS |
+| Production crew | [Broadcast Guide](docs/ACOS-Docs/BROADCAST-GUIDE.md): cameras, OBS, YouTube |
+| Developers | [Architecture](docs/ACOS-Docs/ARCHITECTURE.md) and [API reference](docs/ACOS-Docs/API.md) |
+
+To rebuild the documents after editing their sources:
+- **The PDFs in `docs/ACOS-Docs/product`, `docs/ACOS-Docs/requirements` and `docs/ACOS-Docs/qa`:** edit `docs/source/`, then run `python docs/build.py`. This needs Google Chrome.
+- **The crew handbook:** edit `docs/handbook/template.html` and run `python docs/handbook/build.py`. It writes the HTML and the PDF to `docs/ACOS-Docs/` (the PDF needs Google Chrome).
 
 ## Quick start
 
@@ -33,17 +45,19 @@ npm start            # every time
 
 Open **http://localhost:9090** and sign in with a role's username and password. From a tablet on the same network, use `http://<this-pc-ip>:9090`.
 
+After that, everyone changes their own password in the dashboard's **Your account** tab, and the admin resets a forgotten one there: the person gets a one-time password, valid for one sign-in within 24 hours, and then chooses their own. No restart needed.
+
 | Role (username) | Uses |
 |---|---|
-| `admin` | Everything, including backups, reset and API keys |
+| `admin` | Everything, including backups, reset, API keys and resetting passwords |
 | `scorer` | Scorer panel |
 | `presenter` | On air panel: lower thirds, cards, ticker |
 | `editor` | Matches, Teams & players, Design studio |
 
 All roles can view the Points table. The server refuses anything outside a role.
 
-Other setup options:
-- `npm run setup -- --reset scorer` gives one role a new password; add `--password "…"` to choose it yourself.
+Other setup options (for the first set-up, or a lost admin password):
+- `npm run setup -- --reset scorer` gives one role a new password, at the next sign-in; add `--password "…"` to choose it yourself.
 - `npm run setup -- --reset all` gives every role a new password.
 - `npm run setup -- --status` lists the accounts.
 - `npm run setup -- --no-login` turns the login off. Use it only for local development.
@@ -122,7 +136,7 @@ These need no dashboard login.
 | `/asl-cricket/api/v1` | The HTTP API: live score, matches, scorecards, ball by ball, teams, players, standings, leaders. It also has a **live event stream** (`/stream`: one event per ball). |
 | `POST /asl-cricket/api/v1/ticker` | Adds messages to the ticker queue from another program, for example a future AI commentary service. It needs an API key from **Backup & settings → API keys**. |
 
-Everything is documented in [docs/API.md](docs/API.md), with a worked example of a commentary service. The first version's `/asl-cricket/api/live`, `/fixtures` and `/standings` still work.
+Everything is documented in [docs/API.md](docs/ACOS-Docs/API.md), with a worked example of a commentary service. The first version's `/asl-cricket/api/live`, `/fixtures` and `/standings` still work.
 
 ## First-run data
 
@@ -149,6 +163,7 @@ extension/ticker.js     the ticker queue and its clock
 extension/feed.js       live events for the API stream
 extension/apikeys.js    API keys for programs that write
 extension/roles.js      who may open which panel and run which action
+extension/accounts.js   passwords: sign-in check, change your own, admin reset with one-time passwords
 extension/backups.js    backup files
 extension/actions/      what the dashboard can ask the server to do, one file per area
 extension/api/          HTTP API, live stream, standalone screens, public media
@@ -156,11 +171,12 @@ extension/seed.js       ASL 2027 first-run data
 dashboard/              the consoles (plain HTML, CSS, JS)
 graphics/               overlay.html, bigscreen.html
 screens/                standalone screens (TVs, phones), built on the public API
-scripts/setup.mjs       writes cfg/nodecg.json: role passwords, host, port
+scripts/setup.mjs       writes cfg/nodecg.json: first role passwords, host, port
 Dockerfile, docker/     the app as a container (docker-compose.yml runs it with its data in volumes)
 .github/workflows/      GitHub Actions: test, build and publish the image, deploy
-tests/                  npm test: engine, tournament, roles, and the whole server on a NodeCG stand-in
-docs/                   architecture, API, deployment, broadcast guide, crew handbook
+tests/                  npm test: engine, tournament, roles, accounts, and the whole server on a NodeCG stand-in
+docs/                   DEPLOYMENT.md; ACOS-Docs/ (guides, crew handbook, product/, requirements/ and qa/ PDFs,
+                        workbook, test data); source/ + build.py make the PDFs
 ```
 
 Saved data lives in `db/` (NodeCG's database), uploads in `assets/` and backups in `backups/`. Copy those three folders to move everything to another PC, or use **Download a backup**.

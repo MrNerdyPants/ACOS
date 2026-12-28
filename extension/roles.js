@@ -3,40 +3,43 @@
  * Roles: who may open which dashboard panel and run which action.
  *
  * Each role is a NodeCG login whose username is the role's name (admin, scorer, presenter,
- * editor). Passwords are set with `npm run setup` (scripts/setup.mjs) and stored only as
- * hashes in cfg/nodecg.json. When the login is off (local development), everyone is admin.
+ * editor). Passwords are first set with `npm run setup` (scripts/setup.mjs) and stored only as
+ * hashes in cfg/nodecg.json. Everyone can change their own password in the Your account tab; the
+ * admin can reset anyone else's (extension/accounts.js). When the login is off (local
+ * development), everyone is admin.
  *
  * The server checks every action against this table (api/index.js → POST /asl-cricket/actions/…),
  * so hiding a button is never the only protection. Panels also ask GET /asl-cricket/me and show
  * a "not for your role" screen instead of controls they can't use.
  *
  * To change what a role can do, edit ROLES below. Action names are listed in extension/actions/*.js;
- * "area:*" means every action in that area.
+ * "area:*" means every action in that area. "account:manage" (seeing every account and resetting
+ * passwords) isn't an action; only "*" (the admin) includes it.
  */
 
 const ROLES = {
   admin: {
     label: "Admin",
-    about: "Everything, including backups, reset and API keys.",
+    about: "Everything, including backups, reset, API keys and resetting passwords.",
     panels: ["*"],
     actions: ["*"],
   },
   scorer: {
     label: "Scorer",
     about: "Scores the match: balls, toss, next match, air delay.",
-    panels: ["scorer", "tournament"],
+    panels: ["scorer", "tournament", "account"],
     actions: ["score", "score:*", "air:flush", "settings:set", "match:save", "match:setLive"],
   },
   presenter: {
     label: "Presenter",
     about: "Runs the graphics on air: lower thirds, cards, ticker.",
-    panels: ["onair", "tournament"],
+    panels: ["onair", "tournament", "account"],
     actions: ["graphics:*", "ticker:*"],
   },
   editor: {
     label: "Editor",
     about: "Prepares the event: matches, teams and squads, the on-air design.",
-    panels: ["matches", "teams", "design", "tournament"],
+    panels: ["matches", "teams", "design", "tournament", "account"],
     actions: ["match:*", "tournament:*", "team:*", "theme:*", "preset:*"],
   },
 };

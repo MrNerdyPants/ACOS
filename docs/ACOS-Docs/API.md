@@ -1,4 +1,4 @@
-# ASL cricket API
+# ACOS API
 
 The app publishes the following over plain HTTP, so other programs can use them without the dashboard:
 - live scores, matches, teams and tables

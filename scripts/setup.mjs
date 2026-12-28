@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 // Sets up the dashboard login: one account per role (admin, scorer, presenter, editor), each
-// with its own password. Writes cfg/nodecg.json. Restart the app afterwards.
+// with its own password. Writes cfg/nodecg.json. After that, people change their own passwords
+// in the dashboard's Your account tab, and the admin resets anyone else's there (with a one-time
+// password). This script is for the first set-up, and for when the admin password itself is lost.
 //
 //   npm run setup                                 first time: makes a password for every role and prints them once
 //   npm run setup -- --reset scorer               a new password for one role; the others keep theirs
+//                                                 (works at the next sign-in, no restart needed)
 //   npm run setup -- --reset scorer --password "your own phrase"   choose it yourself (12+ characters)
 //   npm run setup -- --reset all                  new passwords for every role (signs everyone out)
 //   npm run setup -- --status                     shows which accounts exist (never the passwords)
@@ -11,7 +14,8 @@
 //   npm run setup -- --no-login                   local testing only: no passwords at all
 //
 // Passwords are never saved: only an HMAC-SHA256 of each, keyed with a random secret. If one is
-// lost, reset it. What each role may do is in extension/roles.js.
+// lost, reset it. What each role may do is in extension/roles.js. The dashboard keeps who must
+// choose a new password in cfg/acos-accounts.json; a reset here clears that for the role.
 import { createHmac, randomBytes } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -22,6 +26,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { ROLES } = createRequire(import.meta.url)("../extension/roles.js");
 const ROLE_NAMES = Object.keys(ROLES);
 const cfgPath = join(root, "cfg", "nodecg.json");
+const accountsPath = join(root, "cfg", "acos-accounts.json"); // written by the dashboard (extension/accounts.js)
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(`--${name}`);
@@ -96,7 +101,23 @@ const config = {
 };
 
 mkdirSync(join(root, "cfg"), { recursive: true });
-writeFileSync(cfgPath, JSON.stringify(config, null, 2) + "\n");
+writeFileSync(cfgPath, JSON.stringify(config, null, 2) + "\n", { mode: 0o600 });
+
+// A password set here replaces any one-time password or "must choose a new password" state.
+if (existsSync(accountsPath) || !noLogin) {
+  let state = { accounts: {}, history: [] };
+  try { state = { accounts: {}, history: [], ...JSON.parse(readFileSync(accountsPath, "utf8")) }; } catch (_) { /* none yet */ }
+  const at = new Date().toISOString();
+  if (singleRole) {
+    delete state.accounts[reset];
+    state.history.push({ at, event: "setup-reset", user: reset, by: "npm run setup" });
+  } else {
+    state.accounts = {};
+    state.history.push({ at, event: "setup", user: "all", by: "npm run setup" });
+  }
+  state.history = state.history.slice(-100);
+  writeFileSync(accountsPath, JSON.stringify({ ...state, version: 1 }, null, 2) + "\n", { mode: 0o600 });
+}
 
 // The Abacus logo is the default brand mark on the overlay.
 const logo = join(root, "..", "Abacus-logo.png");
@@ -122,4 +143,5 @@ if (noLogin) {
   console.log("Give each person only their own role's password. The OBS overlay needs no password:");
   console.log("http://<this-machine>:" + config.port + "/asl-cricket/graphics/overlay.html");
 }
-console.log("\nRestart the app for this to take effect:  npm start   then open http://localhost:" + config.port + "\n");
+if (singleRole) console.log("\nThe new password works at the next sign-in; no restart needed. From now on, people can change their own password in the dashboard's Your account tab.\n");
+else console.log("\nRestart the app for this to take effect:  npm start   then open http://localhost:" + config.port + "\nAfter that, people change their own passwords in the dashboard's Your account tab, and the admin resets anyone else's there.\n");

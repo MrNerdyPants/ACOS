@@ -1,0 +1,19 @@
+# QA pack: ACOS 1.0.1
+
+Everything QA needs to test the Abacus Cricket Overlay Service (ACOS) 1.0.1: 1.0 (build `326d2e8`) plus password management.
+
+| Step | File | What it is |
+|---|---|---|
+| 1 | [ACOS-QA-Test-Plan.pdf](ACOS-QA-Test-Plan.pdf) | Read first: scope, setting up the QA copy, accounts, entry and exit criteria, defect severity, schedule |
+| 2 | [../product/ACOS-Release-Notes-v1.0.1.pdf](../product/ACOS-Release-Notes-v1.0.1.pdf) | What's new in 1.0.1, everything in the release, and the known limitations (not defects) |
+| 3 | [../requirements/ACOS-BRD.pdf](../requirements/ACOS-BRD.pdf) | Business Requirements Document v1.1: what ACOS must do. Test cases point to its IDs (FR-xx, NFR-xx) |
+| 4 | [../requirements/ACOS-Use-Cases.pdf](../requirements/ACOS-Use-Cases.pdf) | Use Case Document v1.1: how each task should flow, step by step. Test cases point to its IDs (UC-xx) |
+| 5 | [test-data/ACOS-QA-start-backup.json](test-data/ACOS-QA-start-backup.json) | Restore before every test cycle: 8 teams with 13-player squads, the 15 fixtures, no scores |
+| 6 | [ACOS-QA-Test-Cases.xlsx](ACOS-QA-Test-Cases.xlsx) | The test cases, three ball-by-ball match scripts with expected results, traceability, known limitations, defect log and summary |
+| 7 | [test-data/ACOS-QA-groups-done-backup.json](test-data/ACOS-QA-groups-done-backup.json) | Only for the knockout test (TC-42): every group match already decided |
+
+The BRD and Use Case Document also describe the ACOS 1.1 AI add-ons. They are marked **Planned** and aren't built: don't test them.
+
+Every expected score, result and points-table row in the match scripts was produced by ACOS itself, so a difference is a real finding.
+
+The password tests (Access area) change the test accounts' passwords. Run them at the end of a cycle; the test plan says how to put a role back.

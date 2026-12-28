@@ -1,11 +1,13 @@
-# How the ASL cricket app is built
+# How ACOS is built
+
+ACOS (Abacus Cricket Overlay Service) is the live scoring and broadcast graphics app for ASL 2027.
 
 This is for developers who will change or extend the app. It explains:
 - the parts and how data moves between them
 - the decisions behind them
 - where new features plug in
 
-For using the app on the day, see the [crew handbook](ASL-Cricket-Crew-Handbook.html). For the HTTP API, see [API.md](API.md). To install it on a server, with passwords per role, see [DEPLOYMENT.md](DEPLOYMENT.md).
+For using the app on the day, see the [crew handbook](ASL-Cricket-Crew-Handbook.html). For the HTTP API, see [API.md](API.md). To install it on a server, with passwords per role, see [DEPLOYMENT.md](../DEPLOYMENT.md).
 
 ## In one paragraph
 
@@ -75,16 +77,19 @@ Three rules hold everywhere:
 | `extension/feed.js` | Turns air updates into events (`ball`, `status`, …) for the live stream. |
 | `extension/apikeys.js` | API keys for programs that write through the API. |
 | `extension/roles.js` | The roles (admin, scorer, presenter, editor): which panels each may open and which actions each may run. |
+| `extension/accounts.js` | Passwords: the sign-in check NodeCG runs, changing your own password, the admin's reset with a one-time password, signing other sessions out. |
 | `extension/backups.js` | Backup snapshots and the automatic backup files. |
 | `extension/actions/` | What the dashboard can ask the server to do: one file per area (scoring, matches, teams, design, graphics, data). |
 | `extension/api/index.js` | HTTP routes: API v1, the live stream, version-0 routes, standalone screens, public media, and the role-checked dashboard actions (`/actions/<name>`, `/me`). |
+| `extension/api/account.js` | The **Your account** tab's routes: change my password; admin: list accounts, reset a password. |
 | `extension/api/public.js` | The public JSON shapes. This is the contract other programs rely on. |
 | `extension/api/public-graphics.js` | The OBS overlay and big screen without a login: the same pages, fed by a read-only stream. |
 | `dashboard/` | The operator consoles (plain HTML, CSS and JS, no build step). |
 | `graphics/` | `overlay.html` (OBS browser source) and `bigscreen.html`. `js/public-nodecg.js` stands in for NodeCG's browser API on the public copies. |
 | `screens/` | Standalone screens (score, scorecard, table, fixtures, leaders, rotate). Uses only the public API. |
 | `tests/` | `node --test`: engine, tournament, roles, and the whole server on a stand-in for NodeCG. |
-| `Dockerfile`, `docker-compose.yml`, `docker/` | The app as a container; data in volumes. See [DEPLOYMENT.md](DEPLOYMENT.md#docker). |
+| `docs/` | Guides (`*.md`), the crew handbook, and the PDFs for the product, requirements and QA, built from `docs/source/` by `docs/build.py`. |
+| `Dockerfile`, `docker-compose.yml`, `docker/` | The app as a container; data in volumes. See [DEPLOYMENT.md](../DEPLOYMENT.md#docker). |
 | `.github/workflows/docker.yml` | GitHub Actions: test, build and publish the image, deploy to a server. |
 
 There is no build step anywhere: every file is the code that runs. Every file starts with a comment saying what it does.
@@ -244,13 +249,22 @@ NodeCG serves graphics only to signed-in browsers, or with a `?key=` in the addr
 
 | What | Who can use it |
 |---|---|
-| Dashboard panels | NodeCG login, one account per role (`npm run setup`, see [DEPLOYMENT.md](DEPLOYMENT.md)). Each panel checks `GET /asl-cricket/me` and covers itself if it isn't for that role. |
-| Dashboard actions | `POST /asl-cricket/actions/<name>`: refused unless the signed-in role may run that action (`roles.js`), and unless it comes from the app's own dashboard (a custom header that other websites can't send, plus an Origin check). |
+| Dashboard panels | NodeCG login, one account per role (`npm run setup`, see [DEPLOYMENT.md](../DEPLOYMENT.md)). Each panel checks `GET /asl-cricket/me` and covers itself if it isn't for that role. |
+| Dashboard actions | `POST /asl-cricket/actions/<name>`: refused unless the signed-in role may run that action (`roles.js`), and unless it comes from the app's own dashboard (a custom header that other websites can't send, plus an Origin check). Refused for someone who signed in with a one-time password and hasn't chosen a new one yet. |
+| Passwords | `POST /asl-cricket/account/password` (anyone, their own); `GET /asl-cricket/account/users` and `POST /asl-cricket/account/users/<name>/reset` (admin only). Same dashboard-only checks as actions; never cached. See [Passwords](#passwords) below. |
 | OBS graphics | Public, read-only: `/asl-cricket/graphics/overlay.html` and `bigscreen.html` need no login or key ([below](#graphics-without-a-login)). NodeCG's own addresses (`/bundles/…?key=…`) still work. |
 | API reads, screens, media | Anyone who can reach the server on the network. They show only what's on air, plus fixtures, squads and tables, which are public on the stream anyway. |
 | API writes (ticker) | Programs holding an API key. Only a SHA-256 hash is stored. Keys can be revoked at once. Limit: 120 changes a minute per key. A key can remove only the messages it added. |
 
-Keep the server on the production LAN, not guest Wi-Fi. On a server, use HTTPS through a reverse proxy, and keep the dashboard to the venue's address. [DEPLOYMENT.md](DEPLOYMENT.md) has a ready proxy configuration.
+Keep the server on the production LAN, not guest Wi-Fi. On a server, use HTTPS through a reverse proxy, and keep the dashboard to the venue's address. [DEPLOYMENT.md](../DEPLOYMENT.md) has a ready proxy configuration.
+
+### Passwords
+
+- **Where they live.** `cfg/nodecg.json` holds each account's password as NodeCG stores it: an HMAC-SHA256 keyed with `login.sessionSecret`. `cfg/acos-accounts.json` holds what NodeCG doesn't know: who must choose a new password, when a one-time password expires, and the last 100 changes (who, whose, when; never a password). Both are git-ignored. Files are written atomically (temp file, then rename).
+- **The sign-in check.** NodeCG reads its user list once at start, so on its own a new password would need a restart. `accounts.js` registers its own `local` check with NodeCG's copy of passport (looked up from `nodecg`'s own folder). Passport looks the check up on every sign-in, so ours replaces NodeCG's. It reads the files on every sign-in and creates the signed-in user exactly as NodeCG does (`upsertUser` with the superuser role, through `res.locals.databaseAdapter`). Without any changes it accepts exactly what NodeCG would. If the takeover fails, the **Your account** tab says so and `npm run setup -- --reset` plus a restart still works.
+- **Reset and one-time passwords.** The admin's reset stores a hash of a random one-time password (`OTP-XXXX-XXXX-XXXX`, about 59 bits) in place of the old password, valid for 24 hours. The first sign-in with it replaces it with a random, unknown hash, so it can't be used twice, and marks the account "must choose a new password". Until then, `/me` reports `account.mustChangePassword`, every panel shows the new-password form (`common.js`), and the server refuses actions with `CHANGE_PASSWORD`.
+- **Signing out elsewhere.** NodeCG keeps sessions in memory (express-session's MemoryStore). A change signs out the account's other sessions; a reset signs out all of them. The check remembers which NodeCG user ids signed in under which username.
+- **Rules for a new password.** 12 to 128 characters, not only spaces, different from the current one, without the username in it.
 
 The roles have limits. Every signed-in role can still open NodeCG's own tabs (Graphics, Mixer, Assets, Settings). Someone technical with any role's password could also change on-air state from the browser's developer tools, because NodeCG lets any signed-in browser write shared state. Roles prevent mistakes and casual misuse; passwords should go only to the people who need them.
 
@@ -295,7 +309,7 @@ A worked example is in [API.md → Example: a commentary service](API.md#example
 
 ### Add a role, or change what a role can do
 
-Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`, or `*`) and its `actions` (names, `area:*`, or `*`). The username is the role's key. Run `npm run setup -- --reset all` to create the account, or add one by hand to `cfg/nodecg.json`, then restart.
+Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`, or `*`) and its `actions` (names, `area:*`, or `*`). Include `account` in `panels` so the role can change its password. The username is the role's key. Run `npm run setup -- --reset all` to create the account, or add one by hand to `cfg/nodecg.json`, then restart.
 
 ### Add a graphic (lower third or card)
 
@@ -331,6 +345,7 @@ Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`,
   - the live stream, with one event per ball and undo arriving as a correction
   - API keys
   - the ticker queue: order, once and loop, play next, expiry, ownership
+- `tests/accounts.test.js`: changing a password (rules, old one stops working, new one works without a restart, NodeCG's file stays valid), the admin's reset, one-time passwords used once and expiring after 24 hours, the sign-in check NodeCG runs, signing other sessions out, and the account routes (roles, dashboard-only, the block until a new password is chosen).
 - `tests/roles.test.js`: each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, restoring a backup over 100 KB, and that the graphics, screens and API stay public with the login on.
 - `tests/server.test.js` also checks the public graphics: the injected script, the files, blocked `../` paths, the feed's contents (no `live`, no login-only addresses) and that changes reach it.
 
@@ -346,5 +361,6 @@ Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`,
 
 - One server process holds the state. A backup laptop can show the overlay from the same server, but a second server would be a separate copy (use **Download/Restore a backup** to move between them).
 - Reading the API is open to the network by design. See the security model above.
+- Each role is one shared account, and sessions live in memory: a restart signs everyone out. NodeCG doesn't lock an account after wrong passwords; rate-limit `/login` at the reverse proxy ([DEPLOYMENT.md](../DEPLOYMENT.md)).
 - The ticker's timing assumes the default ticker font and size. A much wider custom font can leave bigger gaps between messages, but never overlaps.
 - No AI and no predictions are built in. Both plug in as described in "How to extend it".

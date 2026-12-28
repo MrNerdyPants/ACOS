@@ -7,8 +7,9 @@ backups/
 logs/
 *.log
 
-# Login settings: password hash and session secret
+# Login settings: password hashes, session secret, and who must choose a new password
 cfg/nodecg.json
+cfg/acos-accounts.json
 
 # Secrets for add-on services (for example a future AI commentary service)
 .env
@@ -23,3 +24,6 @@ assets/asl-cricket/fonts/
 
 # Demo video (licensed footage, large)
 media/*.mp4
+
+# Temporary browser profile used while printing the requirement PDFs
+docs/requirements/.chrome-profile/

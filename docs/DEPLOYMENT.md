@@ -1,4 +1,4 @@
-# Deploying the ASL cricket app
+# Deploying ACOS
 
 This guide covers:
 - installing the app, directly or with **Docker**
@@ -9,7 +9,7 @@ This guide covers:
 
 **What needs a sign-in and what doesn't.** These are public: the OBS overlay and big screen (`/asl-cricket/graphics/…`), the standalone screens (`/asl-cricket/screens/…`), and reading scores through the API (`/asl-cricket/api/v1/…`). They are read-only; nothing can be changed through them. The dashboard needs a role's sign-in, and adding ticker messages through the API needs an API key.
 
-How the app is built: [ARCHITECTURE.md](ARCHITECTURE.md). Using it on the day: the [crew handbook](ASL-Cricket-Crew-Handbook.html).
+How the app is built: [ARCHITECTURE.md](ACOS-Docs/ARCHITECTURE.md). Using it on the day: the [crew handbook](ACOS-Docs/ASL-Cricket-Crew-Handbook.html).
 
 ## 1. Choose where it runs
 
@@ -45,7 +45,7 @@ There is one sign-in per role. Each person gets only the password for their own 
 
 | Role | Username | Can use | Can't |
 |---|---|---|---|
-| **Admin** | `admin` | Everything: all panels, Backup & settings, restore, reset, API keys | — |
+| **Admin** | `admin` | Everything: all panels, Backup & settings, restore, reset, API keys, resetting other people's passwords | — |
 | **Scorer** | `scorer` | Scorer panel: balls, toss, next match, air delay and Hold. Points table (view) | Graphics, design, teams, data |
 | **Presenter** | `presenter` | On air panel: lower thirds, full-screen cards, ticker. Points table (view) | Scoring, design, teams, data |
 | **Editor** | `editor` | Matches, Teams & players, Design studio, Points table (fill the knockouts, points rules) | Scoring, on-air graphics, Backup & settings |
@@ -71,9 +71,27 @@ Dashboard sign-in. Shown ONCE and not stored anywhere: put them in your password
 (These passwords are examples, not real ones.)
 
 - **Save them in your password manager straight away.** Only a scrambled hash of each is kept, in `cfg/nodecg.json`, so nobody can read them back: not you, not the app, not anyone with the files. `cfg/nodecg.json` is git-ignored and never goes to GitHub.
-- **Then restart the app** (step 4). Password changes take effect at start.
+- **Then restart the app** (step 4). The first set-up takes effect at start.
 
-### Changing passwords later
+### Changing passwords later: in the dashboard
+
+After the first set-up, passwords are managed in the dashboard's **Your account** tab (the last tab; use the › arrow if the tabs don't all fit). No command line, no restart.
+
+| Who | To | How |
+|---|---|---|
+| Anyone | Change their own password | **Your account → My password**: current password, then the new one twice. At least 12 characters. Anyone else signed in with that account is signed out. |
+| Admin | Reset someone's forgotten password | **Your account → All accounts → Reset password**. The old password stops working at once and that person is signed out. The admin gets a **one-time password** (for example `OTP-7KQM-2XRP-9DHT`), shown once. |
+| The person | Sign in after a reset | Sign in with the one-time password. Every screen then asks for a new password; nothing else works until it's chosen. |
+
+About one-time passwords:
+- **They work for one sign-in, within 24 hours.** After that they're useless. If one expires or gets lost, reset again.
+- **Give them in person or by phone,** never in a group chat.
+- **The admin can't reset their own password there.** They change it under My password like everyone else.
+- **The admin's list shows each account's state:** Active, One-time password issued (with when it expires), or Choosing a new password. It also lists recent changes: who changed or reset which password, and when. It never shows a password.
+
+### Changing passwords from the command line
+
+For the first set-up, and for when the admin password itself is lost:
 
 | To | Run |
 |---|---|
@@ -83,7 +101,9 @@ Dashboard sign-in. Shown ONCE and not stored anywhere: put them in your password
 | See which accounts exist (never shows passwords) | `npm run setup -- --status` |
 | Lost the admin password | `npm run setup -- --reset admin` on the server |
 
-Restart the app after any change. The roles and their permissions are defined in `extension/roles.js`.
+A one-role reset works at the next sign-in, without a restart. `--reset all` and the first set-up need a restart. The roles and their permissions are defined in `extension/roles.js`.
+
+Where passwords are kept: the hashes in `cfg/nodecg.json`, and who must choose a new password (with a short history) in `cfg/acos-accounts.json`. Both files are git-ignored. Back up the whole `cfg` folder with the rest of the data.
 
 Other setup options:
 - `--port 9090` sets the port the app listens on.
@@ -201,6 +221,7 @@ The page is read-only. It shows exactly what the On air panel puts on air, after
 
 - [ ] `npm test` passes on the machine.
 - [ ] `npm run setup` done; the four passwords are in the password manager.
+- [ ] Each crew member has signed in once and chosen their own password in **Your account**, or the admin has given them their role's password in person.
 - [ ] Each person has signed in with their own role and seen their own panel.
 - [ ] The app restarts by itself (pm2 or systemd).
 - [ ] HTTPS works (on a server); the dashboard is refused from outside the venue address.
@@ -214,7 +235,7 @@ The repository has a `Dockerfile` and a `docker-compose.yml`. The image holds th
 
 | Volume | Holds |
 |---|---|
-| `cfg` | The role password hashes and the session secret |
+| `cfg` | The role password hashes, the session secret, and who must choose a new password |
 | `db` | Teams, matches, scores, designs, API key hashes |
 | `assets` | Uploaded logos, photos, fonts |
 | `backups` | Automatic backups |
@@ -234,7 +255,8 @@ Open `http://<server>:9090`. Day to day:
 
 | To | Run |
 |---|---|
-| Change one role's password | `docker compose run --rm app npm run setup -- --reset scorer`, then `docker compose restart app` |
+| Change a password | In the dashboard: **Your account** (see [step 3](#changing-passwords-later-in-the-dashboard)). No restart. |
+| Lost the admin password | `docker compose run --rm app npm run setup -- --reset admin` (works at the next sign-in) |
 | See the accounts | `docker compose run --rm app npm run setup -- --status` |
 | Watch the log | `docker compose logs -f app` |
 | Update to the newest image | `docker compose pull && docker compose up -d` |
@@ -292,5 +314,7 @@ Without `DEPLOY_HOST` the deploy step just says "Nothing deployed". You can stil
   - The server checks every action against the person's role and refuses anything outside it, whatever the browser shows.
   - Requests that don't come from the app's own dashboard are refused.
   - Admin actions (restore, reset, team and design changes, API keys) are written to the log with the role that made them.
+  - Password changes and resets are written to the log and to the admin's list of recent changes, never with the password itself.
 - **They don't cover NodeCG's own tabs.** Every signed-in role can open NodeCG's built-in tabs: Graphics, Mixer, Assets (uploads) and Settings.
-- **They don't stop a determined insider.** Someone technical with any role's password could still change on-air state from the browser's developer tools. Roles prevent mistakes and casual misuse. Give each password only to the person who needs it, and reset a role's password when its person changes.
+- **They don't stop a determined insider.** Someone technical with any role's password could still change on-air state from the browser's developer tools. Roles prevent mistakes and casual misuse. Give each password only to the person who needs it, and reset a role's password (**Your account → All accounts**) when its person changes.
+- **Each role is one shared account.** Two scorers share the `scorer` password. If one of them leaves, reset it and tell the other the new one-time password.

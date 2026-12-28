@@ -74,6 +74,13 @@
         "width": 3,
         "workspace": "Tournament",
         "headerColor": "#5C6B80"
+      },
+      {
+        "name": "account",
+        "title": "Your account",
+        "file": "account.html",
+        "fullbleed": true,
+        "headerColor": "#5C6B80"
       }
     ],
     "graphics": [

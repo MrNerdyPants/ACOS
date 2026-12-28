@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACOS · Use Case Document v1.1</title>
+<style>
+{{css}}
+@page{size:A4;margin:16mm 16mm 18mm;
+  @top-left{content:"Abacus Cricket Overlay Service (ACOS)";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0B4EA2}
+  @top-right{content:"Use Case Document · v1.1";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
+  @bottom-left{content:"ACOS · Use Case Document · v1.1 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
+@page:first{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<!-- ================================================================== cover -->
+<section class="cover">
+  <div class="stripe"></div>
+  <div class="head"><img class="logo" src="{{logo}}" alt="Abacus"><span class="tag">ASL 2027 · DTS</span></div>
+  <div class="main">
+    <div class="kicker">Use Case Document</div>
+    <h1>Abacus Cricket Overlay Service <span>ACOS</span></h1>
+    <p class="sub">Who uses ACOS, for what, and how each task flows from start to finish. Covers ACOS 1.0 as built (with the password management added in 1.0.1) and the ACOS 1.1 AI add-ons.</p>
+  </div>
+  <dl class="meta">
+    <div><dt>Version</dt><dd>1.1</dd></div>
+    <div><dt>Date</dt><dd>28 December 2026</dd></div>
+    <div><dt>Status</dt><dd>For management approval</dd></div>
+    <div><dt>Companion</dt><dd>ACOS BRD v1.1</dd></div>
+  </dl>
+</section>
+
+<!-- ================================================================== 1 intro / 2 actors -->
+<section>
+  <div class="runhead"><img src="{{logo}}" alt="Abacus"><span>Use Cases · ACOS</span></div>
+  <h2><span class="no">1</span>About this document</h2>
+  <p>This document describes, task by task, how people and other systems use the Abacus Cricket Overlay Service (ACOS). Together with the Business Requirements Document (BRD) it locks how ACOS must behave: a future change must keep every flow here working, or update this document with approval.</p>
+  <p>Each use case has an <b>actor</b> (who does it), a <b>goal</b>, what must be true <b>before</b>, the <b>main steps</b>, <b>other paths</b> (mistakes and exceptions), the <b>result</b>, and the BRD requirements it covers.
+  <span class="pill built">Built</span> marks ACOS 1.0; <span class="pill planned">Planned</span> marks the ACOS 1.1 AI add-ons.</p>
+
+  <h2 style="margin-top:12px"><span class="no">2</span>Actors</h2>
+  <table>
+    <thead><tr><th>Actor</th><th>Sign-in</th><th>Who</th><th>Responsible for</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Admin</td><td><code>admin</code></td><td>DTS IT</td><td>Installing and updating ACOS, passwords and API keys, backups.</td></tr>
+      <tr><td class="k">Editor</td><td><code>editor</code></td><td>Tournament lead, Comms and design</td><td>Teams, squads, fixtures, rules, the on-air look, knockouts, match report drafts.</td></tr>
+      <tr><td class="k">Scorer</td><td><code>scorer</code></td><td>Two scorers taking turns</td><td>Starting each match, every ball, corrections, the air delay.</td></tr>
+      <tr><td class="k">Presenter</td><td><code>presenter</code></td><td>Graphics operator</td><td>Graphics and the ticker on the director's call; approving AI suggestions.</td></tr>
+      <tr><td class="k">Production crew</td><td>none</td><td>Director, stream engineer</td><td>The overlay in OBS or vMix; the lawn screens.</td></tr>
+      <tr><td class="k">Viewer</td><td>none</td><td>Colleagues on YouTube, at the lawn, on phones</td><td>Watching.</td></tr>
+      <tr><td class="k">External system</td><td>API key</td><td>Any program, for example a website</td><td>Reading scores; posting ticker messages.</td></tr>
+      <tr><td class="k">ACOS AI <span class="pill planned">1.1</span></td><td>API key</td><td>The AI add-on service</td><td>Suggesting commentary lines, match reports and win chances.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================== 3 overview diagram -->
+<section class="page">
+    <h2><span class="no">3</span>Use cases at a glance</h2>
+  <figure>
+    <svg viewBox="0 0 760 452" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="Actors and their use cases around ACOS">
+      <g stroke="#9fb3cf" stroke-width="1.4">
+        <line x1="210" y1="56" x2="280" y2="200"/><line x1="210" y1="166" x2="280" y2="214"/><line x1="210" y1="276" x2="280" y2="238"/><line x1="210" y1="386" x2="280" y2="252"/>
+        <line x1="550" y1="56" x2="480" y2="200"/><line x1="550" y1="166" x2="480" y2="214"/><line x1="550" y1="276" x2="480" y2="238"/><line x1="550" y1="386" x2="480" y2="252"/>
+      </g>
+      <rect x="280" y="170" width="200" height="112" rx="14" fill="#0B1E3F"/>
+      <text x="380" y="216" text-anchor="middle" fill="#fff" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="28">ACOS</text>
+      <text x="380" y="238" text-anchor="middle" fill="#c9d8ee" font-size="12">Abacus Cricket Overlay Service</text>
+      <text x="380" y="256" text-anchor="middle" fill="#8DC73F" font-size="11.5" font-weight="700">21 use cases</text>
+      <g font-size="11.5">
+        <!-- left actors -->
+        <g><rect x="10" y="8" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="28" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Admin</text>
+          <text x="22" y="46">UC-01 Sign in with a role</text><text x="22" y="62">UC-15 Manage API keys</text><text x="22" y="78">UC-16 Back up and restore</text><text x="22" y="94">UC-17 Deploy an update</text></g>
+        <g><rect x="10" y="118" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="138" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Editor</text>
+          <text x="22" y="156">UC-02 Teams and squads</text><text x="22" y="172">UC-03 Fixtures and rules</text><text x="22" y="188">UC-04 On-air design · UC-11 Knockouts</text><text x="22" y="204" fill="#0B4EA2">UC-20 Review match reports (1.1)</text></g>
+        <g><rect x="10" y="228" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="248" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Scorer</text>
+          <text x="22" y="266">UC-05 Start a match</text><text x="22" y="282">UC-06 Score a ball</text><text x="22" y="298">UC-07 Correct a mistake</text><text x="22" y="314">UC-08 Air delay · UC-11 Finish</text></g>
+        <g><rect x="10" y="338" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="358" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Presenter</text>
+          <text x="22" y="376">UC-09 Show graphics on cue</text><text x="22" y="392">UC-10 Run the ticker</text><text x="22" y="408" fill="#0B4EA2">UC-19 Approve AI lines (1.1)</text><text x="22" y="424" fill="#0B4EA2">UC-21 Win chances (1.1)</text></g>
+        <!-- right actors -->
+        <g><rect x="550" y="8" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="562" y="28" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Production crew</text>
+          <text x="562" y="46">UC-12 Overlay on the stream</text><text x="562" y="62">UC-13 Lawn screens</text></g>
+        <g><rect x="550" y="118" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="562" y="138" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Viewer</text>
+          <text x="562" y="156">Watches the stream (UC-12)</text><text x="562" y="172">UC-13 Scores on TVs and phones</text></g>
+        <g><rect x="550" y="228" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="562" y="248" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">External system</text>
+          <text x="562" y="266">UC-14 Read scores</text><text x="562" y="282">UC-15 Post ticker messages</text></g>
+        <g><rect x="550" y="338" width="200" height="98" rx="9" fill="#e8f0fb" stroke="#0B4EA2" stroke-dasharray="5 4"/><text x="562" y="358" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B4EA2">ACOS AI (1.1)</text>
+          <text x="562" y="376" fill="#0B4EA2">UC-18 Suggest commentary</text><text x="562" y="392" fill="#0B4EA2">UC-20 Write match reports</text><text x="562" y="408" fill="#0B4EA2">UC-21 Work out win chances</text></g>
+      </g>
+    </svg>
+  </figure>
+  <table>
+    <thead><tr><th>ID</th><th>Use case</th><th>Actor</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="id">UC-01</td><td>Sign in with a role</td><td>All staff</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-02</td><td>Set up teams and squads</td><td>Editor</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-03</td><td>Set up fixtures and rules</td><td>Editor</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-04</td><td>Prepare the on-air design</td><td>Editor</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-05</td><td>Start a match</td><td>Scorer</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-06</td><td>Score a ball</td><td>Scorer</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-07</td><td>Correct a mistake</td><td>Scorer</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-08</td><td>Control what goes on air</td><td>Scorer</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-09</td><td>Show graphics on cue</td><td>Presenter</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-10</td><td>Run the ticker</td><td>Presenter</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-11</td><td>Finish a match and fill the knockouts</td><td>Scorer, Editor</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-12</td><td>Put the overlay on the stream</td><td>Production crew</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-13</td><td>Show scores on TVs and phones</td><td>Production crew, Viewer</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-14</td><td>Read scores from another system</td><td>External system</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-15</td><td>Post ticker messages from another system</td><td>External system, Admin</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-16</td><td>Back up and restore</td><td>Admin</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-17</td><td>Deploy an update safely</td><td>Admin</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-22</td><td>Change my password</td><td>All staff</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-23</td><td>Reset a forgotten password</td><td>Admin</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-18</td><td>Suggest a commentary line</td><td>ACOS AI</td><td><span class="pill planned">Planned</span></td></tr>
+      <tr><td class="id">UC-19</td><td>Approve or discard an AI suggestion</td><td>Presenter</td><td><span class="pill planned">Planned</span></td></tr>
+      <tr><td class="id">UC-20</td><td>Write a match report</td><td>ACOS AI, Editor</td><td><span class="pill planned">Planned</span></td></tr>
+      <tr><td class="id">UC-21</td><td>Show win chances</td><td>ACOS AI, Presenter</td><td><span class="pill planned">Planned</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================================================================== 4 match day -->
+<section>
+    <h2><span class="no">4</span>The flow of a match day</h2>
+  <p>How the use cases follow each other on the day. Steps marked 1.1 arrive with the AI add-ons.</p>
+  <figure>
+    <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="Match day stages and their use cases">
+      <g font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="14" fill="#fff" text-anchor="middle">
+        <path d="M4 10h112l16 26-16 26H4z" fill="#0B1E3F"/><text x="64" y="41">BEFORE THE DAY</text>
+        <path d="M130 10h112l16 26-16 26H130l16-26z" fill="#0B4EA2"/><text x="194" y="41">MATCH START</text>
+        <path d="M256 10h112l16 26-16 26H256l16-26z" fill="#0B4EA2"/><text x="320" y="41">EVERY BALL</text>
+        <path d="M382 10h112l16 26-16 26H382l16-26z" fill="#0B4EA2"/><text x="446" y="41">DURING PLAY</text>
+        <path d="M508 10h112l16 26-16 26H508l16-26z" fill="#4DB848"/><text x="572" y="41">BREAK · RESULT</text>
+        <path d="M634 10h122v52H634l16-26z" fill="#8DC73F"/><text x="700" y="41" fill="#14250a">ALL DAY</text>
+      </g>
+      <g font-size="11.5" fill="#0f1b2d">
+        <text x="10" y="86">UC-01 Sign in</text><text x="10" y="102">UC-02 Teams</text><text x="10" y="118">UC-03 Fixtures</text><text x="10" y="134">UC-04 Design</text><text x="10" y="150">UC-15 API keys</text><text x="10" y="166">UC-16 Backup</text><text x="10" y="182">UC-17 Deploy</text>
+        <text x="148" y="86">UC-05 Toss, openers,</text><text x="148" y="102">bowler</text><text x="148" y="118">UC-09 Intro card</text>
+        <text x="274" y="86">UC-06 Score a ball</text><text x="274" y="102">UC-07 Correct</text><text x="274" y="118">UC-08 Delay or hold</text><text x="274" y="134" fill="#0B4EA2">UC-18 AI line (1.1)</text><text x="274" y="150" fill="#0B4EA2">UC-19 Approve (1.1)</text>
+        <text x="400" y="86">UC-09 Lower thirds,</text><text x="400" y="102">cards</text><text x="400" y="118">UC-10 Ticker</text><text x="400" y="134" fill="#0B4EA2">UC-21 Win chances</text><text x="400" y="150" fill="#0B4EA2">(1.1)</text>
+        <text x="526" y="86">UC-11 Result, table,</text><text x="526" y="102">knockouts</text><text x="526" y="118">UC-09 Result card</text><text x="526" y="134" fill="#0B4EA2">UC-20 Report (1.1)</text>
+        <text x="652" y="86">UC-12 Stream</text><text x="652" y="102">UC-13 Screens</text><text x="652" y="118">UC-14 Read scores</text><text x="652" y="134">UC-16 Auto backups</text>
+      </g>
+    </svg>
+  </figure>
+  <div class="note"><b>The rule behind every flow:</b> a change goes in through a signed-in screen (or an API key for the ticker), ACOS checks it, stores it, and after the air delay everything public updates together: overlay, screens, API and live stream. Nothing public can change anything.</div>
+
+  <!-- ================================================================== 5 core use cases -->
+  <h2 style="margin-top:12px"><span class="no">5</span>ACOS 1.0 use cases</h2>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-01</span><h3>Sign in with a role</h3><span class="pill actor">All staff</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Open the screens for my job, and only those.</dd><dt>Before</dt><dd>The admin has created the role passwords (UC-17 set-up) and given each person theirs.</dd><dt>Result</dt><dd>Signed in; every change is checked against the role.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-23</span><span class="chip">NFR-05</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Open the ACOS address on a tablet or laptop.</li><li>Enter the role's username (<code>admin</code>, <code>scorer</code>, <code>presenter</code> or <code>editor</code>) and password.</li><li>ACOS opens the dashboard; the person uses the tabs for their role.</li></ol>
+      <h4>Other paths</h4><ul><li>Wrong password: ACOS stays on the sign-in page.</li><li>Opening another role's screen: it's covered with "This screen isn't for your role", with a Sign out button.</li><li>Lost password: the admin resets it for that role only (UC-23); the others keep theirs.</li><li>Signed in with a one-time password: every screen asks for a new password first (UC-23).</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-02</span><h3>Set up teams and squads</h3><span class="pill actor">Editor</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Every team ready with name, code, colours, logo and squad.</dd><dt>Before</dt><dd>Signed in as Editor; logos and photos uploaded in the Assets tab.</dd><dt>Result</dt><dd>Teams appear in fixtures, graphics, screens and the API.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-01</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Open Teams and players and pick a team.</li><li>Enter the name, a 2–5 letter code for the scorebug, three colours and the logo.</li><li>Paste the squad (one player per line, for example "Bilal Ahmed (c), bat, 7") or add players one by one, with photo, role, captain and keeper.</li><li>Save. ACOS checks the details and stores them.</li></ol>
+      <h4>Other paths</h4><ul><li>Code already used by another team, or missing name: refused with a plain message.</li><li>Removing a player who has already played: they are kept as inactive so old scorecards keep their names.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+    <div class="uc">
+    <div class="bar"><span class="id">UC-03</span><h3>Set up fixtures and rules</h3><span class="pill actor">Editor</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>The day's matches in order, each with its rules.</dd><dt>Before</dt><dd>Teams exist (UC-02). ACOS starts with the ASL 2027 schedule: 12 group matches, 2 semi-finals, the final.</dd><dt>Result</dt><dd>Fixtures show on the screens, cards and API.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-02</span><span class="chip">FR-04</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Open Matches and pick a match.</li><li>Set the teams, start time and (optionally) the playing XI for each side.</li><li>Check the rules: overs, players per side, wide and no-ball runs, free hit, bowler limit, last man stands, super over.</li><li>Set the points for a win, tie and no result in the Points table tab (2, 1, 1 by default).</li></ol>
+      <h4>Other paths</h4><ul><li>Changing teams or the toss after scoring has started: refused; the match must be reset first.</li><li>A rule change that doesn't fit balls already scored: refused with the reason.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-04</span><h3>Prepare the on-air design</h3><span class="pill actor">Editor</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>The graphics look right for ASL 2027 before anyone sees them.</dd><dt>Before</dt><dd>Signed in as Editor.</dd><dt>Result</dt><dd>The approved look is on air; it can be saved and reused.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-18</span><span class="chip">FR-12</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Open Design studio. Changes are made on a draft, with a live preview.</li><li>Choose the scorebug style (strip, corner or ribbon), position, size, colours, fonts, motion, flash wording and brand mark.</li><li>Preview each graphic with sample data.</li><li>Press Apply to air. Every overlay switches to the new look together.</li><li>Save the design by name; export it as a file if needed.</li></ol>
+      <h4>Other paths</h4><ul><li>"Start again from what's on air" discards the draft.</li><li>Live editing (every change goes straight to air) is available but off by default.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-05</span><h3>Start a match</h3><span class="pill actor">Scorer</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>The match is live and ready for the first ball.</dd><dt>Before</dt><dd>Signed in as Scorer; both teams set for the match (UC-03).</dd><dt>Result</dt><dd>Scorebug, screens and API show the match; the scorer is asked for the first ball.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-06</span><span class="chip">FR-02</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>On the Scorer screen, move to the next match (or the editor sets it live in Matches).</li><li>Record the toss: who won, bat or bowl.</li><li>Pick the two opening batters and the opening bowler from numbered lists.</li><li>The presenter can now show the match intro card (UC-09).</li></ol>
+      <h4>Other paths</h4><ul><li>Teams not yet known (knockouts): the match shows "Teams to be decided" until filled (UC-11).</li><li>Toss entered wrongly: change it before the first ball.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+    <div class="uc">
+    <div class="bar"><span class="id">UC-06</span><h3>Score a ball</h3><span class="pill actor">Scorer</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>The ball is recorded correctly and shown everywhere.</dd><dt>Before</dt><dd>Match started (UC-05); a bowler is set.</dd><dt>Result</dt><dd>Score, figures, tables and statistics updated; after the air delay the overlay, screens and API update together; flashes play once.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-05</span><span class="chip">FR-06</span><span class="chip">FR-07</span><span class="chip">FR-09</span><span class="chip">FR-13</span><span class="chip">NFR-01</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Press one key for what happened: <code>0</code>–<code>7</code> for runs; <code>W</code>, <code>N</code>, <code>B</code>, <code>L</code> then runs for wide, no-ball, byes, leg-byes; <code>X</code> for a wicket.</li><li>ACOS checks the entry against the Laws and the match rules, then stores it.</li><li>For a wicket, the scorer picks how out, which batter, and the fielder, then the next batter.</li><li>At the end of an over, ACOS asks for the next bowler, offering only bowlers allowed to bowl.</li><li>After the air delay (1.5 s), viewers see the new score; a four, six, wicket or milestone flashes once.</li></ol>
+      <h4>Other paths</h4><ul><li>Impossible entry (for example "bowled" off a wide, or a bowler's second over in a row): refused with a plain message.</li><li>Key pressed twice by accident: the second press is ignored.</li><li>Another device already scored this ball: refused with "the score changed on another device"; the scorer checks the ball log.</li><li>Last ball of the innings: ACOS closes the innings and sets the target.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-07</span><h3>Correct a mistake</h3><span class="pill actor">Scorer</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Fix a wrong entry, now or several overs later.</dd><dt>Before</dt><dd>The match has entries.</dd><dt>Result</dt><dd>Everything after the fix recalculates: strike, figures, rates, tables, result.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-08</span><span class="chip">NFR-02</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Just entered: press <code>U</code> (or <code>Ctrl</code>+<code>Z</code>) to undo. Within the air delay, viewers never see it.</li><li>Earlier: open the ball log, then Edit, Insert (+) or Delete (×) the entry.</li><li>ACOS replays the whole match with the fix and checks it still follows the Laws.</li></ol>
+      <h4>Other paths</h4><ul><li>The fix would make a later ball impossible: refused, showing which entry conflicts.</li><li>A correction after air: the live event stream announces a correction, so other systems re-read the match.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-08</span><h3>Control what goes on air</h3><span class="pill actor">Scorer</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Keep doubtful moments off air until they're settled.</dd><dt>Before</dt><dd>Signed in as Scorer.</dd><dt>Result</dt><dd>Viewers only see settled scores.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-11</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Set the air delay (0, 1, 1.5, 2, 3 or 5 seconds; 1.5 s by default).</li><li>During a review or a doubtful call, press Hold air: viewers keep seeing the last settled score while the scorer carries on.</li><li>Release Hold (or press Send now) to show the latest score at once.</li></ol>
+      <h4>Other paths</h4><ul><li>Hold left on by mistake: the scorer screen shows it clearly; releasing it catches viewers up at once.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+    <div class="uc">
+    <div class="bar"><span class="id">UC-09</span><h3>Show graphics on cue</h3><span class="pill actor">Presenter</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Put the right graphic on air when the director calls it.</dd><dt>Before</dt><dd>Signed in as Presenter; the match is live.</dd><dt>Result</dt><dd>The graphic shows on every overlay copy at once, and goes off on time.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-14</span><span class="chip">FR-15</span><span class="chip">FR-16</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>The On air screen shows a live monitor of exactly what the overlay shows.</li><li>Press a lower third (keys <code>1</code>–<code>6</code>: striker, non-striker, bowler, partnership, chase, toss), a chosen player or a custom message.</li><li>Or press a full-screen card (for example <code>I</code> intro, <code>B</code> batting card, <code>P</code> points table, <code>R</code> result with player of the match).</li><li>It comes off by itself after the set time, or when pressed again.</li></ol>
+      <h4>Other paths</h4><ul><li>Anything wrong on air: <code>Esc</code> takes all graphics off at once.</li><li>Scorebug, brand mark and flashes can each be switched off (for example during speeches).</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-10</span><h3>Run the ticker</h3><span class="pill actor">Presenter</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Keep useful messages crawling along the bottom of the stream.</dd><dt>Before</dt><dd>Signed in as Presenter; messages approved by Comms.</dd><dt>Result</dt><dd>Messages play in order; every overlay copy shows the same message at the same time.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-17</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Type a message and choose <b>Repeat</b> (comes round again until removed) or <b>Once</b>.</li><li>Press Add; it joins the queue. Press <code>T</code> to switch the ticker on.</li><li>Use Next to play a message straight after the current one; × to remove it.</li><li>Save messages used often; click a saved one to add it again.</li></ol>
+      <h4>Other paths</h4><ul><li>Queue empty: the ticker slides away after the last message.</li><li>Messages from other systems appear in the same queue, marked with where they came from (for example "API · ai-commentary").</li><li>Ticker off: it disappears at once; the queue is kept.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-11</span><h3>Finish a match and fill the knockouts</h3><span class="pill actor">Scorer, Editor</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>A correct result, table and next fixtures.</dd><dt>Before</dt><dd>The second innings is under way.</dd><dt>Result</dt><dd>Result shown; points table and leaders updated; semi-finals and final filled when their groups are complete.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-03</span><span class="chip">FR-04</span><span class="chip">FR-10</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>The last ball (target reached, all out or overs done) ends the match; ACOS works out the result.</li><li>The presenter shows the result card with the player of the match.</li><li>The points table and net run rate update by themselves.</li><li>After the last group match, the editor presses "Fill knockouts from the table": A1st v B2nd, B1st v A2nd, then the final.</li></ol>
+      <h4>Other paths</h4><ul><li>A tie: a super over is played (or, in the group stage, the tie can be accepted as final).</li><li>No result or result by decision: the scorer records it with a short text.</li><li>A group not yet complete: its knockout places stay empty.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+    <div class="uc">
+    <div class="bar"><span class="id">UC-12</span><h3>Put the overlay on the stream</h3><span class="pill actor">Production crew</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>The ACOS graphics on top of the camera picture on YouTube.</dd><dt>Before</dt><dd>ACOS running; OBS (or vMix) set up for 1920 × 1080.</dd><dt>Result</dt><dd>Viewers see the graphics; they update by themselves.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-19</span><span class="chip">NFR-07</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Copy the overlay address from Backup and settings: <code>…/asl-cricket/graphics/overlay.html</code>. No sign-in is needed.</li><li>In OBS, add a Browser source with it, 1920 × 1080, above the camera.</li><li>Do the same on the backup laptop; both show the same graphics at the same time.</li></ol>
+      <h4>Other paths</h4><ul><li>Separate layers: add <code>?layers=scorebug,flash</code> or <code>?layers=cards,ticker,brand</code> to place them separately.</li><li>Overlay blank: check ACOS is running and the address is right; refresh the source.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-13</span><h3>Show scores on TVs and phones</h3><span class="pill actor">Production crew, Viewer</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Scores without the video, wherever people are.</dd><dt>Before</dt><dd>The TV or phone can reach ACOS.</dd><dt>Result</dt><dd>The screen updates by itself, a moment after the stream graphics.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-20</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Open <code>…/asl-cricket/screens/</code> and pick a screen: live score, scorecard, points table, fixtures and results, or leaders.</li><li>For lawn TVs, use the rotating screen, which takes turns showing the others: <code>…/screens/rotate?show=score,table,fixtures,leaders&amp;kiosk=1</code>.</li></ol>
+      <h4>Other paths</h4><ul><li>Connection drops: the screen shows "Reconnecting…" and catches up when it's back.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-14</span><h3>Read scores from another system</h3><span class="pill actor">External system</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Use ACOS's scores elsewhere, for example on a website or in vMix.</dd><dt>Before</dt><dd>The system can reach ACOS.</dd><dt>Result</dt><dd>The system has the same scores viewers see, ball by ball.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-21</span><span class="chip">IR-02</span><span class="chip">IR-05</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Read the live score, matches, scorecards, ball by ball, teams, tables or leaders from the API (<code>…/asl-cricket/api/v1</code>); no key is needed.</li><li>Or listen to the live event stream to be told of each ball, status change and correction as it goes on air.</li></ol>
+      <h4>Other paths</h4><ul><li>A correction event: re-read that match.</li><li>Connection lost: reconnect; missed events are sent again.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-15</span><h3>Post ticker messages from another system</h3><span class="pill actor">External system, Admin</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Another system adds lines to the ticker without using the dashboard.</dd><dt>Before</dt><dd>The admin has created an API key for that system in Backup and settings (shown once).</dd><dt>Result</dt><dd>The message joins the ticker queue, marked with the key's name.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-22</span><span class="chip">FR-24</span><span class="chip">IR-03</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>The system sends the message with its key: text, Once or Repeat, optionally "play next" and an expiry.</li><li>ACOS checks the key and the message, and adds it to the queue.</li><li>The presenter sees it in the On air panel and can remove it at any time.</li></ol>
+      <h4>Other paths</h4><ul><li>No key, or a revoked key: refused.</li><li>Too long, empty, too many in a minute, or queue full: refused with the reason.</li><li>A system can remove only its own messages.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+    <div class="uc">
+    <div class="bar"><span class="id">UC-16</span><h3>Back up and restore</h3><span class="pill actor">Admin</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Never lose a score.</dd><dt>Before</dt><dd>Signed in as Admin.</dd><dt>Result</dt><dd>A copy of everything is safe; after a failure, ACOS is back as it was.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-25</span><span class="chip">NFR-03</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>ACOS saves a backup by itself every 2 minutes while scoring, and at every innings break and result.</li><li>Before the event and at breaks, the admin also presses "Download a backup".</li><li>To restore: Backup and settings → Restore from a backup → choose the file → confirm.</li></ol>
+      <h4>Other paths</h4><ul><li>A damaged or wrong file: refused; nothing is changed.</li><li>Moving to another PC: install ACOS there and restore the latest backup.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-17</span><h3>Deploy an update safely</h3><span class="pill actor">Admin</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Install or update ACOS without breaking anything or losing data.</dd><dt>Before</dt><dd>Docker on the server; the change approved (BRD section 14).</dd><dt>Result</dt><dd>The new version runs; scores, passwords and uploads are kept.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-26</span><span class="chip">NFR-08</span><span class="chip">NFR-03</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>The change is pushed to GitHub. GitHub Actions runs all automated checks and builds the new version only if they pass.</li><li>First install only: the admin runs setup once, which prints one password per role, shown once.</li><li>The admin takes a backup (UC-16), then the new version is deployed, by GitHub if a server is set up or with one command on the server.</li><li>The admin checks the dashboard, overlay and screens.</li></ol>
+      <h4>Other paths</h4><ul><li>A check fails: nothing is published; the running version stays.</li><li>A problem after deploying: return to the previous version, which is kept by its commit number.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-22</span><h3>Change my password</h3><span class="pill actor">All staff</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Keep my sign-in to myself, and change it whenever I want.</dd><dt>Before</dt><dd>Signed in with my role.</dd><dt>Result</dt><dd>The new password works at once; my account is signed out on every other device.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-27</span><span class="chip">P10</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>I open the <b>Your account</b> tab.</li><li>I type my current password, then the new one twice.</li><li>ACOS checks the current password and the rules: at least 12 characters, different from the current one, without the username.</li><li>ACOS saves it, never as text, and signs my account out everywhere else. This device stays signed in. No restart is needed.</li></ol>
+      <h4>Other paths</h4><ul><li>Wrong current password: refused; nothing changes.</li><li>The new password breaks a rule: refused, with the reason.</li><li>Sign-in is off (local testing): the tab says there are no passwords to change.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-23</span><h3>Reset a forgotten password</h3><span class="pill actor">Admin</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Get someone back in when they forget their password, or lock out someone who has left.</dd><dt>Before</dt><dd>Signed in as Admin.</dd><dt>Result</dt><dd>The old password no longer works; the person signs in with a one-time password and chooses their own.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-28</span><span class="chip">P10</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>In <b>Your account → All accounts</b>, the admin presses <b>Reset password</b> next to the account and confirms.</li><li>The old password stops working and the account is signed out everywhere.</li><li>ACOS shows a one-time password once, for example OTP-7KQM-2XRP-9DHT. It is valid for one sign-in within 24 hours.</li><li>The admin gives it to the person, in person or by phone.</li><li>The person signs in with it. Every screen asks for a new password, and nothing else works until it is chosen (UC-22 rules).</li><li>The list shows the account as Active again. The reset, the sign-in and the change are recorded, never the passwords.</li></ol>
+      <h4>Other paths</h4><ul><li>The one-time password is older than 24 hours, or already used: refused; the admin resets again.</li><li>The admin's own password: not reset here; the admin changes it (UC-22), or runs <code>npm run setup -- --reset admin</code> on the server if it is lost.</li><li>A Scorer, Presenter or Editor tries to reset: refused.</li></ul></div>
+    </div>
+  </div>
+
+</section>
+
+<section class="page">
+    <!-- ================================================================== 6 AI use cases -->
+  <h2><span class="no">6</span>ACOS 1.1 use cases: AI add-ons <span class="pill planned">Planned</span></h2>
+  <p>The AI add-ons run as a separate service, ACOS AI. It reads the live event stream and suggests ticker lines. A person approves what goes on air. If ACOS AI stops, ACOS carries on unchanged.</p>
+  <figure>
+    <svg viewBox="0 0 760 372" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="How an AI commentary line reaches air">
+      <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0B1E3F"/></marker></defs>
+      <g font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="13.5" text-anchor="middle">
+        <rect x="14" y="8" width="112" height="32" rx="7" fill="#f2f6fb" stroke="#b8c6da"/><text x="70" y="29" fill="#0B1E3F">SCORER</text>
+        <rect x="144" y="8" width="112" height="32" rx="7" fill="#0B1E3F"/><text x="200" y="29" fill="#fff">ACOS</text>
+        <rect x="274" y="8" width="112" height="32" rx="7" fill="#e8f0fb" stroke="#0B4EA2"/><text x="330" y="29" fill="#0B4EA2">ACOS AI</text>
+        <rect x="404" y="8" width="112" height="32" rx="7" fill="#f2f6fb" stroke="#b8c6da"/><text x="460" y="29" fill="#0B1E3F">CLAUDE API</text>
+        <rect x="534" y="8" width="112" height="32" rx="7" fill="#f2f6fb" stroke="#b8c6da"/><text x="590" y="29" fill="#0B1E3F">PRESENTER</text>
+        <rect x="664" y="8" width="90" height="32" rx="7" fill="#eaf6d9" stroke="#8DC73F"/><text x="709" y="29" fill="#14250a">OVERLAY</text>
+      </g>
+      <g stroke="#c4d0e0" stroke-dasharray="4 4"><line x1="70" y1="40" x2="70" y2="364"/><line x1="200" y1="40" x2="200" y2="364"/><line x1="330" y1="40" x2="330" y2="364"/><line x1="460" y1="40" x2="460" y2="364"/><line x1="590" y1="40" x2="590" y2="364"/><line x1="709" y1="40" x2="709" y2="364"/></g>
+      <g stroke="#0B1E3F" stroke-width="1.5" marker-end="url(#m)">
+        <line x1="70" y1="66" x2="198" y2="66"/>
+        <line x1="200" y1="126" x2="328" y2="126"/>
+        <line x1="330" y1="156" x2="458" y2="156"/>
+        <line x1="460" y1="186" x2="332" y2="186"/>
+        <line x1="330" y1="246" x2="202" y2="246"/>
+        <line x1="200" y1="276" x2="588" y2="276"/>
+        <line x1="590" y1="306" x2="202" y2="306"/>
+        <line x1="200" y1="342" x2="707" y2="342"/>
+      </g>
+      <g font-size="11.5" fill="#0f1b2d">
+        <text x="76" y="60">1 · scores a six</text>
+        <rect x="150" y="80" width="100" height="26" rx="5" fill="#fff7e8" stroke="#f5a524"/><text x="200" y="97" text-anchor="middle" font-size="11">2 · air delay 1.5 s</text>
+        <text x="206" y="120">3 · ball event: the facts</text>
+        <text x="336" y="150">4 · facts + house rules</text>
+        <text x="336" y="180">5 · one short line</text>
+        <rect x="270" y="200" width="120" height="26" rx="5" fill="#fff7e8" stroke="#f5a524"/><text x="330" y="217" text-anchor="middle" font-size="11">6 · checks numbers, rules</text>
+        <text x="206" y="240">7 · suggestion (expires in 60 s)</text>
+        <text x="300" y="270">8 · shown under "Suggested" in On air</text>
+        <text x="300" y="300">9 · Approve (or Edit, or Discard)</text>
+        <text x="300" y="336">10 · the line crawls on the ticker</text>
+      </g>
+    </svg>
+    <figcaption>One AI commentary line from ball to air. Steps 3 to 7 take a few seconds. Nothing reaches viewers without step 9, unless Auto-send has been switched on for that key.</figcaption>
+  </figure>
+
+  <div class="uc planned">
+    <div class="bar"><span class="id">UC-18</span><h3>Suggest a commentary line</h3><span class="pill actor">ACOS AI</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>A short, lively line for the moments that matter.</dd><dt>Before</dt><dd>ACOS AI is running with its own API key; commentary is switched on.</dd><dt>Result</dt><dd>A suggestion waits for the presenter, or nothing is sent if the moment doesn't merit a line.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">AI-1.1–1.6</span><span class="chip">AI-5</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>ACOS AI hears a ball on the live event stream, after the air delay.</li><li>It decides whether the ball deserves a line: four, six, wicket, milestone, end of over, or a tight chase. At most two lines per over, plus wickets.</li><li>It sends the facts and the house rules to Claude and gets back one sentence (at most 120 characters).</li><li>It checks the line: numbers match the facts; no prize values, personal details or criticism.</li><li>It sends the line to ACOS as a suggestion, to play once, expiring in 60 s ("play next" for wickets and sixes).</li></ol>
+      <h4>Other paths</h4><ul><li>The scorer corrects that over: ACOS AI withdraws its suggestions for it.</li><li>The AI is slow, down or over the daily spending cap: nothing is sent; ACOS is unaffected.</li><li>The line fails its check: it is dropped and logged.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+    <div class="uc planned">
+    <div class="bar"><span class="id">UC-19</span><h3>Approve or discard an AI suggestion</h3><span class="pill actor">Presenter</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Only lines the presenter is happy with go on air.</dd><dt>Before</dt><dd>Signed in as Presenter (or Admin); a suggestion is waiting.</dd><dt>Result</dt><dd>The line joins the ticker queue, or is gone. ACOS records who decided.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">AI-2.1–2.6</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>The suggestion appears under "Suggested" in the On air panel, with its source and time left.</li><li>The presenter presses <b>Approve</b>, <b>Edit</b> (then approve), or <b>Discard</b>.</li><li>An approved line joins the ticker queue and plays once.</li></ol>
+      <h4>Other paths</h4><ul><li>No decision before it expires: it disappears.</li><li>Auto-send switched on for that key: suggestions join the queue directly; the presenter can still remove them.</li><li>Scorer or Editor try to approve: refused (not their role).</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc planned">
+    <div class="bar"><span class="id">UC-20</span><h3>Write a match report</h3><span class="pill actor">ACOS AI, Editor</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>A quick, accurate report for the stream and for colleagues.</dd><dt>Before</dt><dd>Reports switched on; a Comms destination set (Teams channel or email).</dd><dt>Result</dt><dd>A suggested headline for the ticker and a draft report for Comms, within two minutes.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">AI-3.1–3.4</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>The live event stream announces an innings break or a result.</li><li>ACOS AI reads the full scorecard from the API.</li><li>Claude writes a headline and a 3–4 sentence report from it.</li><li>ACOS AI checks that every number appears in the scorecard.</li><li>The headline goes to the ticker as a suggestion (UC-19); the report goes to Comms as a draft.</li><li>The editor (Comms) reviews, edits if needed, and publishes.</li></ol>
+      <h4>Other paths</h4><ul><li>The number check fails: the report is not sent; it is logged for the admin.</li><li>A late correction to the match: a new report is drafted and marked "updated".</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc planned">
+    <div class="bar"><span class="id">UC-21</span><h3>Show win chances</h3><span class="pill actor">ACOS AI, Presenter</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Give viewers a sense of how the chase is going.</dd><dt>Before</dt><dd>Win chances switched on; a chase under way, past its first over.</dd><dt>Result</dt><dd>A labelled estimate suggested for the ticker at the right moments.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">AI-4.1–4.4</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>At the start of each over and after each wicket, ACOS AI calculates the chasing side's chance from runs needed, balls left and wickets in hand, refined by the day's results. It is a formula, not an AI guess.</li><li>It rounds the result to the nearest 5% and labels it an estimate.</li><li>Claude writes one sentence around the number, for example "Finance need 14 from 6. Win chance (estimate): 35%".</li><li>The line goes to the presenter as a suggestion (UC-19).</li></ol>
+      <h4>Other paths</h4><ul><li>First innings: a projected score range is offered instead.</li><li>First over of a chase: nothing is offered (too early to be meaningful).</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================== 7 traceability -->
+<section>
+    <h2><span class="no">7</span>Traceability</h2>
+  <p>Every business requirement in the BRD is covered by at least one use case. A change to a use case must check the requirements listed against it, and the reverse.</p>
+  <table>
+    <thead><tr><th>Business requirement</th><th>Use cases</th><th>Acceptance test (BRD §13)</th></tr></thead>
+    <tbody>
+      <tr><td class="k">BR-01 Live branded scoreboard</td><td>UC-04, UC-06, UC-12</td><td>AC-01, AC-05</td></tr>
+      <tr><td class="k">BR-02 Fast, checked scoring</td><td>UC-05, UC-06, UC-07</td><td>AC-01, AC-02</td></tr>
+      <tr><td class="k">BR-03 Mistakes kept off air</td><td>UC-07, UC-08</td><td>AC-03</td></tr>
+      <tr><td class="k">BR-04 Graphics and ticker on cue</td><td>UC-09, UC-10</td><td>AC-01, AC-05</td></tr>
+      <tr><td class="k">BR-05 Tables and statistics</td><td>UC-03, UC-11</td><td>AC-01</td></tr>
+      <tr><td class="k">BR-06 Scores on TVs and phones</td><td>UC-13</td><td>AC-05</td></tr>
+      <tr><td class="k">BR-07 Sign-in by role</td><td>UC-01, UC-19, UC-22, UC-23</td><td>AC-04, AC-14</td></tr>
+      <tr><td class="k">BR-08 Controlled access for other systems</td><td>UC-14, UC-15</td><td>AC-05, AC-12</td></tr>
+      <tr><td class="k">BR-09 No lost scores</td><td>UC-16</td><td>AC-06</td></tr>
+      <tr><td class="k">BR-10 Reliable install and update</td><td>UC-17</td><td>AC-07</td></tr>
+      <tr><td class="k">BR-11 AI add-ons under control</td><td>UC-18, UC-19, UC-20, UC-21</td><td>AC-08 – AC-13</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Protected flows</h3>
+  <p>These flows must keep working exactly as described after any change (BRD §14, protected behaviours P1–P10):</p>
+  <div class="chips"><span class="chip">UC-01 Sign in with a role</span><span class="chip">UC-06 Score a ball</span><span class="chip">UC-07 Correct a mistake</span><span class="chip">UC-08 Control what goes on air</span><span class="chip">UC-09 Show graphics on cue</span><span class="chip">UC-12 Put the overlay on the stream</span><span class="chip">UC-13 Show scores on TVs and phones</span><span class="chip">UC-14 Read scores from another system</span><span class="chip">UC-16 Back up and restore</span><span class="chip">UC-22 Change my password</span><span class="chip">UC-23 Reset a forgotten password</span></div>
+  <p class="footer-note">ACOS Use Case Document v1.1 · prepared by DTS for ASL 2027 · companion to the ACOS Business Requirements Document v1.1.</p>
+</section>
+
+</div>
+</body>
+</html>

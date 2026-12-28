@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account</title>
+<link rel="stylesheet" href="css/panel.css">
+<style>
+  .wrap { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; } }
+  .wrap.single { grid-template-columns: minmax(300px, 440px); justify-content: center; }
+  .card + .card { margin-top: 0; }
+  .card h2 { margin: 0 0 4px; }
+  #changeForm input { width: 100%; }
+  #users td { vertical-align: middle; }
+  #users code { font-size: 14px; }
+  #users .pill, #users button, #users td:first-child, #users td:last-child { white-space: nowrap; }
+  #users .until { font-size: 12px; margin-top: 3px; }
+  .otp { display: block; font: 700 26px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .06em; text-align: center; padding: 14px; margin: 12px 0; background: #0b1220; border: 1px solid var(--line); border-radius: 8px; user-select: all; }
+  #history { list-style: none; padding: 0; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  #history li { padding: 5px 0; border-bottom: 1px solid var(--line); }
+  #history li:last-child { border-bottom: 0; }
+  .note { font-size: 13px; }
+</style>
+</head>
+<body data-panel="account">
+  <div class="wrap">
+    <div class="card" id="mine" hidden>
+      <h2>My password</h2>
+      <p class="muted" id="who"></p>
+      <form id="changeForm" class="col" autocomplete="on">
+        <input type="text" id="username" autocomplete="username" hidden>
+        <label>Current password <input type="password" id="cur" autocomplete="current-password" required></label>
+        <label>New password <input type="password" id="nw" autocomplete="new-password" required maxlength="128"></label>
+        <label>Type the new password again <input type="password" id="nw2" autocomplete="new-password" required></label>
+        <p class="muted note" id="rule"></p>
+        <p class="form-error" id="err" role="alert"></p>
+        <button class="primary" id="changeBtn" type="submit">Change my password</button>
+      </form>
+      <p class="muted note" style="margin-top:12px">Anyone else signed in with this account (another tablet or browser) is signed out when you change it.</p>
+    </div>
+
+    <div class="card" id="all" hidden>
+      <h2>All accounts</h2>
+      <p class="muted note">Reset a password when someone forgets it, or when someone who knew it leaves the crew. Their current password stops working at once and they're signed out. You get a one-time password to give them; they choose their own when they sign in.</p>
+      <table id="users"></table>
+      <h3 style="margin-top:16px">Recent changes</h3>
+      <ul id="history"></ul>
+    </div>
+
+    <div class="card" id="off" hidden style="grid-column:1/-1;max-width:640px"></div>
+  </div>
+  <dialog id="dlg"></dialog>
+  <script src="js/common.js"></script>
+  <script>
+    "use strict";
+    const when = (iso) => (iso ? new Date(iso).toLocaleString([], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+    const dlg = $("#dlg");
+    let me = null;
+
+    ME.then((m) => {
+      me = m;
+      if (!me) return;
+      if (!me.login) {
+        fill($("#off"), h("h2", {}, "Sign-in is off"),
+          h("p", { class: "muted" }, "This computer runs without sign-in (local testing), so there are no passwords to change. To turn sign-in on, run ", h("code", {}, "npm run setup"), " and restart the app."));
+        $("#off").hidden = false;
+        return;
+      }
+      if (!me.signedIn) return; // common.js shows "You're signed out"
+      if (!me.account.available) {
+        fill($("#off"), h("h2", {}, "Password changes are off on this server"),
+          h("p", { class: "muted" }, "The app couldn't take over the sign-in check (see the server log). Reset passwords with ", h("code", {}, "npm run setup -- --reset <role>"), " and restart the app."));
+        $("#off").hidden = false;
+        return;
+      }
+      fill($("#who"), "Signed in as ", h("b", {}, me.user), ` (${me.label}).`);
+      $("#username").value = me.user;
+      $("#rule").textContent = `At least ${me.account.minLength} characters. A short sentence is easy to remember and hard to guess.`;
+      $("#mine").hidden = false;
+      if (me.account.canManage) {
+        $("#all").hidden = false;
+        loadUsers();
+      } else $(".wrap").classList.add("single");
+    });
+
+    // ---------------------------------------------------------------- my password
+    $("#changeForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const err = $("#err");
+      err.textContent = "";
+      if ($("#nw").value !== $("#nw2").value) { err.textContent = "The two new passwords don't match."; return; }
+      $("#changeBtn").disabled = true;
+      try {
+        const r = await account("password", { current: $("#cur").value, next: $("#nw").value });
+        $("#changeForm").reset();
+        $("#username").value = me.user;
+        toast(r.signedOut ? `Password changed. ${r.signedOut} other sign-in${r.signedOut === 1 ? " was" : "s were"} signed out.` : "Password changed.", "ok");
+        if (me.account.canManage) loadUsers();
+      } catch (ex) {
+        err.textContent = ex.message;
+      } finally {
+        $("#changeBtn").disabled = false;
+      }
+    });
+
+    // ---------------------------------------------------------------- all accounts (admin)
+    function statusOf(u) {
+      if (u.mustChange) return h("span", { class: "pill warn" }, "Choosing a new password");
+      if (u.otpPending && u.otpExpired) return h("span", { class: "pill" }, "One-time password expired: reset again");
+      if (u.otpPending) return [h("span", { class: "pill warn" }, "One-time password issued"), h("div", { class: "muted until" }, `Valid until ${when(u.otpExpiresAt)}`)];
+      return h("span", { class: "pill ok" }, "Active");
+    }
+    const EVENTS = {
+      changed: (e) => `${e.user} changed their password`,
+      reset: (e) => `${e.by} reset ${e.user}'s password`,
+      "otp-used": (e) => `${e.user} signed in with the one-time password`,
+      "setup-reset": (e) => `${e.user}'s password was set with npm run setup`,
+      setup: () => "Every password was set with npm run setup",
+    };
+
+    async function loadUsers() {
+      let data;
+      try {
+        data = await account("users");
+      } catch (ex) {
+        fill($("#users"), h("tr", {}, h("td", {}, ex.message)));
+        return;
+      }
+      fill($("#users"),
+        h("tr", {}, h("th", {}, "Username"), h("th", {}, "Role"), h("th", {}, "Status"), h("th", {}, "Last change"), h("th", {}, "")),
+        data.users.map((u) => h("tr", {},
+          h("td", {}, h("code", {}, u.username)),
+          h("td", {}, u.legacy ? `${u.label} (old shared account)` : u.label),
+          h("td", {}, statusOf(u)),
+          h("td", { class: "muted" }, u.changedAt ? `${when(u.changedAt)} by ${u.changedBy}` : "Set up with npm run setup"),
+          h("td", { style: { textAlign: "right" } }, u.username === data.you
+            ? h("span", { class: "muted note" }, "You: use My password")
+            : h("button", { class: "small", onclick: () => confirmReset(u.username, data.hours) }, "Reset password")))));
+      fill($("#history"), data.history.length
+        ? data.history.map((e) => h("li", {}, `${when(e.at)} · ${(EVENTS[e.event] || (() => e.event))(e)}`))
+        : h("li", {}, "No changes yet."));
+    }
+
+    function confirmReset(username, hours) {
+      fill(dlg, h("h2", {}, `Reset ${username}'s password?`),
+        h("p", {}, `Their current password stops working at once, and anyone signed in as ${username} is signed out. You'll get a one-time password to give them. It works for one sign-in within ${hours} hours, and they choose their own password straight away.`),
+        h("div", { class: "row", style: { marginTop: "12px" } },
+          h("button", { class: "danger", onclick: () => reset(username) }, "Reset password"),
+          h("button", { class: "ghost", onclick: () => dlg.close() }, "Cancel")));
+      dlg.showModal();
+    }
+
+    async function reset(username) {
+      let r;
+      try {
+        r = await account(`users/${encodeURIComponent(username)}/reset`, {});
+      } catch (ex) {
+        dlg.close();
+        toast(ex.message, "error");
+        return;
+      }
+      fill(dlg, h("h2", {}, `One-time password for ${username}`),
+        h("code", { class: "otp" }, r.oneTimePassword),
+        h("p", {}, `Give it to them in person or by phone, not in a group chat. It works for one sign-in until ${when(r.expiresAt)}; they then choose their own password.`),
+        h("p", { class: "muted note" }, "It's shown only now. If it's lost, reset the password again."),
+        h("div", { class: "row", style: { marginTop: "12px" } },
+          h("button", { class: "primary", onclick: () => navigator.clipboard.writeText(r.oneTimePassword).then(() => toast("Copied.", "ok"), () => toast("Couldn't copy: select it and copy by hand.", "error")) }, "Copy"),
+          h("button", { class: "ghost", onclick: () => dlg.close() }, "Done")));
+      loadUsers();
+    }
+    dlg.addEventListener("close", () => dlg.replaceChildren()); // the one-time password doesn't stay in the page
+  </script>
+</body>
+</html>

@@ -94,7 +94,7 @@ test("the server enforces roles on every action", async (t) => {
   // Panels learn who is signed in.
   let me = await s.me("presenter");
   assert.equal(me.role, "presenter");
-  assert.deepEqual(me.panels, ["onair", "tournament"]);
+  assert.deepEqual(me.panels, ["onair", "tournament", "account"]);
   me = await s.me();
   assert.equal(me.signedIn, false);
 });

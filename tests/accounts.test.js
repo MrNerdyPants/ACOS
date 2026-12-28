@@ -1,0 +1,220 @@
+"use strict";
+/*
+ * Accounts: changing your own password, the admin's reset with a one-time password, the sign-in
+ * check that NodeCG runs, signing other sessions out, and the HTTP routes the Account tab uses.
+ */
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { createFakeNodecg } = require("./helpers/fake-nodecg.js");
+const { createAccounts, hashMatches } = require("../extension/accounts.js");
+
+const PASSWORDS = { admin: "admin pass phrase one", scorer: "scorer pass phrase two", presenter: "presenter pass three", editor: "editor pass phrase four" };
+
+/** A cfg folder like `npm run setup` makes. Returns its path. */
+function makeCfg(root = fs.mkdtempSync(path.join(os.tmpdir(), "acos-accounts-"))) {
+  const secret = crypto.randomBytes(32).toString("hex");
+  const hash = (pw) => `sha256:${crypto.createHmac("sha256", secret).update(pw, "utf8").digest("hex")}`;
+  fs.mkdirSync(path.join(root, "cfg"), { recursive: true });
+  const config = {
+    host: "127.0.0.1", port: 9191, exitOnUncaught: false, logging: { console: { enabled: true, level: "info" } },
+    login: { enabled: true, sessionSecret: secret, forceHttpsReturn: false, local: { enabled: true, allowedUsers: Object.entries(PASSWORDS).map(([username, pw]) => ({ username, password: hash(pw) })) } },
+  };
+  fs.writeFileSync(path.join(root, "cfg", "nodecg.json"), JSON.stringify(config, null, 2));
+  return root;
+}
+const quietLog = { info() {}, warn() {}, error() {} };
+
+function accountsIn(root, clock = { t: Date.parse("2027-03-01T09:00:00Z") }) {
+  const a = createAccounts({ nodecg: { config: { login: { enabled: true } } }, log: quietLog, cfgDir: path.join(root, "cfg"), now: () => clock.t });
+  assert.equal(a.installStrategy(), true, "takes over NodeCG's sign-in check");
+  return a;
+}
+const codeOf = (fn) => {
+  try {
+    fn();
+  } catch (err) {
+    return err.code;
+  }
+  return "no error";
+};
+
+test("change your own password", () => {
+  const root = makeCfg();
+  const a = accountsIn(root);
+  assert.equal(a.available(), true);
+  assert.deepEqual(a.signIn("scorer", PASSWORDS.scorer), { ok: true, via: "password" });
+  assert.equal(a.signIn("scorer", "nope").ok, false);
+  assert.equal(a.signIn("nobody", PASSWORDS.scorer).ok, false);
+
+  assert.equal(codeOf(() => a.changePassword("scorer", "wrong", "a brand new phrase")), "WRONG_PASSWORD");
+  assert.equal(codeOf(() => a.changePassword("scorer", PASSWORDS.scorer, "short")), "WEAK_PASSWORD");
+  assert.equal(codeOf(() => a.changePassword("scorer", PASSWORDS.scorer, PASSWORDS.scorer)), "WEAK_PASSWORD", "must differ from the current one");
+  assert.equal(codeOf(() => a.changePassword("scorer", PASSWORDS.scorer, "the scorer is great")), "WEAK_PASSWORD", "no username inside");
+  assert.equal(codeOf(() => a.changePassword("scorer", PASSWORDS.scorer, " ".repeat(14))), "WEAK_PASSWORD");
+
+  a.changePassword("scorer", PASSWORDS.scorer, "green grass at the ground");
+  assert.equal(a.signIn("scorer", PASSWORDS.scorer).ok, false, "the old password stops working at once");
+  assert.equal(a.signIn("scorer", "green grass at the ground").ok, true, "the new one works without a restart");
+  assert.equal(a.signIn("admin", PASSWORDS.admin).ok, true, "other accounts are untouched");
+
+  // NodeCG's file keeps its settings and format; the password is a hash, never text.
+  const cfg = JSON.parse(fs.readFileSync(path.join(root, "cfg", "nodecg.json"), "utf8"));
+  assert.equal(cfg.port, 9191);
+  assert.equal(cfg.logging.console.level, "info");
+  const stored = cfg.login.local.allowedUsers.find((u) => u.username === "scorer").password;
+  assert.match(stored, /^sha256:[0-9a-f]{64}$/);
+  assert.ok(hashMatches("green grass at the ground", stored, cfg.login.sessionSecret), "NodeCG itself would accept it after a restart");
+  assert.ok(!fs.readFileSync(path.join(root, "cfg", "acos-accounts.json"), "utf8").includes("green grass"), "no password in the account file");
+  assert.equal(a.history()[0].event, "changed");
+});
+
+test("admin reset: one-time password, used once, then a new password", () => {
+  const root = makeCfg();
+  const clock = { t: Date.parse("2027-03-01T09:00:00Z") };
+  const a = accountsIn(root, clock);
+
+  assert.equal(codeOf(() => a.resetPassword("admin", "admin")), "RESET_SELF");
+  assert.equal(codeOf(() => a.resetPassword("nobody", "admin")), "NO_ACCOUNT");
+
+  const r = a.resetPassword("scorer", "admin");
+  assert.match(r.oneTimePassword, /^OTP-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+  assert.equal(r.expiresAt, "2027-03-02T09:00:00.000Z", "valid for 24 hours");
+  assert.equal(a.signIn("scorer", PASSWORDS.scorer).ok, false, "the old password stops working at once");
+  let s = a.status("scorer");
+  assert.ok(s.otpPending && !s.mustChange && !s.otpExpired);
+  assert.ok(!JSON.stringify(a.list()).includes(r.oneTimePassword) && !JSON.stringify(a.list()).includes("sha256"), "the list never shows passwords or hashes");
+
+  clock.t += 3600 * 1000;
+  assert.deepEqual(a.signIn("scorer", r.oneTimePassword), { ok: true, via: "otp" });
+  assert.equal(a.signIn("scorer", r.oneTimePassword).ok, false, "a one-time password works once");
+  s = a.status("scorer");
+  assert.ok(s.mustChange && !s.otpPending, "that sign-in must choose a new password");
+
+  // No current password to give after a one-time password.
+  a.changePassword("scorer", undefined, "my own new phrase here");
+  assert.equal(a.status("scorer").mustChange, false);
+  assert.equal(a.signIn("scorer", "my own new phrase here").ok, true);
+  assert.deepEqual(a.history().map((e) => e.event), ["changed", "otp-used", "reset"]);
+  assert.equal(a.history()[2].by, "admin");
+});
+
+test("a one-time password expires after 24 hours", () => {
+  const root = makeCfg();
+  const clock = { t: Date.parse("2027-03-01T09:00:00Z") };
+  const a = accountsIn(root, clock);
+  const r = a.resetPassword("presenter", "admin");
+  clock.t += 25 * 3600 * 1000;
+  assert.ok(a.status("presenter").otpExpired);
+  assert.deepEqual(a.signIn("presenter", r.oneTimePassword), { ok: false, reason: "expired" });
+  // A second reset gives a fresh one.
+  const again = a.resetPassword("presenter", "admin");
+  assert.equal(a.signIn("presenter", again.oneTimePassword).ok, true);
+});
+
+test("NodeCG's sign-in check and signing other sessions out", async () => {
+  const root = makeCfg();
+  const a = accountsIn(root);
+  const upserts = [];
+  const db = {
+    getSuperUserRole: async () => ({ name: "superuser" }),
+    upsertUser: async (u) => (upserts.push(u), { id: `id-${u.name}`, ...u }),
+  };
+  const req = { res: { locals: { databaseAdapter: db } } };
+  const run = (user, pw) => new Promise((resolve) => a.verify(req, user, pw, (err, u) => resolve({ err, u })));
+
+  let r = await run("editor", "wrong password");
+  assert.equal(r.u, false);
+  r = await run("editor", PASSWORDS.editor);
+  assert.equal(r.err, undefined);
+  assert.equal(r.u.id, "id-editor");
+  assert.deepEqual(upserts[0], { name: "editor", provider_type: "local", provider_hash: "editor", roles: [{ name: "superuser" }] }, "the same user NodeCG makes");
+
+  // Sessions live in express-session's memory store, as in NodeCG.
+  const { MemoryStore } = require("express-session");
+  const store = new MemoryStore();
+  const put = (sid, user) => new Promise((done) => store.set(sid, { cookie: { maxAge: 60000 }, passport: { user } }, done));
+  await put("mine", "id-editor");
+  await put("other-tablet", "id-editor");
+  await put("someone-else", "id-admin");
+  const ended = await a.signOutEverywhere({ sessionStore: store }, "editor", "mine");
+  assert.equal(ended, 1);
+  const left = await new Promise((done) => store.all((err, all) => done(Object.keys(all).sort())));
+  assert.deepEqual(left, ["mine", "someone-else"]);
+});
+
+test("HTTP: the Account tab's routes, roles, and the block after a one-time password", async (t) => {
+  process.env.NODECG_ROOT = makeCfg();
+  const fake = createFakeNodecg({ login: true });
+  const ctx = require("../extension/index.js")(fake.nodecg);
+  const { base, close } = await fake.listen();
+  t.after(close);
+  const call = async (p, { user, body, headers = {} } = {}) => {
+    const h = { "X-ASL-Dashboard": "1", ...headers };
+    if (user) h["X-Test-User"] = user;
+    if (body !== undefined) h["Content-Type"] = "application/vnd.asl-action+json";
+    const r = await fetch(`${base}/asl-cricket/${p}`, { method: body === undefined ? "GET" : "POST", headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    return { status: r.status, cache: r.headers.get("cache-control"), ...(await r.json()) };
+  };
+
+  let me = await call("me", { user: "scorer" });
+  assert.deepEqual(me.account, { available: true, mustChangePassword: false, canManage: false, minLength: 12 });
+  assert.ok(me.panels.includes("account"));
+  assert.equal((await call("me", { user: "admin" })).account.canManage, true);
+
+  // Same protections as actions.
+  let r = await call("account/password", { user: "scorer", body: { current: PASSWORDS.scorer, next: "a new scorer phrase" }, headers: { "X-ASL-Dashboard": "" } });
+  assert.equal(r.error.code, "BAD_ORIGIN");
+  r = await call("account/password", { body: { current: PASSWORDS.scorer, next: "a new phrase here" } });
+  assert.equal(r.status, 401);
+  r = await call("account/password", { user: "scorer", body: { current: "wrong", next: "a new phrase here" } });
+  assert.equal(r.status, 403);
+  assert.equal(r.error.code, "WRONG_PASSWORD");
+  r = await call("account/password", { user: "scorer", body: { current: PASSWORDS.scorer, next: "a new phrase here" } });
+  assert.equal(r.ok, true);
+  assert.equal(r.cache, "no-store");
+
+  // Only the admin sees every account and resets passwords.
+  r = await call("account/users", { user: "scorer" });
+  assert.equal(r.status, 403);
+  r = await call("account/users/presenter/reset", { user: "editor", body: {} });
+  assert.equal(r.status, 403);
+  r = await call("account/users", { user: "admin" });
+  assert.deepEqual(r.result.users.map((u) => u.username), ["admin", "scorer", "presenter", "editor"]);
+  assert.equal(r.result.users.find((u) => u.username === "scorer").changedBy, "scorer");
+
+  r = await call("account/users/scorer/reset", { user: "admin", body: {} });
+  assert.equal(r.ok, true);
+  const otp = r.result.oneTimePassword;
+  assert.equal(r.cache, "no-store");
+  assert.ok(!fake.logs.some((l) => JSON.stringify(l).includes(otp)), "the one-time password is never logged");
+
+  // The scorer signs in with it (NodeCG's check), then can only choose a new password.
+  assert.equal(ctx.accounts.signIn("scorer", otp).via, "otp");
+  me = await call("me", { user: "scorer" });
+  assert.equal(me.account.mustChangePassword, true);
+  r = await fake.send("score:undo", {}, { user: "scorer" });
+  assert.equal(r.status, 403);
+  assert.equal(r.error.code, "CHANGE_PASSWORD");
+  r = await call("account/password", { user: "scorer", body: { next: "picked at the venue today" } });
+  assert.equal(r.ok, true);
+  r = await fake.send("settings:set", { airDelayMs: 0 }, { user: "scorer" });
+  assert.equal(r.ok, true, "back to normal");
+  assert.equal(ctx.accounts.signIn("scorer", "picked at the venue today").ok, true);
+});
+
+test("HTTP: with sign-in off there are no passwords to change", async (t) => {
+  process.env.NODECG_ROOT = fs.mkdtempSync(path.join(os.tmpdir(), "acos-nologin-"));
+  const fake = createFakeNodecg({ login: false });
+  require("../extension/index.js")(fake.nodecg);
+  const { base, close } = await fake.listen();
+  t.after(close);
+  const me = await (await fetch(`${base}/asl-cricket/me`)).json();
+  assert.equal(me.account.available, false);
+  const r = await fetch(`${base}/asl-cricket/account/users`, { headers: { "X-ASL-Dashboard": "1" } });
+  assert.equal(r.status, 409);
+  assert.equal((await r.json()).error.code, "NO_ACCOUNTS");
+});

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ACOS · QA Test Plan v1.1</title>
+<style>
+{{css}}
+@page{size:A4;margin:14mm 15mm 16mm;
+  @bottom-left{content:"ACOS · QA Test Plan · v1.1 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
+pre{font:9pt/1.45 Consolas,ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0 10px;white-space:pre-wrap;break-inside:avoid}
+</style>
+</head>
+<body>
+<div class="doc">
+<section>
+  <div class="bandhead">
+    <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">QA test plan · v1.1</span></div>
+    <h1>Testing ACOS 1.0.1 <span>· test plan</span></h1>
+    <p>How the Abacus Cricket Overlay Service is tested and signed off before the ASL 2027 dry run.</p>
+    <div class="stripe"></div>
+  </div>
+
+  <table class="kv">
+    <tbody>
+      <tr><td>Build under test</td><td>ACOS 1.0.1: 1.0.0 (commit <code>326d2e8</code>) plus password management. Record the commit number from GitHub with every result.</td></tr>
+      <tr><td>Prepared by</td><td>DTS · 22 December 2026, updated 28 December 2026 for 1.0.1</td></tr>
+      <tr><td>QA pack</td><td><code>docs/ACOS-Docs/qa/</code>: this plan, <b>ACOS-QA-Test-Cases.xlsx</b> (test cases, match scripts, defect log) and <code>test-data/ACOS-QA-start-backup.json</code>. Requirements: <code>docs/ACOS-Docs/requirements/</code>.</td></tr>
+      <tr><td>Read first</td><td>Release Notes v1.0.1 (what's new, known limitations); Business Requirements Document v1.1 (what ACOS must do); Use Case Document v1.1 (how each task should flow)</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="no">1</span>Purpose</h2>
+  <p>Confirm that ACOS 1.0.1 does what the Business Requirements Document asks of it, find defects before the dry run, and give the DTS lead a clear go or no-go for match day.</p>
+
+  <h2><span class="no">2</span>Scope</h2>
+  <div class="cols">
+    <div class="card"><h4>In scope</h4><ul>
+      <li>Sign-in, roles and passwords (FR-23, FR-27, FR-28)</li>
+      <li>Teams, squads, fixtures, rules (FR-01 – FR-04)</li>
+      <li>Scoring, corrections, air delay (FR-05 – FR-11)</li>
+      <li>On-air graphics and ticker (FR-12 – FR-17)</li>
+      <li>Design studio (FR-18)</li>
+      <li>Overlay, screens, public API, ticker API (FR-19 – FR-22)</li>
+      <li>API keys, backups, deployment (FR-24 – FR-26)</li>
+      <li>Speed, recovery and compatibility (NFR-01, 03, 07)</li></ul></div>
+    <div class="card"><h4>Out of scope</h4><ul>
+      <li>The ACOS 1.1 AI add-ons (not built)</li>
+      <li>Cameras, video switcher, OBS and YouTube themselves. Test only that the ACOS overlay works inside OBS.</li>
+      <li>NodeCG's own built-in tabs (Graphics, Mixer, Assets, Settings), apart from uploading logos and photos</li>
+      <li>Load beyond the event's size (one live match, about ten devices)</li>
+      <li>Penetration testing</li>
+      <li>Behaviour listed as a known limitation (Release Notes, and the workbook's <b>Known limitations</b> sheet)</li></ul></div>
+  </div>
+
+  <h2><span class="no">3</span>Test environment</h2>
+  <div class="note amber"><b>Never test on the live server.</b> Use a separate QA copy, so test scores, passwords and API keys never mix with the real event.</div>
+  <h4>Set up the QA copy (Docker)</h4>
+  <pre>git clone https://github.com/MrNerdyPants/ACOS.git acos-qa
+cd acos-qa
+docker compose build                            # builds the image from this code
+docker compose run --rm app npm run setup       # prints the four role passwords once: note them
+docker compose up -d                            # starts ACOS on port 9090</pre>
+  <p>On a machine that also runs the live ACOS, give the QA copy its own name and port: add <code>-p acos-qa</code> to every <code>docker compose</code> command and set <code>ASL_PORT=9095</code>.</p>
+  <h4>Load the test data (at the start of every test cycle)</h4>
+  <ol class="steps">
+    <li>Sign in as <code>admin</code> and open <b>Backup &amp; settings</b>.</li>
+    <li>Choose <b>Restore from a backup…</b> and pick <code>docs/qa/test-data/ACOS-QA-start-backup.json</code>. This gives 8 teams with 13-player squads, the 15 ASL fixtures and no scores.</li>
+    <li>For API tests, create an API key named <code>qa-tests</code> under <b>API keys</b>, and keep it with the QA passwords.</li>
+  </ol>
+  <h4>Devices and tools</h4>
+  <table>
+    <tbody>
+      <tr><td class="k">Dashboard</td><td>A laptop with Chrome and a tablet with Chrome or Edge.</td></tr>
+      <tr><td class="k">Outputs</td><td>A phone, and a TV or second monitor for the standalone screens.</td></tr>
+      <tr><td class="k">Overlay</td><td>A Windows PC with OBS Studio 30 or newer.</td></tr>
+      <tr><td class="k">API</td><td>A browser for reading; <code>curl</code> or Postman for the ticker API.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="no">4</span>Test accounts</h2>
+  <table>
+    <thead><tr><th style="width:18%">Sign-in</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td><code>admin</code></td><td>Restoring test data, API keys, backups, and checking every screen.</td></tr>
+      <tr><td><code>scorer</code></td><td>Scoring tests and the match scripts.</td></tr>
+      <tr><td><code>presenter</code></td><td>Graphics and ticker tests.</td></tr>
+      <tr><td><code>editor</code></td><td>Teams, fixtures, design and knockout tests.</td></tr>
+      <tr><td>API key <code>qa-tests</code></td><td>Ticker API tests.</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Every role must also be tried against screens and actions that aren't its own (the access tests in the workbook).</p>
+  <div class="note"><b>Password tests change these passwords.</b> Run them at the end of a cycle, and note each new password with the QA passwords. To put a role back, the admin resets it (<b>Your account</b>) or runs <code>npm run setup -- --reset &lt;role&gt;</code> on the QA copy.</div>
+
+  <h2><span class="no">5</span>How we test</h2>
+  <table>
+    <thead><tr><th style="width:24%">Type</th><th>What it covers</th><th style="width:22%">Where</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Functional</td><td>Each feature, step by step, with its expected result</td><td>Workbook: <b>Test cases</b></td></tr>
+      <tr><td class="k">Match scripts</td><td>Three complete matches, ball by ball, with ACOS's expected score after every over, the result and the points table</td><td>Workbook: <b>Match scripts</b></td></tr>
+      <tr><td class="k">Role access</td><td>Each role can do its own job and nothing else</td><td>Test cases (Access)</td></tr>
+      <tr><td class="k">API</td><td>Public read API, live stream, ticker API with keys</td><td>Test cases (API)</td></tr>
+      <tr><td class="k">Integration</td><td>The overlay in OBS; screens on a TV and phone</td><td>Test cases (Outputs)</td></tr>
+      <tr><td class="k">Non-functional</td><td>Speed to air, restart and restore, browsers</td><td>Test cases (Operations)</td></tr>
+      <tr><td class="k">Regression</td><td>After every fix: the protected flows (BRD section 14) and the match scripts</td><td>Test cases marked <b>Regression</b></td></tr>
+    </tbody>
+  </table>
+  <p>The 32 automated checks run by GitHub Actions on every change complement this plan; they don't replace it.</p>
+
+  <h2><span class="no">6</span>Entry and exit criteria</h2>
+  <div class="cols">
+    <div class="card"><h4>Start testing when</h4><ul>
+      <li>The build is installed on the QA copy.</li>
+      <li>Its automated checks passed on GitHub.</li>
+      <li>The start backup is restored and the four sign-ins work.</li></ul></div>
+    <div class="card"><h4>Testing is done when</h4><ul>
+      <li>Every <b>High</b> priority test case has passed.</li>
+      <li>All three match scripts pass.</li>
+      <li>No <b>Critical</b> or <b>High</b> defect is open.</li>
+      <li>Open <b>Medium</b> defects are reviewed and accepted by the DTS lead.</li></ul></div>
+  </div>
+
+  <h2><span class="no">7</span>Defects</h2>
+  <table>
+    <thead><tr><th style="width:14%">Severity</th><th>Meaning</th><th style="width:36%">Examples</th></tr></thead>
+    <tbody>
+      <tr><td><b>Critical</b></td><td>Wrong score or data loss, scoring impossible, or a security breach</td><td>Wrong total on air; a restore loses matches; a scorer can change the design</td></tr>
+      <tr><td><b>High</b></td><td>A feature doesn't work and there's no workaround</td><td>A card never appears; the ticker API refuses a valid key</td></tr>
+      <tr><td><b>Medium</b></td><td>A feature doesn't work, but there is a workaround</td><td>Auto-hide doesn't fire, but the graphic can be taken off by hand</td></tr>
+      <tr><td><b>Low</b></td><td>Cosmetic or wording</td><td>Text overlaps on a phone screen; a typo in a message</td></tr>
+    </tbody>
+  </table>
+  <p><b>Logging a defect:</b> one issue per row in the workbook's <b>Defect log</b>, with:</p>
+  <ul>
+    <li>the test case ID, severity, and steps to reproduce</li>
+    <li>expected and actual results, and a screenshot</li>
+    <li>the signed-in role, the browser or device, and the build (commit)</li>
+  </ul>
+  <p>The developer fixes it; QA retests it and closes it, or reopens it.</p>
+</section>
+
+<section>
+  <h2><span class="no">8</span>Who does what</h2>
+  <table>
+    <thead><tr><th style="width:26%">Role</th><th>Responsibilities</th></tr></thead>
+    <tbody>
+      <tr><td class="k">QA lead</td><td>Sets up the QA copy, plans cycles, assigns test cases, reports progress, recommends go or no-go.</td></tr>
+      <tr><td class="k">QA testers</td><td>Run test cases and match scripts, record results, log and retest defects.</td></tr>
+      <tr><td class="k">DTS developer</td><td>Fixes defects, publishes new builds through GitHub Actions, tells QA the commit to retest.</td></tr>
+      <tr><td class="k">DTS lead</td><td>Agrees the severity of disputed defects, accepts Medium defects, signs off.</td></tr>
+      <tr><td class="k">Tournament lead and crew</td><td>Take part in the acceptance tests at the dry run (BRD AC-01 – AC-07).</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="no">9</span>Schedule</h2>
+  <table>
+    <thead><tr><th style="width:26%">Phase</th><th>What happens</th><th style="width:16%">Typical length</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Prepare</td><td>QA copy installed, test data restored, accounts and API key ready, devices and OBS available.</td><td>1 day</td></tr>
+      <tr><td class="k">Cycle 1</td><td>All test cases and match scripts; defects logged.</td><td>2–3 days</td></tr>
+      <tr><td class="k">Fixes</td><td>Developer fixes; new build published.</td><td>As needed</td></tr>
+      <tr><td class="k">Cycle 2</td><td>Retest fixed defects, the regression set and the match scripts on the new build.</td><td>1–2 days</td></tr>
+      <tr><td class="k">Acceptance</td><td>At the dry run with the crew: BRD acceptance tests AC-01 – AC-07.</td><td>Dry-run day</td></tr>
+    </tbody>
+  </table>
+  <p>The change freeze starts on <b>6 March 2027</b>, two weeks before the event: fixes only after it, each followed by the regression set.</p>
+
+  <h2><span class="no">10</span>Deliverables and sign-off</h2>
+  <ul>
+    <li>The completed test cases workbook: results, defect log, summary.</li>
+    <li>A short test summary: what was run, what passed, the open defects, and the go or no-go recommendation.</li>
+  </ul>
+  <table class="sign">
+    <thead><tr><th style="width:26%">Role</th><th style="width:28%">Name</th><th style="width:26%">Signature</th><th>Date</th></tr></thead>
+    <tbody>
+      <tr><td class="k">QA lead</td><td></td><td></td><td></td></tr>
+      <tr><td class="k">DTS lead</td><td></td><td></td><td></td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

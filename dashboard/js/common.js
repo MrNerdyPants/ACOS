@@ -85,6 +85,7 @@ const ME = fetch("/asl-cricket/me", { credentials: "same-origin" }).then((r) => 
 ME.then((me) => {
   const panel = document.body && document.body.dataset.panel;
   if (!me || !panel) return;
+  if (me.account && me.account.mustChangePassword) return newPasswordScreen(me);
   const allowed = me.panels.includes("*") || me.panels.includes(panel);
   if (allowed) return;
   const box = h("div", { class: "role-lock" },
@@ -96,6 +97,64 @@ ME.then((me) => {
       h("a", { class: "btn", href: "/logout", target: "_top" }, "Sign out")));
   document.body.append(box);
 });
+
+/**
+ * Account requests (/asl-cricket/account/…, see extension/api/account.js). Same headers as
+ * actions. Resolves with the result; rejects with the server's message (err.code set).
+ */
+async function account(path, body) {
+  const opts = body === undefined
+    ? { credentials: "same-origin", headers: { "X-ASL-Dashboard": "1" } }
+    : { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/vnd.asl-action+json", "X-ASL-Dashboard": "1" }, body: JSON.stringify(body) };
+  const res = await fetch(`/asl-cricket/account/${path}`, opts).then((r) => r.json()).catch(() => ({ ok: false, error: { message: "Couldn't reach the server." } }));
+  if (!res.ok) {
+    const err = new Error((res.error && res.error.message) || "Something went wrong.");
+    err.code = res.error && res.error.code;
+    throw err;
+  }
+  return res.result;
+}
+
+// When one panel changes the password, the others (other tabs, other panels) reload.
+const accountChannel = "BroadcastChannel" in window ? new BroadcastChannel("acos-account") : null;
+const passwordChanged = () => accountChannel && accountChannel.postMessage("password-changed");
+
+/**
+ * After signing in with a one-time password, every panel shows this until a new password is
+ * chosen. The server refuses actions until then, too.
+ */
+function newPasswordScreen(me) {
+  const min = (me.account && me.account.minLength) || 12;
+  const next = h("input", { type: "password", autocomplete: "new-password", required: true, minlength: String(min), maxlength: "128" });
+  const again = h("input", { type: "password", autocomplete: "new-password", required: true });
+  const msg = h("p", { class: "form-error", role: "alert" });
+  const save = h("button", { class: "primary", type: "submit" }, "Save my new password");
+  const form = h("form", { class: "col", style: { textAlign: "left", gap: "10px" } },
+    h("label", {}, "New password", next),
+    h("label", {}, "Type it again", again),
+    h("p", { class: "muted", style: { fontSize: "13px", margin: 0 } }, `At least ${min} characters. A short sentence is easy to remember and hard to guess.`),
+    msg, save);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    msg.textContent = "";
+    if (next.value !== again.value) { msg.textContent = "The two passwords don't match."; return; }
+    save.disabled = true;
+    try {
+      await account("password", { next: next.value });
+      passwordChanged();
+      location.reload();
+    } catch (err) {
+      msg.textContent = err.message;
+      save.disabled = false;
+    }
+  });
+  document.body.append(h("div", { class: "role-lock" },
+    h("div", {},
+      h("h2", {}, "Choose your new password"),
+      h("p", {}, "You signed in as ", h("b", {}, me.user), " with a one-time password. Choose your own password to carry on."),
+      form)));
+  if (accountChannel) accountChannel.onmessage = (e) => e.data === "password-changed" && location.reload();
+}
 
 /** Replicants used by the panels, ready before the first render. */
 const R = {};
