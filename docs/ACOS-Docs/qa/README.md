@@ -1,6 +1,6 @@
 # QA pack: ACOS 1.0.2
 
-Everything QA needs to test the Abacus Cricket Overlay Service (ACOS) 1.0.2: 1.0.1 (build `481e012`, passwords in the dashboard) plus team managers.
+Everything QA needs to test the Abacus Cricket Overlay Service (ACOS) 1.0.2, build `e9e1667`: 1.0.1 (passwords in the dashboard) plus team managers. Take the latest pull of the repository first.
 
 | Step | File | What it is |
 |---|---|---|
