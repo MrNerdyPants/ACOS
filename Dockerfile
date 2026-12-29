@@ -40,6 +40,7 @@ COPY shared ./shared
 COPY dashboard ./dashboard
 COPY graphics ./graphics
 COPY screens ./screens
+COPY team ./team
 COPY scripts ./scripts
 COPY assets/asl-cricket/brand/Abacus-logo.png ./defaults/Abacus-logo.png
 COPY docker/entrypoint.sh /usr/local/bin/asl-entrypoint
