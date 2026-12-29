@@ -19,14 +19,28 @@
   .players input, .players select { min-height: 34px; padding: 5px 8px; }
   .players .ph { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: #0b1220; border: 1px solid var(--line); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; color: var(--muted); overflow: hidden; }
   .players .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .mgr { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin: 0 0 12px; background: #0f1a2c; }
+  .mgr h3 { margin: 0 0 6px; }
+  .mgr .state { font-size: 14px; margin: 4px 0 10px; }
+  .approval { border-color: var(--amber); }
+  .diff { list-style: none; padding: 0; margin: 8px 0 12px; display: grid; gap: 6px; font-size: 14px; }
+  .diff li { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 6px 8px; background: #0b1220; border-radius: 8px; }
+  .diff .k { font-weight: 700; min-width: 74px; }
+  .thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: #0b1220; border: 1px solid var(--line); }
+  .thumb.empty { display: inline-grid; place-items: center; font-size: 10px; color: var(--muted); }
+  .tlist .pill { margin-left: 4px; }
+  .linkbox { display: block; font-size: 13px; word-break: break-all; background: #0b1220; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 8px 0; user-select: all; }
 </style>
 </head>
 <body data-panel="teams">
   <div class="layout">
-    <div class="card">
-      <div class="row" style="margin-bottom:10px"><h2 class="grow">Teams</h2><button id="new" class="primary small">+ New team</button></div>
-      <div class="tlist" id="tlist"></div>
-      <p class="muted" style="font-size:13px;margin-top:10px">Upload logos and player photos in NodeCG's <b>Assets</b> tab first, then pick them here.</p>
+    <div>
+      <div class="card">
+        <div class="row" style="margin-bottom:10px"><h2 class="grow">Teams</h2><button id="new" class="primary small">+ New team</button></div>
+        <div class="tlist" id="tlist"></div>
+        <p class="muted" style="font-size:13px;margin-top:10px">Upload logos and player photos in NodeCG's <b>Assets</b> tab first, then pick them here. Team managers upload their own on the team page.</p>
+      </div>
+      <div class="card" id="managers"></div>
     </div>
     <div class="card" id="editor"><div class="empty">Pick a team.</div></div>
   </div>

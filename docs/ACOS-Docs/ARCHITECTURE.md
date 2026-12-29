@@ -78,10 +78,14 @@ Three rules hold everywhere:
 | `extension/apikeys.js` | API keys for programs that write through the API. |
 | `extension/roles.js` | The roles (admin, scorer, presenter, editor): which panels each may open and which actions each may run. |
 | `extension/accounts.js` | Passwords: the sign-in check NodeCG runs, changing your own password, the admin's reset with a one-time password, signing other sessions out. |
+| `extension/managers.js` | Team managers: invites, team page sign-in and lock-out, drafts, uploads waiting for approval, the editor's approval, the squad deadline. |
+| `extension/images.js` | Checks an uploaded photo or logo from its bytes (JPEG, PNG, WebP; size in pixels) and strips location and other metadata, without decoding it. |
 | `extension/backups.js` | Backup snapshots and the automatic backup files. |
 | `extension/actions/` | What the dashboard can ask the server to do: one file per area (scoring, matches, teams, design, graphics, data). |
 | `extension/api/index.js` | HTTP routes: API v1, the live stream, version-0 routes, standalone screens, public media, and the role-checked dashboard actions (`/actions/<name>`, `/me`). |
 | `extension/api/account.js` | The **Your account** tab's routes: change my password; admin: list accounts, reset a password. |
+| `extension/api/team.js` | The team page's routes (`/asl-cricket/team/…`): invite, sign-in, the draft, uploads, submit, and waiting uploads for the manager and the crew. |
+| `team/` | The team page for team managers: plain HTML, CSS and JavaScript, made for phones. |
 | `extension/api/public.js` | The public JSON shapes. This is the contract other programs rely on. |
 | `extension/api/public-graphics.js` | The OBS overlay and big screen without a login: the same pages, fed by a read-only stream. |
 | `dashboard/` | The operator consoles (plain HTML, CSS and JS, no build step). |
@@ -109,6 +113,8 @@ All state lives in **NodeCG Replicants** (`extension/store.js`). A replicant is 
 | `ticker` | yes | ticker.js only | On/off, speed, the queue, what's crawling now, saved messages |
 | `settings` | yes | actions/scoring (Scorer) | Air delay and Hold air |
 | `apiKeys` | yes | apikeys.js | Key names and SHA-256 hashes (never the keys themselves) |
+| `teamDrafts` | yes | managers.js (the team page), `team:approve` | Each team manager's draft and its status |
+| `teamManagers` | no, rebuilt from `cfg/acos-team-managers.json` | managers.js | Each team's manager state, without secrets |
 | `live` | no | publisher | The live match view, updated at once (the scorer's screen) |
 | `air` | no | publisher | The same view after the air delay: what graphics, screens and the API show |
 | `standings`, `stats` | no | publisher | Points tables; player totals and leaders |
@@ -254,6 +260,7 @@ NodeCG serves graphics only to signed-in browsers, or with a `?key=` in the addr
 | Passwords | `POST /asl-cricket/account/password` (anyone, their own); `GET /asl-cricket/account/users` and `POST /asl-cricket/account/users/<name>/reset` (admin only). Same dashboard-only checks as actions; never cached. See [Passwords](#passwords) below. |
 | OBS graphics | Public, read-only: `/asl-cricket/graphics/overlay.html` and `bigscreen.html` need no login or key ([below](#graphics-without-a-login)). NodeCG's own addresses (`/bundles/…?key=…`) still work. |
 | API reads, screens, media | Anyone who can reach the server on the network. They show only what's on air, plus fixtures, squads and tables, which are public on the stream anyway. |
+| Team page | Team managers only: their own password (salted scrypt), set by opening a one-time invite (only its SHA-256 is stored). Five wrong passwords lock the team for 15 minutes. Sessions live in memory for 12 hours, in a cookie that is HttpOnly, SameSite=Strict and limited to `/asl-cricket/team`. Every POST needs `X-ACOS-Team: 1` and the same origin. Waiting uploads are served only to that team's manager and the signed-in crew. Managers never get a dashboard sign-in, so they can't reach NodeCG's own tabs. |
 | API writes (ticker) | Programs holding an API key. Only a SHA-256 hash is stored. Keys can be revoked at once; messages a key already added stay in the queue until they play out, expire or the presenter removes them. Limit: 120 changes a minute per key. A key can remove only the messages it added. |
 
 Keep the server on the production LAN, not guest Wi-Fi. On a server, use HTTPS through a reverse proxy, and keep the dashboard to the venue's address. [DEPLOYMENT.md](../DEPLOYMENT.md) has a ready proxy configuration.
@@ -265,6 +272,14 @@ Keep the server on the production LAN, not guest Wi-Fi. On a server, use HTTPS t
 - **Reset and one-time passwords.** The admin's reset stores a hash of a random one-time password (`OTP-XXXX-XXXX-XXXX`, about 59 bits) in place of the old password, valid for 24 hours. A second reset replaces it, so only the newest one works. The first sign-in with it replaces it with a value nothing can match (`disabled$…`), so it can't be used twice, and marks the account "must choose a new password". Until then, `/me` reports `account.mustChangePassword`, every panel shows the new-password form (`common.js`), and the server refuses actions with `CHANGE_PASSWORD`.
 - **Signing out elsewhere.** NodeCG keeps sessions in memory (express-session's MemoryStore). A change signs out the account's other sessions; a reset signs out all of them. The check remembers which NodeCG user ids signed in under which username.
 - **Rules for a new password.** 12 to 128 characters, not only spaces, different from the current one (earlier ones may be used again: there's no password history), without the username in it.
+
+### Team managers
+
+- **The flow.** The editor's `team:invite` creates a one-time link (`/asl-cricket/team/#invite=…`; the secret is in the `#` part, so it never reaches server logs). Opening it sets the manager's password and signs them in. On the team page they edit a draft (`teamDrafts`), saved as they go, and submit it. The editor's `team:approve` runs the same checks as `team:save`, keeping the team's name, code, group and colours, then moves the uploads into `assets/asl-cricket/photos` or `logos`; `team:sendBack` returns it with a note. Until approval, nothing is in `teams`, so nothing is on air, on the screens or in the API.
+- **Where things are kept.** `cfg/acos-team-managers.json`: password hashes, invite hashes, sign-in failures and a history (never in a replicant). `teamManagers` (rebuilt at start): each team's state, without secrets. `teamDrafts` (saved): drafts and their status. `assets/asl-cricket/pending/`: uploads waiting for approval, named `<team>-photo-<random>.jpg` and so on.
+- **Uploads.** The team page shrinks each image on the phone (800 px, re-drawn on a canvas, which also drops its metadata). The server checks it again: JPEG, PNG or WebP from the bytes, at most 5 MB and 4096 px a side, metadata stripped (`images.js`), at most 120 waiting per team. A draft may only use this team's own uploads or images already on this team.
+- **The deadline.** `tournament.squadDeadline` (default 2027-03-06T18:59Z, that is 23:59 in Pakistan; the editor changes it with `tournament:save`). After it, invites, drafts, uploads and submits are refused; viewing and the editor's approval still work.
+- **Races.** As with passwords, every file change happens after the last `await` and checks that nothing changed meanwhile: an invite opened twice at once lets only one person in.
 
 The roles have limits. Every signed-in role can still open NodeCG's own tabs (Graphics, Mixer, Assets, Settings). Someone technical with any role's password could also change on-air state from the browser's developer tools, because NodeCG lets any signed-in browser write shared state. Roles prevent mistakes and casual misuse; passwords should go only to the people who need them.
 
@@ -346,6 +361,7 @@ Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`,
   - API keys
   - the ticker queue: order, once and loop, play next, expiry, ownership
 - `tests/accounts.test.js`: scrypt, and 1.0's hashes upgraded at sign-in; changing a password (rules, old one stops working, new one works without a restart, an earlier one may be reused), the admin's reset (a second reset cancels the first), one-time passwords used once (even by two sign-ins at the same moment) and expiring after 24 hours, the sign-in check NodeCG runs, signing other sessions out, and the account routes (roles, dashboard-only, the block until a new password is chosen).
+- `tests/managers.test.js`: images (type from the bytes, metadata stripped), invites (once, 48 hours, capped at the deadline, opened twice at once), sign-in and lock-out, a new invite or cancel signing the manager out, drafts using only the team's own images, uploads private until approval (also from a folder whose name starts with a dot), submit, send back with a note, approve (live, files moved), and the deadline.
 - `tests/roles.test.js`: each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, restoring a backup larger than NodeCG's 100 KB body limit (ACOS accepts up to 10 MB), and that the graphics, screens and API stay public with the login on.
 - `tests/server.test.js` also checks the public graphics: the injected script, the files, blocked `../` paths, the feed's contents (no `live`, no login-only addresses) and that changes reach it.
 
@@ -361,6 +377,6 @@ Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`,
 
 - One server process holds the state. A backup laptop can show the overlay from the same server, but a second server would be a separate copy (use **Download/Restore a backup** to move between them).
 - Reading the API is open to the network by design, with no request limit in ACOS. On a server, limit requests at the HTTPS proxy. See the security model above.
-- Each role is one shared account, and sessions live in memory: a restart signs everyone out. NodeCG doesn't lock an account after wrong passwords; rate-limit `/login` at the reverse proxy ([DEPLOYMENT.md](../DEPLOYMENT.md)).
+- Each role is one shared account, and sessions live in memory: a restart signs everyone out, team managers included. Backups hold the approved teams, not managers' drafts or accounts. NodeCG doesn't lock an account after wrong passwords; rate-limit `/login` at the reverse proxy ([DEPLOYMENT.md](../DEPLOYMENT.md)).
 - The ticker's timing assumes the default ticker font and size. A much wider custom font can leave bigger gaps between messages, but never overlaps.
 - No AI and no predictions are built in. Both plug in as described in "How to extend it".

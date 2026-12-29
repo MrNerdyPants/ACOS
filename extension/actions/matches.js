@@ -30,7 +30,7 @@ function cleanRules(r, base) {
   };
 }
 
-module.exports = function matchActions({ store, handle }) {
+module.exports = function matchActions({ store, handle, managers }) {
   const { matches, teams, tournament, liveMatchId } = store;
   const teamIds = () => new Set((teams.value || []).map((t) => t.id));
   const findMatch = (id) => (matches.value || []).find((x) => x.id === id) || fail("NO_MATCH", "That match doesn't exist.");
@@ -114,6 +114,12 @@ module.exports = function matchActions({ store, handle }) {
     for (const k of ["name", "fullName", "host", "date", "venue"]) if (typeof data[k] === "string") t[k] = text(data[k], 80);
     if (data.points) t.points = { win: clamp(data.points.win, 0, 10, 2), tie: clamp(data.points.tie, 0, 10, 1), noResult: clamp(data.points.noResult, 0, 10, 1) };
     if (data.defaults) t.defaults = cleanRules(data.defaults);
+    if (data.squadDeadline !== undefined) {
+      const when = Date.parse(data.squadDeadline);
+      if (!Number.isFinite(when)) fail("BAD_DATE", "Pick a date and time for the squad deadline.");
+      t.squadDeadline = new Date(when).toISOString();
+      if (managers) managers.syncStatus();
+    }
   });
 };
 

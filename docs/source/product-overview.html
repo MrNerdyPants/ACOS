@@ -6,7 +6,7 @@
 <style>
 {{css}}
 @page{size:A4;margin:14mm 15mm 16mm;
-  @bottom-left{content:"ACOS · Product Overview · v1.0 · December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @bottom-left{content:"ACOS · Product Overview · for ACOS 1.0.2 · December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 </style>
 </head>
@@ -14,7 +14,7 @@
 <div class="doc">
 <section>
   <div class="bandhead">
-    <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">Product overview · v1.0</span></div>
+    <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">Product overview · ACOS 1.0.2</span></div>
     <h1>Abacus Cricket Overlay Service <span>(ACOS)</span></h1>
     <p>Live scoring, broadcast graphics and score screens for the Abacus Super League (ASL) 2027.</p>
     <div class="stripe"></div>
@@ -73,7 +73,8 @@
       <tr><td class="k">Admin (DTS IT)</td><td><code>admin</code></td><td>Install and update ACOS; passwords, API keys and backups.</td></tr>
       <tr><td class="k">Scorer</td><td><code>scorer</code></td><td>Start each match, enter every ball, fix mistakes, control the air delay.</td></tr>
       <tr><td class="k">Presenter</td><td><code>presenter</code></td><td>Put lower thirds, full-screen cards and ticker messages on air.</td></tr>
-      <tr><td class="k">Editor</td><td><code>editor</code></td><td>Set up teams, squads and fixtures; prepare the on-air look; fill the knockouts.</td></tr>
+      <tr><td class="k">Editor</td><td><code>editor</code></td><td>Set up teams, fixtures and the on-air look; approve team managers' changes; fill the knockouts.</td></tr>
+      <tr><td class="k">Team managers</td><td>team page</td><td>Keep their team's squad, photos and logo up to date.</td></tr>
       <tr><td class="k">Production crew and viewers</td><td>none</td><td>Add the overlay to OBS and the score screens to the lawn TVs; watch the stream, TVs or phones.</td></tr>
     </tbody>
   </table>
@@ -84,6 +85,7 @@
       <li><b>Air delay and Hold air</b> keep slips off air.</li>
       <li><b>Laws checked</b> before any entry is stored.</li>
       <li><b>Any ball can be corrected</b>; figures recalculate.</li>
+      <li><b>Team managers' changes</b> need approval.</li>
       <li><b>No double entries</b> from a repeat key or second tablet.</li>
     </ul>
     <ul>
@@ -100,7 +102,7 @@
       <tr><td>Runs on</td><td>A Windows venue PC (Node.js), or a server with Docker. Data stays on that machine.</td></tr>
       <tr><td>Works with</td><td>OBS, vMix or any switcher that accepts a web page (transparent 1920 × 1080 overlay); Chrome or Edge on tablets; any TV or phone with a browser.</td></tr>
       <tr><td>Addresses</td><td>Dashboard <code>/</code> · Overlay <code>/asl-cricket/graphics/overlay.html</code> · Screens <code>/asl-cricket/screens/</code> · API <code>/asl-cricket/api/v1</code></td></tr>
-            <tr><td>Quality</td><td>39 automated checks run on every change (GitHub Actions) before a new version is published. Built on NodeCG 2.8, an open-source broadcast graphics framework.</td></tr>
+            <tr><td>Quality</td><td>43 automated checks run on every change (GitHub Actions) before a new version is published. Built on NodeCG 2.8, an open-source broadcast graphics framework.</td></tr>
     </tbody>
   </table>
 
@@ -108,12 +110,11 @@
   <table>
     <thead><tr><th style="width:36%">Document</th><th style="width:34%">For</th><th>Where (docs/ACOS-Docs)</th></tr></thead>
     <tbody>
-      <tr><td class="k">Release Notes v1.0.1</td><td>What's in this version; known limitations</td><td><code>product/</code></td></tr>
+      <tr><td class="k">Release Notes v1.0.2</td><td>What's in this version; known limitations</td><td><code>product/</code></td></tr>
       <tr><td class="k">Crew Handbook</td><td>The crew: roles, scoring, presenting</td><td><code>ASL-Cricket-Crew-Handbook.pdf</code></td></tr>
       <tr><td class="k">Requirements and Use Cases</td><td>Management and QA</td><td><code>requirements/</code></td></tr>
       <tr><td class="k">QA Test Plan and Test Cases</td><td>QA: testing and sign-off</td><td><code>qa/</code></td></tr>
-      <tr><td class="k">Broadcast, Architecture, API</td><td>Production crew, developers</td><td><code>*.md</code> guides</td></tr>
-      <tr><td class="k">Deployment Guide</td><td>Admin: install, passwords, Docker</td><td><code>docs/DEPLOYMENT.md</code> in the code</td></tr>
+      <tr><td class="k">Deployment, Broadcast, Architecture, API guides</td><td>Admin, production crew, developers</td><td><code>*.md</code> (Deployment: <code>docs/DEPLOYMENT.md</code>)</td></tr>
     </tbody>
   </table>
 </section>

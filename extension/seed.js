@@ -55,6 +55,9 @@ function tournament() {
     groups: ["A", "B"],
     points: { win: 2, tie: 1, noResult: 1 },
     defaults: { ...RULES },
+    // Team managers can change their squads until then (managers.js): Saturday 6 March 2027,
+    // 23:59 in Pakistan, one week before the dry run on 13 March. The editor can change it.
+    squadDeadline: "2027-03-06T18:59:00.000Z",
   };
 }
 

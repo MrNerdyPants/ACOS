@@ -2,6 +2,10 @@
 /*
  * Teams and squads. A player who has batted, bowled or fielded is never deleted (only marked
  * inactive), so old scorecards keep their names.
+ *
+ * Team managers (managers.js) change their own squads on the team page; the editor invites
+ * them, and approves or sends back what they submit (team:invite, team:approve, …). An
+ * approval goes through the same checks as the editor's own team:save.
  */
 const { plain, text, newId, HEX, fail } = require("../util.js");
 
@@ -13,7 +17,7 @@ const asset = (v) => {
   return /^(\/assets\/|https:\/\/)/.test(s) ? s : "";
 };
 
-module.exports = function teamActions({ store, handle }) {
+module.exports = function teamActions({ store, handle, managers }) {
   const { teams, matches } = store;
 
   function usedPlayerIds() {
@@ -27,7 +31,7 @@ module.exports = function teamActions({ store, handle }) {
     return used;
   }
 
-  handle("team:save", (data) => {
+  function saveTeam(data) {
     const list = teams.value;
     const existing = data.id ? list.find((t) => t.id === data.id) : null;
     const name = text(data.name, 40);
@@ -69,7 +73,8 @@ module.exports = function teamActions({ store, handle }) {
     if (existing) Object.assign(existing, team);
     else list.push(team);
     return { id: team.id, players: players.map((p) => p.id) };
-  });
+  }
+  handle("team:save", (data) => saveTeam(data));
 
   handle("team:delete", ({ id }) => {
     const i = teams.value.findIndex((t) => t.id === id);
@@ -79,5 +84,20 @@ module.exports = function teamActions({ store, handle }) {
       if (m.teams.includes(id)) m.teams = m.teams.map((t) => (t === id ? null : t));
     }
     teams.value.splice(i, 1);
+    if (managers) managers.forget(id);
   });
+
+  // ---- team managers: invite, cancel, approve, send back (editor and admin)
+  handle("team:invite", ({ id }, { by }) => managers.invite(id, by));
+  handle("team:cancelAccess", ({ id }, { by }) => managers.cancelAccess(id, by));
+  handle("team:sendBack", ({ id, note }, { by }) => managers.sendBack(id, note, by));
+  handle("team:approve", ({ id }, { by }) => {
+    const plan = managers.approvalPlan(id);
+    const t = plan.team;
+    // Name, code, group and colours stay as the editor set them; the manager's squad and logo replace the rest.
+    const saved = saveTeam({ id: t.id, name: t.name, short: t.short, group: t.group, color: t.color, color2: t.color2, text: t.text, logo: plan.logo, players: plan.players });
+    managers.publish(id, plan, by);
+    return saved;
+  });
+  handle("team:managers", () => ({ history: managers.history(30), deadline: new Date(managers.deadline()).toISOString(), open: managers.isOpen() }));
 };

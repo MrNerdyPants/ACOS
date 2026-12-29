@@ -34,12 +34,15 @@ module.exports = function registerActions(ctx) {
   }
   for (const register of AREAS) register({ ...ctx, handle });
 
-  /** Runs an action. Returns { ok: true, result } or { ok: false, error }; never throws. */
-  function run(name, data) {
+  /**
+   * Runs an action. Returns { ok: true, result } or { ok: false, error }; never throws.
+   * `meta.by` is who asked (the signed-in username), for the history of manager approvals.
+   */
+  function run(name, data, meta = {}) {
     const fn = registry.get(name);
     if (!fn) return { ok: false, error: { code: "NO_ACTION", message: `Unknown action: ${name}` } };
     try {
-      return { ok: true, result: fn(data && typeof data === "object" ? data : {}) ?? null };
+      return { ok: true, result: fn(data && typeof data === "object" ? data : {}, { by: meta.by || "local" }) ?? null };
     } catch (err) {
       if (!(err instanceof UserError) && !(err instanceof E.EngineError)) log.error("%s failed: %s", name, err.stack || err);
       return { ok: false, error: { code: err.code || "ERROR", message: err.message || String(err), index: err.index } };

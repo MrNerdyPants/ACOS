@@ -15,7 +15,7 @@ SRC = os.path.join(HERE, "source")
 DOCS = [
     # Everything goes in the pack shared with QA and management: docs/ACOS-Docs/.
     ("product-overview.html", "ACOS-Docs/product/ACOS-Product-Overview.pdf"),
-    ("release-notes.html", "ACOS-Docs/product/ACOS-Release-Notes-v1.0.1.pdf"),  # v1.0's PDF stays as released
+    ("release-notes.html", "ACOS-Docs/product/ACOS-Release-Notes-v1.0.2.pdf"),  # earlier versions' PDFs stay as released
     ("brd.html", "ACOS-Docs/requirements/ACOS-BRD.pdf"),
     ("use-cases.html", "ACOS-Docs/requirements/ACOS-Use-Cases.pdf"),
     ("qa-test-plan.html", "ACOS-Docs/qa/ACOS-QA-Test-Plan.pdf"),

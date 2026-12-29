@@ -190,10 +190,10 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
 <header class="top">
   <img class="logo" src="{{img:abacus-logo}}" alt="Abacus">
   <span class="name">ASL 2027 · Live cricket graphics</span>
-  <span class="ver">Crew handbook · version 1.3 · December 2026</span>
+  <span class="ver">Crew handbook · version 1.4 · December 2026</span>
 </header>
 <nav class="nav" aria-label="Sections">
-  <a href="#crew" data-sec="crew">The crew</a><a href="#setup" data-sec="setup">Before the event</a><a href="#passwords" data-sec="passwords">Your password</a><a href="#scoring" data-sec="scoring">Scoring</a><a href="#presenting" data-sec="presenting">Presenting</a><a href="#design" data-sec="design">Look and branding</a><a href="#broadcast" data-sec="broadcast">Stream</a><a href="#runbook" data-sec="runbook">Match day</a><a href="#fewer" data-sec="fewer">Fewer people</a><a href="#help" data-sec="help">Problems</a><a href="#glossary" data-sec="glossary">Words</a><a href="#credits" data-sec="credits">References</a>
+  <a href="#crew" data-sec="crew">The crew</a><a href="#setup" data-sec="setup">Before the event</a><a href="#passwords" data-sec="passwords">Your password</a><a href="#managers" data-sec="managers">Team managers</a><a href="#scoring" data-sec="scoring">Scoring</a><a href="#presenting" data-sec="presenting">Presenting</a><a href="#design" data-sec="design">Look and branding</a><a href="#broadcast" data-sec="broadcast">Stream</a><a href="#runbook" data-sec="runbook">Match day</a><a href="#fewer" data-sec="fewer">Fewer people</a><a href="#help" data-sec="help">Problems</a><a href="#glossary" data-sec="glossary">Words</a><a href="#credits" data-sec="credits">References</a>
 </nav>
 
 <section class="hero band" id="start">
@@ -366,6 +366,45 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
     </div>
     <figure class="shot-dark" style="margin:18px 0 0"><img src="{{img:account}}" alt="The Your account tab: My password on the left; All accounts on the right with each role, its status and a Reset password button, and the recent changes below"><figcaption style="color:#9aabc4;padding:4px">The admin's view of <b>Your account</b>. Other roles see only <b>My password</b>.</figcaption></figure>
     <div class="note"><b>Admin:</b> you can't reset your own password in <b>All accounts</b>; change it under <b>My password</b>. The list shows each account's state (Active, One-time password issued, Choosing a new password) and who changed what, never a password. Passwords are stored as salted scrypt hashes, so nobody can read them back. Lost the admin password itself? On the app PC run <code>npm run setup -- --reset admin</code>; it works at the next sign-in.</div>
+  </div>
+</section>
+
+<section class="sec band" id="managers" data-roles="lead comms">
+  <div class="wrap">
+    <div class="sechead"><h2>Team managers: each team keeps its own squad</h2><div class="tags"></div></div>
+    <p class="lead">Each team's manager can enter their own squad, player photos and logo on the <b>team page</b>, on their phone. You, the editor, approve every change before it goes on air. Until then, nothing they enter is on the overlay, the screens or the API.</p>
+    <div class="cards pw3">
+      <div class="card">
+        <h4>1. Invite the manager</h4>
+        <ol class="steps">
+          <li>In <b>Teams &amp; players</b>, pick the team and press <b>Invite manager</b>.</li>
+          <li>Copy the link and give it to the manager directly: in person, by phone or a private message, never a group.</li>
+          <li>It works <b>once</b>, within <b>48 hours</b>. They choose their own password when they open it.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4>2. They enter the squad</h4>
+        <ol class="steps">
+          <li>On the team page they add players, shirt numbers, roles, captain, keeper, photos and the logo.</li>
+          <li>Everything saves as a draft as they go; they can change it as often as they like.</li>
+          <li>They press <b>Submit for approval</b> and see the status on the same page.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h4>3. You approve</h4>
+        <ol class="steps">
+          <li>The team shows <b>Waiting for approval</b> in Teams &amp; players.</li>
+          <li>Check each change: logo, new players, changed details and photos, removed players.</li>
+          <li><b>Approve</b> puts it on air; <b>Send back…</b> returns it with your note.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="cols2" style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:16px">
+      <figure class="shot-dark" style="margin:0"><img src="{{img:approval}}" alt="Teams and players: the team manager is active, and a box Waiting for approval lists a new logo and two new players with Approve and Send back buttons"><figcaption style="color:#9aabc4;padding:4px">What you see in Teams &amp; players: the manager's status, and every change waiting for approval.</figcaption></figure>
+      <figure style="margin:0"><img src="{{img:teampage}}" alt="The team page on a phone: Team A1, a banner Waiting for the editor's approval, the logo and the squad" style="max-width:260px;border:1px solid #d6dde8;border-radius:12px"><figcaption class="muted" style="padding:4px">What the manager sees on their phone.</figcaption></figure>
+    </div>
+    <div class="note"><b>Squad deadline: Saturday 6 March 2027, 23:59,</b> one week before the dry run. Change it in <b>Teams &amp; players → Team managers</b>. After it, the team page is read-only and invites don't work; you can still approve what was submitted in time.</div>
+    <div class="note"><b>Good to know:</b> one manager per team. A <b>New invite</b> replaces the old link and the manager's password (use it when they forget it). <b>Cancel access</b> stops everything at once. After five wrong passwords, that team's sign-in locks for 15 minutes. The team name, code and colours stay with you. Team managers never get a dashboard sign-in.</div>
   </div>
 </section>
 
@@ -563,7 +602,7 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
   <div class="wrap">
     <div class="sechead"><h2>Match day, from the dry run to close-down</h2><div class="tags"></div></div>
     <div class="timeline">
-      <div class="t">T−14 days</div><div class="w"><p>Squads in: teams, codes, colours and squads entered. Logos and photos uploaded.</p><p class="by">Tournament lead, Comms</p></div>
+      <div class="t">T−14 days</div><div class="w"><p>Squad deadline (6 March, 23:59): every team's squad, codes, colours, logos and photos in, whether entered by its manager and approved, or entered by you.</p><p class="by">Tournament lead, Comms</p></div>
       <div class="t">T−7 days</div><div class="w"><p>Dry run: a full practice match scored and streamed to an unlisted test event. Look approved and locked. Backup and restore tried once.</p><p class="by">Everyone</p></div>
       <div class="t">T−1 day</div><div class="w"><p>PCR set up: role passwords set, fixed address, firewall, OBS on the main PC and the backup laptop, YouTube events created.</p><p class="by">App admin, Stream engineer</p></div>
       <div class="t">Morning</div><div class="w"><p>Morning checklist below, before the gates open.</p><p class="by">App admin, Graphics operator</p></div>
@@ -628,7 +667,7 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
       <li>Stream figures: <a href="https://support.google.com/youtube/answer/2853702">YouTube Help, live encoder settings</a>.</li>
       <li>In the project folder: <code style="background:#ffffff22;color:#fff">README.md</code> (set-up and URLs) and <code style="background:#ffffff22;color:#fff">docs/BROADCAST-GUIDE.md</code> (cabling, OBS, YouTube, failover).</li>
     </ul>
-    <p style="margin-top:14px;color:#c9d8ee">ACOS (Abacus Cricket Overlay Service), the ASL 2027 live cricket graphics app, was developed for DTS by Kashan Asim. Handbook version 1.3, December 2026. Screenshots show sample data.</p>
+    <p style="margin-top:14px;color:#c9d8ee">ACOS (Abacus Cricket Overlay Service), the ASL 2027 live cricket graphics app, was developed for DTS by Kashan Asim. Handbook version 1.4, December 2026. Screenshots show sample data.</p>
   </div>
 </footer>
 
@@ -648,7 +687,7 @@ const ROLES = [
   { id: "admin", name: "App admin", who: "DTS IT (the app's owner)", where: "Graphics & Stream PC", when: "Set-up week, match-day morning, close-down",
     signIn: "admin", job: ["Install and start the app; make the role passwords and give each person only theirs", "Reset a forgotten password in Your account and give the one-time password in person", "Fixed network address, firewall, UPS, no sleep", "Backups during the day; restore if a PC fails", "On call all day for the crew"] },
   { id: "lead", name: "Tournament lead", who: "DTS Tournament role", where: "Any dashboard, off the desk", when: "Weeks before, and between matches", signIn: "editor",
-    job: ["Teams, codes, colours and squads", "Fixtures, rules and playing XIs", "Puts each match live; toss information to the scorer", "Fills the knockouts; signs off every result against the official book"] },
+    job: ["Teams, codes, colours and squads", "Invites the team managers and approves their squads", "Fixtures, rules and playing XIs", "Puts each match live; toss information to the scorer", "Fills the knockouts; signs off every result against the official book"] },
   { id: "scorer", name: "Scorer and relief scorer", who: "Two people who swap every four matches", where: "Scorer screen, with a clear view of the square", when: "Every ball of every match", signIn: "scorer",
     job: ["Toss, openers and bowler at the start", "One key per ball; next batter and bowler when asked", "Fixes mistakes in the ball log", "The relief scorer checks the ball log against the official scorebook"] },
   { id: "gfx", name: "Graphics operator", who: "DTS Production crew", where: "On air screen, beside the director", when: "All day", signIn: "presenter",
@@ -698,6 +737,7 @@ const TASKS = [
   ["Reset a forgotten password", { admin: "D" }],
   ["Upload logos, photos, brand marks", { comms: "D", lead: "H" }],
   ["Teams and squads", { lead: "D", comms: "H" }],
+  ["Invite team managers; approve their squads", { lead: "D", comms: "H" }],
   ["Fixtures, rules, playing XIs", { lead: "D", scorer: "H" }],
   ["The on-air look", { comms: "A", gfx: "D" }],
   ["Put a match live, toss, openers", { lead: "H", scorer: "D" }],
@@ -824,6 +864,9 @@ const TROUBLE = [
   ["A key does nothing", "A text box is selected, or the app is waiting for a choice (new batter or bowler): the yellow box says which. Click an empty part of the screen and try again."],
   ["The scorer's tablet can't connect", "It must be on the production network, not guest Wi-Fi. Open http://<PC address>:9090 and sign in with your role's username and password."],
   ["A screen says \"This screen isn't for your role\"", "You're signed in with another role. Use your own tabs, or Sign out (top right) and sign in with the right role."],
+  ["A team manager says their invite was already used", "If it wasn't them, press Cancel access in Teams & players, then New invite, and give them the new link directly."],
+  ["A team manager can't sign in", "After five wrong passwords their team's sign-in locks for 15 minutes. If they've forgotten the password, send a New invite."],
+  ["A team's changes aren't on air", "They need your approval: Teams & players shows Waiting for approval next to the team. Or you sent them back, or the manager hasn't submitted yet."],
   ["I forgot my password", "Ask the admin to reset it in Your account → All accounts. You get a one-time password, good for one sign-in within 24 hours; then you choose your own."],
   ["Every screen asks me to choose a new password", "You signed in with a one-time password. Choose your own (12+ characters) and the screens come back."],
   ["I was signed out in the middle of the day", "Someone changed or reset your role's password (or the app was restarted). Sign in again; if your password no longer works, ask the admin."],

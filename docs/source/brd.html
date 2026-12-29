@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACOS · Business Requirements Document v1.2</title>
+<title>ACOS · Business Requirements Document v1.3</title>
 <style>
 {{css}}
 @page{size:A4;margin:16mm 16mm 18mm;
   @top-left{content:"Abacus Cricket Overlay Service (ACOS)";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0B4EA2}
-  @top-right{content:"Business Requirements Document · v1.2";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
-  @bottom-left{content:"ACOS · Business Requirements Document · v1.2 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @top-right{content:"Business Requirements Document · v1.3";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
+  @bottom-left{content:"ACOS · Business Requirements Document · v1.3 · 29 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 @page:first{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
 </style>
@@ -26,8 +26,8 @@
     <p class="sub">Live scoring, broadcast graphics and score screens for the Abacus Super League 2027, built to work on its own and open for AI add-ons.</p>
   </div>
   <dl class="meta">
-    <div><dt>Version</dt><dd>1.2</dd></div>
-    <div><dt>Date</dt><dd>28 December 2026</dd></div>
+    <div><dt>Version</dt><dd>1.3</dd></div>
+    <div><dt>Date</dt><dd>29 December 2026</dd></div>
     <div><dt>Status</dt><dd>For management approval</dd></div>
     <div><dt>Owner</dt><dd>DTS</dd></div>
   </dl>
@@ -40,8 +40,8 @@
   <table class="kv">
     <tbody>
       <tr><td>Document</td><td>Business Requirements Document (BRD) for the Abacus Cricket Overlay Service (ACOS)</td></tr>
-      <tr><td>Companion document</td><td>ACOS Use Case Document v1.2: how each person and system uses ACOS, step by step</td></tr>
-      <tr><td>Version and date</td><td>1.2 · 28 December 2026</td></tr>
+      <tr><td>Companion document</td><td>ACOS Use Case Document v1.3: how each person and system uses ACOS, step by step</td></tr>
+      <tr><td>Version and date</td><td>1.3 · 29 December 2026</td></tr>
       <tr><td>Prepared by</td><td>Kashan Asim, DTS</td></tr>
       <tr><td>Status</td><td>For management approval. Once approved, this version is the requirements baseline (section 14).</td></tr>
     </tbody>
@@ -52,7 +52,8 @@
     <thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead>
     <tbody><tr><td class="id">1.0</td><td>16 Dec 2026</td><td>First issue. Locks ACOS 1.0 as built and the AI add-ons planned for ACOS 1.1.</td></tr>
     <tr><td class="id">1.1</td><td>28 Dec 2026</td><td>Adds password management, built in ACOS 1.0.1: change your own password, and the admin's reset with a one-time password (FR-27, FR-28, P10, AC-14).</td></tr>
-    <tr><td class="id">1.2</td><td>28 Dec 2026</td><td>Answers to the QA review: squad paste, rule changes after scoring starts, net run rate, overthrows, results by decision, flash order, API key revocation, restore size, shared role accounts, password reuse and repeated resets, internet loss, photos, the accepted developer-tools risk. Passwords now stored with scrypt (NFR-05). Adds a capacity target (NFR-11, AC-15).</td></tr></tbody>
+    <tr><td class="id">1.2</td><td>28 Dec 2026</td><td>Answers to the QA review: squad paste, rule changes after scoring starts, net run rate, overthrows, results by decision, flash order, API key revocation, restore size, shared role accounts, password reuse and repeated resets, internet loss, photos, the accepted developer-tools risk. Passwords now stored with scrypt (NFR-05). Adds a capacity target (NFR-11, AC-15).</td></tr><    <tr><td class="id">1.3</td><td>29 Dec 2026</td><td>Adds team managers, built in ACOS 1.0.2: each team's manager keeps their own squad, photos and logo up to date on a team page, and the editor approves every change before it goes on air (BR-12, FR-29 – FR-35, P11, AC-16, AC-17).</td></tr>
+/tbody>
   </table>
 
   <h3>Contents</h3>
@@ -83,7 +84,7 @@
   <div class="facts">
     <div><b>8 teams · 15 matches</b><span>Two groups of four, 12 group matches of 4 overs, semi-finals of 4 overs, a 5-over final</span></div>
     <div><b>20 March 2027</b><span>One day in Lahore, hosted by DTS, streamed live on YouTube</span></div>
-    <div><b>ACOS 1.0 built</b><span>Tested by 39 automated checks on every change; deployed with Docker</span></div>
+    <div><b>ACOS 1.0 built</b><span>Tested by 43 automated checks on every change; deployed with Docker</span></div>
     <div><b>ACOS 1.1 planned</b><span>AI commentary with approval, match reports, win chances: about $10 of AI for the day</span></div>
   </div>
 
@@ -116,7 +117,7 @@
     <h2><span class="no">3</span>Scope</h2>
   <div class="cols">
     <div class="card"><h4>In scope: ACOS 1.0 <span class="pill built">Built</span></h4>
-      <ul><li>Tournament set-up: teams, squads, fixtures, rules</li><li>Ball-by-ball scoring with checks and corrections</li><li>On-air graphics: scorebug, flashes, lower thirds, cards, ticker</li><li>On-air design studio</li><li>Points tables, results, statistics, knockouts</li><li>Standalone score screens for TVs and phones</li><li>Public scores API, live event stream and ticker API</li><li>Sign-in by role, password change and reset, backups, Docker deployment</li></ul></div>
+      <ul><li>Tournament set-up: teams, squads, fixtures, rules</li><li>Team managers keeping their own squads, approved by the editor</li><li>Ball-by-ball scoring with checks and corrections</li><li>On-air graphics: scorebug, flashes, lower thirds, cards, ticker</li><li>On-air design studio</li><li>Points tables, results, statistics, knockouts</li><li>Standalone score screens for TVs and phones</li><li>Public scores API, live event stream and ticker API</li><li>Sign-in by role, password change and reset, backups, Docker deployment</li></ul></div>
     <div class="card"><h4>In scope: ACOS 1.1 <span class="pill planned">Planned</span></h4>
       <ul><li>AI commentary lines for the ticker</li><li>Presenter approval of AI lines</li><li>AI match reports</li><li>Win chances and projected scores</li></ul>
       <h4>Out of scope</h4>
@@ -131,7 +132,8 @@
       <tr><td class="k">Admin (DTS IT)</td><td><code>admin</code></td><td>Install and update ACOS, manage passwords and API keys, take and restore backups.</td></tr>
       <tr><td class="k">Scorer (two, taking turns)</td><td><code>scorer</code></td><td>Start each match and enter every ball; fix mistakes; control the air delay.</td></tr>
       <tr><td class="k">Presenter (graphics operator)</td><td><code>presenter</code></td><td>Put graphics and ticker messages on air on the director's call; approve AI lines (1.1).</td></tr>
-      <tr><td class="k">Editor (tournament lead, Comms and design)</td><td><code>editor</code></td><td>Set up teams, squads and fixtures; prepare the on-air look; fill the knockouts; review AI match reports (1.1).</td></tr>
+      <tr><td class="k">Editor (tournament lead, Comms and design)</td><td><code>editor</code></td><td>Set up teams, squads and fixtures; invite team managers and approve their changes; prepare the on-air look; fill the knockouts; review AI match reports (1.1).</td></tr>
+      <tr><td class="k">Team managers (one per team)</td><td>Own password, on the team page (not the dashboard)</td><td>Keep their team's squad, player photos and logo up to date before the squad deadline; the editor approves every change.</td></tr>
       <tr><td class="k">Production crew</td><td>none</td><td>Add the ACOS overlay to OBS or vMix and the screens to the lawn TVs.</td></tr>
       <tr><td class="k">Viewers</td><td>none</td><td>Watch the stream, the lawn screens or the score pages on their phones.</td></tr>
       <tr><td class="k">Other systems</td><td>API key</td><td>Read scores (no key) and post ticker messages (key), for example the ACOS AI service in 1.1.</td></tr>
@@ -185,7 +187,7 @@
     <figcaption>Solid: ACOS 1.0, built. Dashed: the ACOS 1.1 AI add-ons, which use ACOS's existing openings: the live stream to read, the ticker to suggest.</figcaption>
   </figure>
   <ol class="steps">
-    <li><b>Before the day,</b> the editor sets up teams, squads, fixtures and the on-air look; the admin sets up sign-ins and the production crew adds the overlay to OBS.</li>
+    <li><b>Before the day,</b> the editor sets up teams, squads, fixtures and the on-air look, and team managers enter their own squads for the editor to approve; the admin sets up sign-ins and the production crew adds the overlay to OBS.</li>
     <li><b>At each match,</b> the scorer starts the match (toss, openers, bowler) and then enters every ball with one key.</li>
     <li><b>ACOS checks each entry</b> against the Laws, stores it, and recalculates the score, statistics and tables.</li>
     <li><b>After the air delay,</b> the overlay, lawn screens, phones and API all update together. A mistake fixed within the delay is never seen.</li>
@@ -212,6 +214,7 @@
       <tr><td class="id">BR-09</td><td>Never lose scores: automatic backups and a restore in minutes.</td><td>O5</td><td><span class="pill built">Built</span></td></tr>
       <tr><td class="id">BR-10</td><td>Install and update reliably on a venue PC or a cloud server.</td><td>O5</td><td><span class="pill built">Built</span></td></tr>
       <tr><td class="id">BR-11</td><td>Add AI commentary, match reports and win chances without changing the core flow, under human control and within a small budget.</td><td>O6</td><td><span class="pill planned">Planned</span></td></tr>
+      <tr><td class="id">BR-12</td><td>Let each team's manager keep their own squad, photos and logo up to date, with the editor approving every change before it goes on air.</td><td>O2, O4</td><td><span class="pill built">Built</span></td></tr>
     </tbody>
   </table>
 
@@ -255,6 +258,14 @@
       <tr><td class="id">FR-26</td><td>Docker image tested and built automatically on every change (GitHub Actions); one-command update on the server, with no data lost.</td><td><span class="pill should">Should</span></td></tr>
       <tr><td class="id">FR-27</td><td>Each person can change their own role's password in the dashboard. The new password works at once, without a restart, and the account is signed out everywhere else. Only the current password is refused as the new one; earlier passwords may be used again.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-28</td><td>The admin can reset any other account's password. The old one stops working at once and that account is signed out; the admin gets a one-time password, shown once, valid for one sign-in within 24 hours. A new reset replaces any earlier one-time password, which stops working at once. That sign-in must choose a new password before anything else works. Every change and reset is recorded (who, whose, when), never the password.</td><td><span class="pill must">Must</span></td></tr>
+      <tr class="group"><td colspan="3">G · Team managers (Editor approves)</td></tr>
+      <tr><td class="id">FR-29</td><td>The editor invites each team's manager from Teams and players. The invite link is shown once, works once, within 48 hours and never after the squad deadline. A new invite replaces the old one and the manager's password; the editor can cancel access at any time, which signs the manager out. One manager account per team.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-30</td><td>Opening the invite, the manager chooses their own password (12–128 characters). From then on they sign in on the team page (/asl-cricket/team, outside the dashboard) with their team and that password. Five wrong passwords lock that team's sign-in for 15 minutes; a sign-in lasts 12 hours. Team managers can never open the dashboard.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-31</td><td>The manager adds, changes and removes players (name, name on graphics, shirt number, role, captain, wicketkeeper, photo) and the team logo, as often as they like; changes are saved as a draft as they go. The team name, code, group and colours stay with the editor.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-32</td><td>The team page shows the status: draft (not submitted), waiting for approval, sent back (with the editor's note) or approved (live). Changing a submitted squad makes it a draft again until it's submitted again.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-33</td><td>The editor (or the admin) sees every change before and after, then approves it, which puts it on air, or sends it back with a note. Nothing a manager enters reaches the graphics, screens or API before approval. An approval follows the same rules as the editor's own changes: players who have played are kept, marked inactive.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-34</td><td>Photos and logos: JPEG, PNG or WebP, up to 5 MB and 4096 pixels a side, the type checked from the file's content. Location and other details stored in the file are removed. Waiting uploads can be seen only by that team's manager and the signed-in crew; approval moves them into the Assets folders.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-35</td><td>Squad deadline: Saturday 6 March 2027, 23:59 (one week before the dry run), changeable by the editor. After it the team page is read-only and invites stop working; what was submitted before it can still be approved.</td><td><span class="pill must">Must</span></td></tr>
     </tbody>
   </table>
 </section>
@@ -269,10 +280,10 @@
       <tr><td class="id">NFR-02</td><td class="k">Accuracy</td><td>Every figure is recalculated from the ball-by-ball record, so the score, scorecards, tables and statistics can never disagree.</td></tr>
       <tr><td class="id">NFR-03</td><td class="k">Reliability</td><td>Data is saved continuously and survives restarts and updates; graphics are correct straight after a restart; ACOS restarts itself after a crash.</td></tr>
       <tr><td class="id">NFR-04</td><td class="k">Availability</td><td>On a venue PC, ACOS keeps working if the internet fails (only the YouTube stream stops). A cloud server needs the venue's internet. Systems on the venue network keep reading scores; systems on the internet can't reach a venue PC until the internet is back.</td></tr>
-      <tr><td class="id">NFR-05</td><td class="k">Security</td><td>Passwords stored as salted scrypt hashes and API keys as SHA-256 hashes, never as text; HTTPS on servers, where the proxy also limits sign-in and API requests; changes accepted only from ACOS's own dashboard; public outputs read-only; dashboard access limited to the venue (recommended).</td></tr>
+      <tr><td class="id">NFR-05</td><td class="k">Security</td><td>Passwords (crew and team managers) stored as salted scrypt hashes, and API keys and team invites as SHA-256 hashes, never as text; HTTPS on servers, where the proxy also limits sign-in and API requests; changes accepted only from ACOS's own dashboard; public outputs read-only; dashboard access limited to the venue (recommended).</td></tr>
       <tr><td class="id">NFR-06</td><td class="k">Privacy and house rules</td><td>Only names, team, role and photo of players, and scores, are published. No personal details and no prize values on air.</td></tr>
       <tr><td class="id">NFR-07</td><td class="k">Compatibility</td><td>Works with OBS, vMix or any switcher that takes a web page; Chrome or Edge on tablets; any TV or phone with a browser.</td></tr>
-      <tr><td class="id">NFR-08</td><td class="k">Quality gate</td><td>All automated checks (39 today) must pass before a new version is published.</td></tr>
+      <tr><td class="id">NFR-08</td><td class="k">Quality gate</td><td>All automated checks (43 today) must pass before a new version is published.</td></tr>
       <tr><td class="id">NFR-09</td><td class="k">Ease of use</td><td>Plain-language messages; keyboard-first scoring; large buttons for tablets; each role sees only its own screens.</td></tr>
       <tr><td class="id">NFR-10</td><td class="k">Maintainability</td><td>Architecture, API and deployment are documented; add-ons connect without changes to the core.</td></tr>
       <tr><td class="id">NFR-11</td><td class="k">Capacity</td><td>At the same time: up to 10 dashboard sessions, 4 graphics pages (OBS overlays and big screens) and 300 standalone screens or API stream clients, with NFR-01 still met.</td></tr>
@@ -391,12 +402,13 @@
       <li>Squads are entered before the dry run.</li>
       <li>The production network at the venue is private (not guest Wi-Fi).</li>
       <li>Tablets run Chrome or Edge.</li>
-      <li>Players have agreed to their name and photo being shown; Comms collects photos with that consent.</li>
+      <li>Players have agreed to their name and photo being shown; Comms, or the team's manager, collects photos with that consent.</li>
+      <li>Each team names one manager; the editor hands each invite over directly (in person, by phone or a private message).</li>
       <li>Players per side, overs per bowler and last man stands are set per match once the ASL Committee decides; ACOS supports every option.</li></ul></div>
     <div class="card"><h4>Constraints</h4><ul>
       <li>Overlay size is 1920 × 1080.</li>
       <li>English only in ACOS 1.0 and 1.1.</li>
-      <li>Every signed-in role can still open NodeCG's own built-in tabs (graphics list, mixer, uploads, settings); roles cover ACOS's screens and every change.</li></ul></div>
+      <li>Every signed-in role can still open NodeCG's own built-in tabs (graphics list, mixer, uploads, settings); roles cover ACOS's screens and every change. That's why team managers get the team page, never a dashboard sign-in.</li></ul></div>
   </div>
   <div class="card" style="margin-top:10px"><h4>Dependencies</h4>
     <p style="margin:0">NodeCG 2.8 (open-source broadcast graphics framework) and Node.js 24; Docker for servers; GitHub for code, tests and images; OBS or vMix and YouTube for the stream. For ACOS 1.1: an Anthropic API account and internet access for the ACOS AI service.</p></div>
@@ -413,6 +425,8 @@
       <tr><td class="k">The internet fails</td><td>Run ACOS on a venue PC for match day (NFR-04); the lawn screens and the crew keep working. Systems reading scores over the internet wait until it's back.</td></tr>
       <tr><td class="k">Someone changes what isn't theirs</td><td>Sign-in by role, checked on every change (FR-23); HTTPS and venue-only dashboard on servers (NFR-05). Remaining risk, accepted: someone technical with a role's password could still change what's on air from the browser's developer tools (Release Notes KL-02).</td></tr>
       <tr><td class="k">A password is forgotten, or a crew member leaves</td><td>The admin resets it from the dashboard with a one-time password; everyone can change their own (FR-27, FR-28).</td></tr>
+      <tr><td class="k">A team manager's invite or password reaches someone else</td><td>The invite works once and expires; the editor sees when it was opened and can cancel access; every change still needs the editor's approval (FR-29 – FR-33).</td></tr>
+      <tr><td class="k">A manager submits a wrong or unsuitable photo or logo (for example a sponsor's)</td><td>Nothing goes on air without the editor's approval; the editor sends it back with a note (FR-33, NFR-06).</td></tr>
       <tr><td class="k">AI writes something wrong or unsuitable</td><td>Facts-only input (AI-1.2); number checks (AI-3.2); presenter approval (AI-2); expiry (AI-1.4); the ticker can be switched off at once.</td></tr>
       <tr><td class="k">AI costs grow</td><td>Daily spending cap (AI-5.3); lower-cost model option (AI-5.6).</td></tr>
       <tr><td class="k">A later change breaks the flow</td><td>Change control (section 14); automated checks before every release (NFR-08).</td></tr>
@@ -438,6 +452,8 @@
       <tr><td class="id">AC-13</td><td>A full rehearsal stays under the daily AI spending cap.</td><td>1.1</td></tr>
       <tr><td class="id">AC-14</td><td>A forgotten password is reset by the admin; the person signs in once with the one-time password and must choose a new one; the old and the one-time passwords then no longer work.</td><td>1.0.1</td></tr>
       <tr><td class="id">AC-15</td><td>300 phones or screens and the crew's dashboards connected at once: every ball still reaches them within NFR-01.</td><td>1.0.1</td></tr>
+      <tr><td class="id">AC-16</td><td>A team manager opens an invite, enters the squad with photos and a logo, and submits; nothing reaches air until the editor approves, and then it's on the overlay, screens and API.</td><td>1.0.2</td></tr>
+      <tr><td class="id">AC-17</td><td>After the squad deadline the team page is read-only and invites don't work; a submission made in time can still be approved.</td><td>1.0.2</td></tr>
     </tbody>
   </table>
 </section>
@@ -467,6 +483,7 @@
       <tr><td class="id">P8</td><td>Data survives restarts and updates.</td><td>NFR-03</td></tr>
       <tr><td class="id">P9</td><td>ACOS never depends on an add-on.</td><td>IR-04</td></tr>
       <tr><td class="id">P10</td><td>Passwords are never stored, logged or shown as text; a one-time password is shown once, to the admin who made it.</td><td>FR-27, FR-28</td></tr>
+      <tr><td class="id">P11</td><td>Nothing a team manager enters reaches air, the screens or the API before the editor approves it.</td><td>FR-33</td></tr>
     </tbody>
   </table>
 
@@ -502,8 +519,11 @@
       <tr><td>One-time password</td><td>A temporary password the admin gets when resetting someone's password. It works for one sign-in within 24 hours; the person then chooses their own.</td></tr>
       <tr><td>Overthrows</td><td>Extra runs when a fielder's throw goes past the stumps; they make totals such as 5 or 7 off one ball.</td></tr>
       <tr><td>Overlay</td><td>ACOS's transparent graphics layer that sits on top of the camera picture.</td></tr>
+      <tr><td>Squad deadline</td><td>The last moment team managers can change their squads (6 March 2027, 23:59 unless the editor moves it).</td></tr>
       <tr><td>Scorebug</td><td>The always-on score bar on the stream.</td></tr>
       <tr><td>Super over</td><td>A one-over play-off to settle a tie.</td></tr>
+      <tr><td>Team manager</td><td>The person each team names to keep its squad, photos and logo up to date on the team page; the editor approves every change.</td></tr>
+      <tr><td>Team page</td><td>The page team managers use (/asl-cricket/team), outside the dashboard, on a phone or a laptop.</td></tr>
       <tr><td>Ticker</td><td>The line of moving text along the bottom of the stream.</td></tr>
     </tbody>
   </table>

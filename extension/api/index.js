@@ -10,6 +10,7 @@
  *   /asl-cricket/actions/<name>  dashboard actions (POST), checked against the person's role
  *   /asl-cricket/me              who is signed in, their role and the panels they may open
  *   /asl-cricket/account/…       change my password; admin: reset passwords (api/account.js)
+ *   /asl-cricket/team/…          the team page where team managers keep their squads (api/team.js)
  *
  * The public part needs no login: reading (scores, screens, graphics) is open to anyone who can
  * reach the server, and writing (the ticker) needs an API key (apikeys.js, docs/API.md). The
@@ -22,6 +23,7 @@ const path = require("node:path");
 const { UserError, fail } = require("../util.js");
 const { ROLES, roleOf, can, whoCan } = require("../roles.js");
 const mountAccountRoutes = require("./account.js");
+const mountTeamRoutes = require("./team.js");
 const publicGraphics = require("./public-graphics.js");
 
 const ROOT = path.join(__dirname, "..", "..");
@@ -250,8 +252,7 @@ module.exports = function mountHttp(ctx) {
 
   // Only this app's own dashboard can call actions: it sends a custom header, which a page on
   // another website can't add without the browser asking us first (and we never say yes).
-  const fromDashboard = (req) => {
-    if (req.get("x-asl-dashboard") !== "1") return false;
+  const sameOrigin = (req) => {
     const origin = req.get("origin");
     if (!origin) return true;
     try {
@@ -260,6 +261,7 @@ module.exports = function mountHttp(ctx) {
       return false;
     }
   };
+  const fromDashboard = (req) => req.get("x-asl-dashboard") === "1" && sameOrigin(req);
   router.post("/actions/:name", async (req, res) => {
     res.set("Cache-Control", "no-store");
     const reply = (status, code, message) => res.status(status).json({ ok: false, error: { code, message } });
@@ -278,13 +280,16 @@ module.exports = function mountHttp(ctx) {
     } catch (err) {
       return reply(err.status || 400, err.code || "BAD_REQUEST", err.message);
     }
-    const result = actions.run(name, data);
+    const result = actions.run(name, data, { by: req.user ? req.user.name : "local" });
     if (result.ok && name !== "score" && !name.startsWith("ticker:") && name !== "graphics:set") log.info("%s (%s) ran %s", req.user ? req.user.name : "local", role, name);
     res.status(result.ok ? 200 : 400).json(result);
   });
 
   // ------------------------------------------------------------------ accounts and passwords
   mountAccountRoutes({ router, accounts, roleOf: (req) => roleOf(req, loginEnabled), fromDashboard, readJson, log });
+
+  // ------------------------------------------------------------------ the team page (team managers)
+  mountTeamRoutes({ router, managers: ctx.managers, shapes: out, roleOf: (req) => roleOf(req, loginEnabled), sameOrigin, readJson, log, root: ROOT });
 
   // ------------------------------------------------------------------ OBS graphics without a login
   publicGraphics({ router, nodecg, store });

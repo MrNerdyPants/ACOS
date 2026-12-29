@@ -34,7 +34,7 @@ You need **Node.js 20 or newer** (the LTS version from nodejs.org) and **Git**.
 git clone https://github.com/MrNerdyPants/ACOS.git asl-cricket
 cd asl-cricket
 npm ci
-npm test            # optional: 39 tests, about 15 seconds
+npm test            # optional: 43 tests, about 15 seconds
 ```
 
 If npm reports that an install script was blocked, run `npm rebuild better-sqlite3`. That is NodeCG's database driver.
@@ -88,6 +88,19 @@ About one-time passwords:
 - **Give them in person or by phone,** never in a group chat.
 - **The admin can't reset their own password there.** They change it under My password like everyone else.
 - **The admin's list shows each account's state:** Active, One-time password issued (with when it expires), or Choosing a new password. It also lists recent changes: who changed or reset which password, and when. It never shows a password.
+
+### Team managers
+
+Each team's manager can keep their own squad, player photos and logo up to date on the **team page**, `https://<your-address>/asl-cricket/team`, from their phone. The editor approves every change before it goes on air.
+
+1. **Invite:** in **Teams & players**, pick the team and press **Invite manager**. The link is shown once and works once, within 48 hours. Give it to the manager directly.
+2. **The manager** opens it, chooses their own password (12+ characters), enters the squad and presses **Submit for approval**.
+3. **The editor** sees "Waiting for approval", checks each change before and after, and presses **Approve** (it goes live) or **Send back…** with a note.
+
+- **Squad deadline:** Saturday 6 March 2027, 23:59, one week before the dry run. Change it in **Teams & players → Team managers**. After it, the team page is read-only and invites don't work.
+- **Forgotten password, or the link reached someone else:** press **New invite** (it replaces the old link and password) or **Cancel access**. Five wrong passwords lock that team's sign-in for 15 minutes.
+- **Where it's kept:** manager passwords and invites as hashes in `cfg/acos-team-managers.json`; photos and logos waiting for approval in `assets/asl-cricket/pending/`. Both are inside the existing folders and Docker volumes. Backups hold the approved teams, not drafts or manager accounts.
+- **On a server,** the team page must be reachable from managers' phones. The Caddy example below already allows everything under `/asl-cricket/` from anywhere, while the dashboard stays limited to the venue.
 
 ### Changing passwords from the command line
 
@@ -162,7 +175,7 @@ Run setup with `--host 127.0.0.1` so the app itself is only reachable through th
 
 ```caddy
 scores.example.com {
-	# Public: the overlay and big screen, standalone screens, the read API, logos and photos.
+	# Public: the overlay and big screen, standalone screens, the read API, logos and photos, and the team page.
 	# (Dashboard actions under /asl-cricket/ also need a sign-in, which only the venue can get.)
 	@public path /asl-cricket/*
 	handle @public {
@@ -222,6 +235,7 @@ The page is read-only. It shows exactly what the On air panel puts on air, after
 - [ ] `npm test` passes on the machine.
 - [ ] `npm run setup` done; the four passwords are in the password manager.
 - [ ] Each crew member has signed in once and chosen their own password in **Your account**, or the admin has given them their role's password in person.
+- [ ] Every team's squad, photos and logo approved by the squad deadline (6 March, 23:59), whether entered by its manager or by the editor.
 - [ ] Each person has signed in with their own role and seen their own panel.
 - [ ] The app restarts by itself (pm2 or systemd).
 - [ ] HTTPS works (on a server); the dashboard is refused from outside the venue address.
@@ -235,7 +249,7 @@ The repository has a `Dockerfile` and a `docker-compose.yml`. The image holds th
 
 | Volume | Holds |
 |---|---|
-| `cfg` | The role password hashes, the session secret, and who must choose a new password |
+| `cfg` | The role password hashes, the session secret, who must choose a new password, and the team managers' passwords and invites (as hashes) |
 | `db` | Teams, matches, scores, designs, API key hashes |
 | `assets` | Uploaded logos, photos, fonts |
 | `backups` | Automatic backups |

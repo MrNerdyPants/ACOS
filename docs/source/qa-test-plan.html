@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACOS · QA Test Plan v1.2</title>
+<title>ACOS · QA Test Plan v1.3</title>
 <style>
 {{css}}
 @page{size:A4;margin:14mm 15mm 16mm;
-  @bottom-left{content:"ACOS · QA Test Plan · v1.2 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @bottom-left{content:"ACOS · QA Test Plan · v1.3 · 29 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 pre{font:9pt/1.45 Consolas,ui-monospace,monospace;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0 10px;white-space:pre-wrap;break-inside:avoid}
 </style>
@@ -15,28 +15,29 @@ pre{font:9pt/1.45 Consolas,ui-monospace,monospace;background:var(--panel);border
 <div class="doc">
 <section>
   <div class="bandhead">
-    <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">QA test plan · v1.2</span></div>
-    <h1>Testing ACOS 1.0.1 <span>· test plan</span></h1>
+    <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">QA test plan · v1.3</span></div>
+    <h1>Testing ACOS 1.0.2 <span>· test plan</span></h1>
     <p>How the Abacus Cricket Overlay Service is tested and signed off before the ASL 2027 dry run.</p>
     <div class="stripe"></div>
   </div>
 
   <table class="kv">
     <tbody>
-      <tr><td>Build under test</td><td>ACOS 1.0.1: 1.0.0 (commit <code>326d2e8</code>) plus password management. Record the commit number from GitHub with every result.</td></tr>
-      <tr><td>Prepared by</td><td>DTS · 22 December 2026, updated 28 December 2026 for 1.0.1</td></tr>
+      <tr><td>Build under test</td><td>ACOS 1.0.2: 1.0.1 (commit <code>481e012</code>: passwords in the dashboard) plus team managers. Record the commit number from GitHub with every result.</td></tr>
+      <tr><td>Prepared by</td><td>DTS · 22 December 2026, updated 29 December 2026 for 1.0.2</td></tr>
       <tr><td>QA pack</td><td><code>docs/ACOS-Docs/qa/</code>: this plan, <b>ACOS-QA-Test-Cases.xlsx</b> (test cases, match scripts, defect log) and <code>test-data/ACOS-QA-start-backup.json</code>. Requirements: <code>docs/ACOS-Docs/requirements/</code>.</td></tr>
-      <tr><td>Read first</td><td>Release Notes v1.0.1 (what's new, known limitations); Business Requirements Document v1.2 (what ACOS must do); Use Case Document v1.2 (how each task should flow); the answers to QA's questions (<code>ACOS-QA-Answers.md</code> in this folder)</td></tr>
+      <tr><td>Read first</td><td>Release Notes v1.0.2 (what's new, known limitations); Business Requirements Document v1.3 (what ACOS must do); Use Case Document v1.3 (how each task should flow); the answers to QA's questions (<code>ACOS-QA-Answers.md</code> in this folder)</td></tr>
     </tbody>
   </table>
 
   <h2><span class="no">1</span>Purpose</h2>
-  <p>Confirm that ACOS 1.0.1 does what the Business Requirements Document asks of it, find defects before the dry run, and give the DTS lead a clear go or no-go for match day.</p>
+  <p>Confirm that ACOS 1.0.2 does what the Business Requirements Document asks of it, find defects before the dry run, and give the DTS lead a clear go or no-go for match day.</p>
 
   <h2><span class="no">2</span>Scope</h2>
   <div class="cols">
     <div class="card"><h4>In scope</h4><ul>
       <li>Sign-in, roles and passwords (FR-23, FR-27, FR-28)</li>
+      <li>Team managers: invites, the team page, approval, the squad deadline (FR-29 – FR-35)</li>
       <li>Teams, squads, fixtures, rules (FR-01 – FR-04)</li>
       <li>Scoring, corrections, air delay (FR-05 – FR-11)</li>
       <li>On-air graphics and ticker (FR-12 – FR-17)</li>
@@ -89,10 +90,11 @@ docker compose up -d                            # starts ACOS on port 9090</pre>
       <tr><td><code>presenter</code></td><td>Graphics and ticker tests.</td></tr>
       <tr><td><code>editor</code></td><td>Teams, fixtures, design and knockout tests.</td></tr>
       <tr><td>API key <code>qa-tests</code></td><td>Ticker API tests.</td></tr>
+      <tr><td>Team managers</td><td>Invited by the editor for Team A1 and Team B1 in each cycle (TC-74). Use a phone for the team page, and a second browser or device as the editor.</td></tr>
     </tbody>
   </table>
   <p class="muted">Every role must also be tried against screens and actions that aren't its own (the access tests in the workbook).</p>
-  <div class="note"><b>Password tests change these passwords.</b> Run them at the end of a cycle, and note each new password with the QA passwords. To put a role back, the admin resets it (<b>Your account</b>) or runs <code>npm run setup -- --reset &lt;role&gt;</code> on the QA copy.</div>
+  <div class="note"><b>Password and team manager tests change these passwords and squads.</b> Run them at the end of a cycle, and note each new password with the QA passwords. To put a role back, the admin resets it (<b>Your account</b>) or runs <code>npm run setup -- --reset &lt;role&gt;</code> on the QA copy.</div>
 
   <h2><span class="no">5</span>How we test</h2>
   <table>
@@ -107,7 +109,7 @@ docker compose up -d                            # starts ACOS on port 9090</pre>
       <tr><td class="k">Regression</td><td>After every fix: the protected flows (BRD section 14) and the match scripts</td><td>Test cases marked <b>Regression</b></td></tr>
     </tbody>
   </table>
-  <p>The 39 automated checks run by GitHub Actions on every change complement this plan; they don't replace it.</p>
+  <p>The 43 automated checks run by GitHub Actions on every change complement this plan; they don't replace it.</p>
   <div class="note blue"><b>Rules the committee hasn't decided yet</b> (players per side, overs per bowler, last man stands): ACOS supports every option, and FR-02 asks that each can be set per match. Test with the defaults and with each option switched on (TC-68). When the committee decides, set the values in Matches and repeat the three match scripts once.</div>
   <div class="note blue"><b>Where it runs on the day</b> is DTS's decision (a venue PC is recommended, BRD NFR-04). Test the QA copy with Docker (section 3), and repeat the capacity test (TC-73) on the event machine at the dry run.</div>
 

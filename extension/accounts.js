@@ -331,4 +331,4 @@ function createAccounts({ nodecg, log, cfgDir, now = () => Date.now() }) {
   return { available, status, list, history, signIn, changePassword, resetPassword, signOutEverywhere, verify, installStrategy, OTP_HOURS, MIN_LENGTH, files: { nodecgFile, stateFile } };
 }
 
-module.exports = { createAccounts, hashMatches, hashPassword, passwordMatches, newOneTimePassword, roleOfUser, SCRYPT, OTP_HOURS, MIN_LENGTH };
+module.exports = { createAccounts, hashMatches, hashPassword, passwordMatches, newOneTimePassword, roleOfUser, writeAtomic, SCRYPT, OTP_HOURS, MIN_LENGTH };

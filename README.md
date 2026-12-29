@@ -23,7 +23,7 @@ This project adds the cricket parts:
 | For | Document |
 |---|---|
 | Everyone | [Product Overview](docs/ACOS-Docs/product/ACOS-Product-Overview.pdf): what ACOS is, in two pages |
-| Everyone | [Release Notes v1.0.1](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.1.pdf): what's new (passwords in the dashboard) and known limitations; [v1.0](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.pdf) |
+| Everyone | [Release Notes v1.0.2](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.2.pdf): what's new (team managers) and known limitations; earlier: [v1.0.1](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.1.pdf), [v1.0](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.pdf) |
 | The crew | [Crew Handbook](docs/ACOS-Docs/ASL-Cricket-Crew-Handbook.html), interactive ([PDF](docs/ACOS-Docs/ASL-Cricket-Crew-Handbook.pdf)): roles, set-up, scoring, presenting, match-day runbook |
 | Management | [Business Requirements](docs/ACOS-Docs/requirements/ACOS-BRD.pdf) and [Use Cases](docs/ACOS-Docs/requirements/ACOS-Use-Cases.pdf): the locked requirements and every user flow |
 | QA | [QA pack](docs/ACOS-Docs/qa/README.md): test plan, test cases workbook, test data |
@@ -82,7 +82,8 @@ GitHub Actions tests every push, publishes the image to `ghcr.io`, and can deplo
 | **Scorer** | `scorer` | Ball-by-ball entry from the keyboard (see the keys below). Asks for the new batter and the next bowler with numbered choices. The ball log can edit, insert or delete any earlier entry. Also: air delay, Hold air, and tools for retire, penalty, revised target, end of innings and result. |
 | **On air** | `presenter` | A live program monitor and one-click graphics: <ul><li>lower thirds: striker, non-striker, bowler, partnership, chase, toss, any player, custom message</li><li>full-screen cards: intro, toss, batting and bowling cards per innings, summary, result with player of the match, points table, playing XI, coming up, leaders</li><li>the ticker queue: messages that **repeat** or play **once**, play next, remove, speed; messages from other programs show where they came from</li><li>the brand mark, flashes on or off, and **TAKE ALL OFF**</li></ul>Keyboard too. |
 | **Matches** | `editor` | Fixtures, teams, start time, toss, playing XI and rules (overs, players per side, wides and no-balls, free hit, bowler quota, consecutive overs, last man stands, super over). Also: go live, fill the knockouts from the table. |
-| **Teams & players** | `editor` | Team names, scorebug codes, three colours and logo. Squads with photos, roles, captain and keeper. Paste a whole squad at once. |
+| **Teams & players** | `editor` | Team names, scorebug codes, three colours and logo. Squads with photos, roles, captain and keeper. Paste a whole squad at once. **Team managers:** invite each team's manager, approve or send back what they submit, set the squad deadline. |
+| **Team page** (`/asl-cricket/team`) | team managers (own password; not the dashboard) | Each team's manager keeps their squad, photos and logo up to date on their phone; nothing goes on air until the editor approves. |
 | **Design studio** | `editor` | The whole look, edited live on a draft with a preview: <ul><li>3 scorebug skins and their position and size</li><li>14 colours, fonts (including uploaded ones), corners, opacity, shadow and motion</li><li>flash texts and milestones, what the scorebug shows, the brand mark, card background, and custom CSS</li></ul>Save, load, export and import designs, then **Apply to air**. |
 | **Tournament** | everyone views; `editor` changes | Points table with net run rate, results, points for a win, tie and no result. **Backup & settings** (`admin`): download or restore a backup, copy source and screen URLs, API keys, add sample squads, reset. |
 | **Assets** (NodeCG) | any signed-in role | Upload team logos, player photos, brand marks, backgrounds and fonts. They appear in the pickers straight away. |
@@ -164,6 +165,8 @@ extension/feed.js       live events for the API stream
 extension/apikeys.js    API keys for programs that write
 extension/roles.js      who may open which panel and run which action
 extension/accounts.js   passwords: sign-in check, change your own, admin reset with one-time passwords
+extension/managers.js   team managers: invites, team page sign-in, drafts, the editor's approval
+extension/images.js     checks uploaded photos and logos, strips their location data
 extension/backups.js    backup files
 extension/actions/      what the dashboard can ask the server to do, one file per area
 extension/api/          HTTP API, live stream, standalone screens, public media
@@ -171,10 +174,11 @@ extension/seed.js       ASL 2027 first-run data
 dashboard/              the consoles (plain HTML, CSS, JS)
 graphics/               overlay.html, bigscreen.html
 screens/                standalone screens (TVs, phones), built on the public API
+team/                   the team page for team managers
 scripts/setup.mjs       writes cfg/nodecg.json: first role passwords, host, port
 Dockerfile, docker/     the app as a container (docker-compose.yml runs it with its data in volumes)
 .github/workflows/      GitHub Actions: test, build and publish the image, deploy
-tests/                  npm test: engine, tournament, roles, accounts, and the whole server on a NodeCG stand-in
+tests/                  npm test: engine, tournament, roles, accounts, team managers, and the whole server on a NodeCG stand-in
 docs/                   DEPLOYMENT.md; ACOS-Docs/ (guides, crew handbook, product/, requirements/ and qa/ PDFs,
                         workbook, test data); source/ + build.py make the PDFs
 ```
@@ -199,10 +203,12 @@ Saved data lives in `db/` (NodeCG's database), uploads in `assets/` and backups 
   - the live stream (one event per ball, undo as a correction)
   - API keys
   - the ticker queue: once and loop, play next, expiry
+- **Passwords and team managers:** password changes and resets, one-time passwords, invites, the team page, uploads, approval and the squad deadline.
 
 ## Security notes
 
 - **Logins and roles.** `npm run setup` turns on NodeCG's login with one account per role and stores only a salted scrypt hash of each password in `cfg/nodecg.json`, which is git-ignored. Everyone changes their own password in the **Your account** tab; the admin resets forgotten ones there with a one-time password. Every dashboard action is checked on the server against the role (`extension/roles.js`), and refused if it doesn't come from the app's own dashboard. Graphics use a per-install key in their URL; treat it like a password.
+- **Team managers** sign in only on the team page, never the dashboard. Their invite works once; their password is stored as a salted scrypt hash; nothing they enter is public or on air until the editor approves it.
 - **On a server.** Use HTTPS through a reverse proxy, and keep the dashboard to the venue's address: see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 - **Network.** The server listens on port 9090 on every network interface so tablets can connect. Keep it on the production LAN, not guest Wi-Fi.
 - **Public data.** Reading `/asl-cricket/api/*` and the screens needs no login; they show what's on air, fixtures, squads and tables.

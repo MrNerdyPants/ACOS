@@ -44,6 +44,10 @@ module.exports = function createStore(nodecg) {
     ticker: rep("ticker", DEFAULT_TICKER), // the ticker queue; see ticker.js
     settings: rep("settings", { airDelayMs: 1500, hold: false }), // air delay and Hold air
     apiKeys: rep("apiKeys", []), // [{ id, name, hash, hint, createdAt, lastUsedAt }]; see apikeys.js
+    teamDrafts: rep("teamDrafts", {}), // { [teamId]: the team manager's draft and its status }; see managers.js
+
+    // ---- rebuilt at start from cfg/acos-team-managers.json (managers.js); no secrets
+    teamManagers: rep("teamManagers", {}, { persistent: false }), // { [teamId]: { state, inviteExpiresAt, activeSince, lockedUntil } }
 
     // ---- rebuilt at start (publisher.js)
     live: rep("live", null, { persistent: false }), // the live match as the scorer sees it, updated at once
@@ -53,6 +57,7 @@ module.exports = function createStore(nodecg) {
   };
 
   // Repair anything an older version or a hand edit left behind.
+  if (!store.tournament.value.squadDeadline) store.tournament.value.squadDeadline = seed.tournament().squadDeadline;
   store.theme.value = Themes.normalize(plain(store.theme.value));
   store.themeDraft.value = Themes.normalize(plain(store.themeDraft.value || store.theme.value));
   const g = Object.assign(plain(DEFAULT_GRAPHICS), plain(store.graphics.value));

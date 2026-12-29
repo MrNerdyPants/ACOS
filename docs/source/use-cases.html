@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACOS · Use Case Document v1.2</title>
+<title>ACOS · Use Case Document v1.3</title>
 <style>
 {{css}}
 @page{size:A4;margin:16mm 16mm 18mm;
   @top-left{content:"Abacus Cricket Overlay Service (ACOS)";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0B4EA2}
-  @top-right{content:"Use Case Document · v1.2";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
-  @bottom-left{content:"ACOS · Use Case Document · v1.2 · 28 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @top-right{content:"Use Case Document · v1.3";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
+  @bottom-left{content:"ACOS · Use Case Document · v1.3 · 29 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 @page:first{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
 </style>
@@ -23,13 +23,13 @@
   <div class="main">
     <div class="kicker">Use Case Document</div>
     <h1>Abacus Cricket Overlay Service <span>ACOS</span></h1>
-    <p class="sub">Who uses ACOS, for what, and how each task flows from start to finish. Covers ACOS 1.0 as built (with the password management added in 1.0.1) and the ACOS 1.1 AI add-ons.</p>
+    <p class="sub">Who uses ACOS, for what, and how each task flows from start to finish. Covers ACOS 1.0 as built (with the password management added in 1.0.1 and the team managers in 1.0.2) and the ACOS 1.1 AI add-ons.</p>
   </div>
   <dl class="meta">
-    <div><dt>Version</dt><dd>1.2</dd></div>
-    <div><dt>Date</dt><dd>28 December 2026</dd></div>
+    <div><dt>Version</dt><dd>1.3</dd></div>
+    <div><dt>Date</dt><dd>29 December 2026</dd></div>
     <div><dt>Status</dt><dd>For management approval</dd></div>
-    <div><dt>Companion</dt><dd>ACOS BRD v1.2</dd></div>
+    <div><dt>Companion</dt><dd>ACOS BRD v1.3</dd></div>
   </dl>
 </section>
 
@@ -46,7 +46,8 @@
     <thead><tr><th>Actor</th><th>Sign-in</th><th>Who</th><th>Responsible for</th></tr></thead>
     <tbody>
       <tr><td class="k">Admin</td><td><code>admin</code></td><td>DTS IT</td><td>Installing and updating ACOS, passwords and API keys, backups.</td></tr>
-      <tr><td class="k">Editor</td><td><code>editor</code></td><td>Tournament lead, Comms and design</td><td>Teams, squads, fixtures, rules, the on-air look, knockouts, match report drafts.</td></tr>
+      <tr><td class="k">Editor</td><td><code>editor</code></td><td>Tournament lead, Comms and design</td><td>Teams, squads, fixtures, rules, the on-air look, knockouts, team managers' invites and approvals, match report drafts.</td></tr>
+      <tr><td class="k">Team manager</td><td>Own password, team page</td><td>One per team, named by the team</td><td>Their own team's squad, player photos and logo, before the squad deadline. Never the dashboard.</td></tr>
       <tr><td class="k">Scorer</td><td><code>scorer</code></td><td>Two scorers taking turns</td><td>Starting each match, every ball, corrections, the air delay.</td></tr>
       <tr><td class="k">Presenter</td><td><code>presenter</code></td><td>Graphics operator</td><td>Graphics and the ticker on the director's call; approving AI suggestions.</td></tr>
       <tr><td class="k">Production crew</td><td>none</td><td>Director, stream engineer</td><td>The overlay in OBS or vMix; the lawn screens.</td></tr>
@@ -61,25 +62,27 @@
 <section class="page">
     <h2><span class="no">3</span>Use cases at a glance</h2>
   <figure>
-    <svg viewBox="0 0 760 452" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="Actors and their use cases around ACOS">
+    <svg viewBox="0 0 760 562" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="Actors and their use cases around ACOS">
       <g stroke="#9fb3cf" stroke-width="1.4">
-        <line x1="210" y1="56" x2="280" y2="200"/><line x1="210" y1="166" x2="280" y2="214"/><line x1="210" y1="276" x2="280" y2="238"/><line x1="210" y1="386" x2="280" y2="252"/>
+        <line x1="210" y1="56" x2="280" y2="200"/><line x1="210" y1="166" x2="280" y2="214"/><line x1="210" y1="276" x2="280" y2="238"/><line x1="210" y1="386" x2="280" y2="252"/><line x1="210" y1="496" x2="300" y2="282"/>
         <line x1="550" y1="56" x2="480" y2="200"/><line x1="550" y1="166" x2="480" y2="214"/><line x1="550" y1="276" x2="480" y2="238"/><line x1="550" y1="386" x2="480" y2="252"/>
       </g>
       <rect x="280" y="170" width="200" height="112" rx="14" fill="#0B1E3F"/>
       <text x="380" y="216" text-anchor="middle" fill="#fff" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="28">ACOS</text>
       <text x="380" y="238" text-anchor="middle" fill="#c9d8ee" font-size="12">Abacus Cricket Overlay Service</text>
-      <text x="380" y="256" text-anchor="middle" fill="#8DC73F" font-size="11.5" font-weight="700">21 use cases</text>
+      <text x="380" y="256" text-anchor="middle" fill="#8DC73F" font-size="11.5" font-weight="700">26 use cases</text>
       <g font-size="11.5">
         <!-- left actors -->
         <g><rect x="10" y="8" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="28" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Admin</text>
-          <text x="22" y="46">UC-01 Sign in with a role</text><text x="22" y="62">UC-15 Manage API keys</text><text x="22" y="78">UC-16 Back up and restore</text><text x="22" y="94">UC-17 Deploy an update</text></g>
+          <text x="22" y="46">UC-01 Sign in · UC-22 Password</text><text x="22" y="62">UC-15 API keys · UC-23 Reset</text><text x="22" y="78">UC-16 Back up and restore</text><text x="22" y="94">UC-17 Deploy an update</text></g>
         <g><rect x="10" y="118" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="138" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Editor</text>
-          <text x="22" y="156">UC-02 Teams and squads</text><text x="22" y="172">UC-03 Fixtures and rules</text><text x="22" y="188">UC-04 On-air design · UC-11 Knockouts</text><text x="22" y="204" fill="#0B4EA2">UC-20 Review match reports (1.1)</text></g>
+          <text x="22" y="156">UC-02 Teams · UC-03 Fixtures</text><text x="22" y="172">UC-04 Design · UC-11 Knockouts</text><text x="22" y="188">UC-24, UC-26 Team managers</text><text x="22" y="204" fill="#0B4EA2">UC-20 Review match reports (1.1)</text></g>
         <g><rect x="10" y="228" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="248" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Scorer</text>
           <text x="22" y="266">UC-05 Start a match</text><text x="22" y="282">UC-06 Score a ball</text><text x="22" y="298">UC-07 Correct a mistake</text><text x="22" y="314">UC-08 Air delay · UC-11 Finish</text></g>
         <g><rect x="10" y="338" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="358" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Presenter</text>
           <text x="22" y="376">UC-09 Show graphics on cue</text><text x="22" y="392">UC-10 Run the ticker</text><text x="22" y="408" fill="#0B4EA2">UC-19 Approve AI lines (1.1)</text><text x="22" y="424" fill="#0B4EA2">UC-21 Win chances (1.1)</text></g>
+        <g><rect x="10" y="448" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="22" y="468" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Team manager</text>
+          <text x="22" y="486">UC-25 Keep our squad up to date</text><text x="22" y="502">On the team page, not the</text><text x="22" y="518">dashboard; the editor approves</text></g>
         <!-- right actors -->
         <g><rect x="550" y="8" width="200" height="98" rx="9" fill="#f2f6fb" stroke="#b8c6da"/><text x="562" y="28" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="15" fill="#0B1E3F">Production crew</text>
           <text x="562" y="46">UC-12 Overlay on the stream</text><text x="562" y="62">UC-13 Lawn screens</text></g>
@@ -114,6 +117,9 @@
       <tr><td class="id">UC-17</td><td>Deploy an update safely</td><td>Admin</td><td><span class="pill built">Built</span></td></tr>
       <tr><td class="id">UC-22</td><td>Change my password</td><td>All staff</td><td><span class="pill built">Built</span></td></tr>
       <tr><td class="id">UC-23</td><td>Reset a forgotten password</td><td>Admin</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-24</td><td>Invite a team manager</td><td>Editor</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-25</td><td>Keep my team's squad up to date</td><td>Team manager</td><td><span class="pill built">Built</span></td></tr>
+      <tr><td class="id">UC-26</td><td>Approve or send back a team's changes</td><td>Editor</td><td><span class="pill built">Built</span></td></tr>
       <tr><td class="id">UC-18</td><td>Suggest a commentary line</td><td>ACOS AI</td><td><span class="pill planned">Planned</span></td></tr>
       <tr><td class="id">UC-19</td><td>Approve or discard an AI suggestion</td><td>Presenter</td><td><span class="pill planned">Planned</span></td></tr>
       <tr><td class="id">UC-20</td><td>Write a match report</td><td>ACOS AI, Editor</td><td><span class="pill planned">Planned</span></td></tr>
@@ -127,7 +133,7 @@
     <h2><span class="no">4</span>The flow of a match day</h2>
   <p>How the use cases follow each other on the day. Steps marked 1.1 arrive with the AI add-ons.</p>
   <figure>
-    <svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="Match day stages and their use cases">
+    <svg viewBox="0 0 760 218" xmlns="http://www.w3.org/2000/svg" font-family="Source Sans 3, Segoe UI, sans-serif" role="img" aria-label="Match day stages and their use cases">
       <g font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="14" fill="#fff" text-anchor="middle">
         <path d="M4 10h112l16 26-16 26H4z" fill="#0B1E3F"/><text x="64" y="41">BEFORE THE DAY</text>
         <path d="M130 10h112l16 26-16 26H130l16-26z" fill="#0B4EA2"/><text x="194" y="41">MATCH START</text>
@@ -137,7 +143,7 @@
         <path d="M634 10h122v52H634l16-26z" fill="#8DC73F"/><text x="700" y="41" fill="#14250a">ALL DAY</text>
       </g>
       <g font-size="11.5" fill="#0f1b2d">
-        <text x="10" y="86">UC-01 Sign in</text><text x="10" y="102">UC-02 Teams</text><text x="10" y="118">UC-03 Fixtures</text><text x="10" y="134">UC-04 Design</text><text x="10" y="150">UC-15 API keys</text><text x="10" y="166">UC-16 Backup</text><text x="10" y="182">UC-17 Deploy</text>
+        <text x="10" y="86">UC-01 Sign in</text><text x="10" y="102">UC-02 Teams</text><text x="10" y="118">UC-03 Fixtures</text><text x="10" y="134">UC-04 Design</text><text x="10" y="150">UC-15 API keys</text><text x="10" y="166">UC-16 Backup</text><text x="10" y="182">UC-17 Deploy</text><text x="10" y="198">UC-24–26 Team squads</text>
         <text x="148" y="86">UC-05 Toss, openers,</text><text x="148" y="102">bowler</text><text x="148" y="118">UC-09 Intro card</text>
         <text x="274" y="86">UC-06 Score a ball</text><text x="274" y="102">UC-07 Correct</text><text x="274" y="118">UC-08 Delay or hold</text><text x="274" y="134" fill="#0B4EA2">UC-18 AI line (1.1)</text><text x="274" y="150" fill="#0B4EA2">UC-19 Approve (1.1)</text>
         <text x="400" y="86">UC-09 Lower thirds,</text><text x="400" y="102">cards</text><text x="400" y="118">UC-10 Ticker</text><text x="400" y="134" fill="#0B4EA2">UC-21 Win chances</text><text x="400" y="150" fill="#0B4EA2">(1.1)</text>
@@ -165,7 +171,7 @@
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>Every team ready with name, code, colours, logo and squad.</dd><dt>Before</dt><dd>Signed in as Editor; logos and photos uploaded in the Assets tab.</dd><dt>Result</dt><dd>Teams appear in fixtures, graphics, screens and the API.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-01</span></div></dd></dl>
       <div class="flow"><h4>Main steps</h4><ol><li>Open Teams and players and pick a team.</li><li>Enter the name, a 2–5 letter code for the scorebug, three colours and the logo.</li><li>Paste the squad (one player per line, as many lines as needed, for example "Bilal Ahmed (c), bat, 7") or add players one by one, with photo, role, captain and keeper.</li><li>Save. ACOS checks the details and stores them.</li></ol>
-      <h4>Other paths</h4><ul><li>Code already used by another team, or missing name: refused with a plain message.</li><li>More than 40 players in a squad: refused when saving.</li><li>Removing a player who has already played: they are kept as inactive so old scorecards keep their names.</li></ul></div>
+      <h4>Other paths</h4><ul><li>Code already used by another team, or missing name: refused with a plain message.</li><li>More than 40 players in a squad: refused when saving.</li><li>A team's manager entered the squad: the editor approves it instead (UC-26).</li><li>Removing a player who has already played: they are kept as inactive so old scorecards keep their names.</li></ul></div>
     </div>
   </div>
 </section>
@@ -332,6 +338,33 @@
     </div>
   </div>
 
+  <div class="uc">
+    <div class="bar"><span class="id">UC-24</span><h3>Invite a team manager</h3><span class="pill actor">Editor</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Let a team's manager keep their own squad up to date.</dd><dt>Before</dt><dd>Signed in as Editor (or Admin); the team exists; before the squad deadline.</dd><dt>Result</dt><dd>The manager has their own password for the team page.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-29</span><span class="chip">FR-30</span><span class="chip">FR-35</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>In Teams and players, the editor picks the team and presses <b>Invite manager</b>.</li><li>ACOS shows the invite link once. It works once, within 48 hours.</li><li>The editor gives it to the manager directly: in person, by phone or in a private message, never in a group.</li><li>The manager opens it, chooses their own password (12 or more characters) and lands on their team page.</li><li>The editor sees the manager as Active, with the time the invite was opened.</li></ol>
+      <h4>Other paths</h4><ul><li>The link was already used and the manager didn't use it: the editor presses <b>Cancel access</b> and sends a new invite; the other person is signed out.</li><li>The manager forgot the password, or the invite expired: the editor sends a new invite, which replaces the old one and the old password.</li><li>After the squad deadline: invites can't be created or opened.</li><li>Five wrong passwords: that team's sign-in is locked for 15 minutes.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-25</span><h3>Keep my team's squad up to date</h3><span class="pill actor">Team manager</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Our squad, photos and logo correct on air.</dd><dt>Before</dt><dd>Signed in on the team page (UC-24); before the squad deadline.</dd><dt>Result</dt><dd>The changes wait for the editor's approval.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-31</span><span class="chip">FR-32</span><span class="chip">FR-34</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>The manager opens …/asl-cricket/team on a phone or laptop and signs in with their team and password.</li><li>They add, change or remove players (name, name on graphics, shirt number, role, captain, wicketkeeper) and take or upload photos and the logo.</li><li>Every change is saved as a draft as they go. The banner says "Draft: not submitted yet".</li><li>They press <b>Submit for approval</b>. The banner says "Waiting for the editor's approval".</li><li>Later the banner shows "Approved: your squad is live", or "Sent back by the editor" with the editor's note.</li></ol>
+      <h4>Other paths</h4><ul><li>A change after submitting: the squad becomes a draft again until it's submitted again.</li><li>Sent back: the manager makes the changes the note asks for and submits again.</li><li>A file that isn't a JPEG, PNG or WebP image, is over 5 MB or is over 4096 pixels a side: refused with the reason. Location details in photos are removed.</li><li>After the squad deadline: the page is read-only.</li><li>Signed out after 12 hours, or when the editor sends a new invite or cancels access: sign in again.</li></ul></div>
+    </div>
+  </div>
+
+  <div class="uc">
+    <div class="bar"><span class="id">UC-26</span><h3>Approve or send back a team's changes</h3><span class="pill actor">Editor</span></div>
+    <div class="body">
+      <dl class="meta"><dt>Goal</dt><dd>Only correct, suitable squads, photos and logos go on air.</dd><dt>Before</dt><dd>Signed in as Editor (or Admin); a team's changes are waiting.</dd><dt>Result</dt><dd>Approved changes are live everywhere; or the manager has the editor's note.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-33</span><span class="chip">NFR-06</span><span class="chip">P11</span></div></dd></dl>
+      <div class="flow"><h4>Main steps</h4><ol><li>Teams and players shows "Waiting for approval" next to the team.</li><li>The editor picks the team and checks each change, before and after: logo, new players, changed fields and photos, removed players.</li><li>The editor presses <b>Approve</b>. The squad and logo go live on the overlay, screens and API; the photos move into the Assets folders.</li><li>The manager sees "Approved: your squad is live".</li></ol>
+      <h4>Other paths</h4><ul><li>Something isn't right (a blurry photo, a sponsor's logo, a misspelt name): the editor presses <b>Send back…</b> with a note; nothing goes on air.</li><li>The editor has unsaved changes of their own to that team: they save or discard them first.</li><li>A removed player who has already played: kept as inactive, so old scorecards keep their name.</li><li>After the squad deadline: what was submitted in time can still be approved.</li></ul></div>
+    </div>
+  </div>
+
 </section>
 
 <section class="page">
@@ -433,13 +466,14 @@
       <tr><td class="k">BR-09 No lost scores</td><td>UC-16</td><td>AC-06</td></tr>
       <tr><td class="k">BR-10 Reliable install and update</td><td>UC-17</td><td>AC-07</td></tr>
       <tr><td class="k">BR-11 AI add-ons under control</td><td>UC-18, UC-19, UC-20, UC-21</td><td>AC-08 – AC-13</td></tr>
+      <tr><td class="k">BR-12 Team managers, with the editor's approval</td><td>UC-24, UC-25, UC-26</td><td>AC-16, AC-17</td></tr>
     </tbody>
   </table>
 
   <h3>Protected flows</h3>
-  <p>These flows must keep working exactly as described after any change (BRD §14, protected behaviours P1–P10):</p>
-  <div class="chips"><span class="chip">UC-01 Sign in with a role</span><span class="chip">UC-06 Score a ball</span><span class="chip">UC-07 Correct a mistake</span><span class="chip">UC-08 Control what goes on air</span><span class="chip">UC-09 Show graphics on cue</span><span class="chip">UC-12 Put the overlay on the stream</span><span class="chip">UC-13 Show scores on TVs and phones</span><span class="chip">UC-14 Read scores from another system</span><span class="chip">UC-16 Back up and restore</span><span class="chip">UC-22 Change my password</span><span class="chip">UC-23 Reset a forgotten password</span></div>
-  <p class="footer-note">ACOS Use Case Document v1.2 · prepared by DTS for ASL 2027 · companion to the ACOS Business Requirements Document v1.2.</p>
+  <p>These flows must keep working exactly as described after any change (BRD §14, protected behaviours P1–P11):</p>
+  <div class="chips"><span class="chip">UC-01 Sign in with a role</span><span class="chip">UC-06 Score a ball</span><span class="chip">UC-07 Correct a mistake</span><span class="chip">UC-08 Control what goes on air</span><span class="chip">UC-09 Show graphics on cue</span><span class="chip">UC-12 Put the overlay on the stream</span><span class="chip">UC-13 Show scores on TVs and phones</span><span class="chip">UC-14 Read scores from another system</span><span class="chip">UC-16 Back up and restore</span><span class="chip">UC-22 Change my password</span><span class="chip">UC-23 Reset a forgotten password</span><span class="chip">UC-26 Approve or send back a team's changes</span></div>
+  <p class="footer-note">ACOS Use Case Document v1.3 · prepared by DTS for ASL 2027 · companion to the ACOS Business Requirements Document v1.3.</p>
 </section>
 
 </div>
