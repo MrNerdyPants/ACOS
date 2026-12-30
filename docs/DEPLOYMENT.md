@@ -34,7 +34,7 @@ You need **Node.js 20 or newer** (the LTS version from nodejs.org) and **Git**.
 git clone https://github.com/MrNerdyPants/ACOS.git asl-cricket
 cd asl-cricket
 npm ci
-npm test            # optional: 43 tests, about 15 seconds
+npm test            # optional: 45 tests, about 15 seconds
 ```
 
 If npm reports that an install script was blocked, run `npm rebuild better-sqlite3`. That is NodeCG's database driver.

@@ -11,6 +11,7 @@
  *   feed.js        live events (ball, status, …) for the API's stream
  *   apikeys.js     keys for programs that write through the API
  *   roles.js       who may open which panel and run which action
+ *   tabs.js        shows each role only its own dashboard tabs
  *   accounts.js    sign-in, changing passwords, the admin's reset with one-time passwords
  *   managers.js    team managers: invites, the team page, drafts, the editor's approval
  *   images.js      checks uploaded photos and logos, and strips their location data

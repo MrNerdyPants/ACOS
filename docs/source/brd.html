@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACOS · Business Requirements Document v1.3</title>
+<title>ACOS · Business Requirements Document v1.4</title>
 <style>
 {{css}}
 @page{size:A4;margin:16mm 16mm 18mm;
   @top-left{content:"Abacus Cricket Overlay Service (ACOS)";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#0B4EA2}
-  @top-right{content:"Business Requirements Document · v1.3";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
-  @bottom-left{content:"ACOS · Business Requirements Document · v1.3 · 29 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @top-right{content:"Business Requirements Document · v1.4";font:700 8.5pt "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a5b73}
+  @bottom-left{content:"ACOS · Business Requirements Document · v1.4 · 30 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 @page:first{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}
 </style>
@@ -26,8 +26,8 @@
     <p class="sub">Live scoring, broadcast graphics and score screens for the Abacus Super League 2027, built to work on its own and open for AI add-ons.</p>
   </div>
   <dl class="meta">
-    <div><dt>Version</dt><dd>1.3</dd></div>
-    <div><dt>Date</dt><dd>29 December 2026</dd></div>
+    <div><dt>Version</dt><dd>1.4</dd></div>
+    <div><dt>Date</dt><dd>30 December 2026</dd></div>
     <div><dt>Status</dt><dd>For management approval</dd></div>
     <div><dt>Owner</dt><dd>DTS</dd></div>
   </dl>
@@ -40,8 +40,8 @@
   <table class="kv">
     <tbody>
       <tr><td>Document</td><td>Business Requirements Document (BRD) for the Abacus Cricket Overlay Service (ACOS)</td></tr>
-      <tr><td>Companion document</td><td>ACOS Use Case Document v1.3: how each person and system uses ACOS, step by step</td></tr>
-      <tr><td>Version and date</td><td>1.3 · 29 December 2026</td></tr>
+      <tr><td>Companion document</td><td>ACOS Use Case Document v1.4: how each person and system uses ACOS, step by step</td></tr>
+      <tr><td>Version and date</td><td>1.4 · 30 December 2026</td></tr>
       <tr><td>Prepared by</td><td>Kashan Asim, DTS</td></tr>
       <tr><td>Status</td><td>For management approval. Once approved, this version is the requirements baseline (section 14).</td></tr>
     </tbody>
@@ -53,6 +53,7 @@
     <tbody><tr><td class="id">1.0</td><td>16 Dec 2026</td><td>First issue. Locks ACOS 1.0 as built and the AI add-ons planned for ACOS 1.1.</td></tr>
     <tr><td class="id">1.1</td><td>28 Dec 2026</td><td>Adds password management, built in ACOS 1.0.1: change your own password, and the admin's reset with a one-time password (FR-27, FR-28, P10, AC-14).</td></tr>
     <tr><td class="id">1.2</td><td>28 Dec 2026</td><td>Answers to the QA review: squad paste, rule changes after scoring starts, net run rate, overthrows, results by decision, flash order, API key revocation, restore size, shared role accounts, password reuse and repeated resets, internet loss, photos, the accepted developer-tools risk. Passwords now stored with scrypt (NFR-05). Adds a capacity target (NFR-11, AC-15).</td></tr><    <tr><td class="id">1.3</td><td>29 Dec 2026</td><td>Adds team managers, built in ACOS 1.0.2: each team's manager keeps their own squad, photos and logo up to date on a team page, and the editor approves every change before it goes on air (BR-12, FR-29 – FR-35, P11, AC-16, AC-17).</td></tr>
+    <tr><td class="id">1.4</td><td>30 Dec 2026</td><td>QA defect 1, fixed in ACOS 1.0.3: the dashboard shows each role only its own tabs and opens on its main screen (FR-23).</td></tr>
 /tbody>
   </table>
 
@@ -252,7 +253,7 @@
       <tr><td class="id">FR-21</td><td>Public read API (version 1): live score, matches, scorecards, ball by ball, teams, players, tables, leaders, design; plus a live event stream with one event per ball.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-22</td><td>Ticker API for other systems, using an API key: add a message (once or repeat, play next, expiry), remove or clear its own messages, switch the ticker on or off.</td><td><span class="pill must">Must</span></td></tr>
       <tr class="group"><td colspan="3">F · Access, data and deployment (Admin)</td></tr>
-      <tr><td class="id">FR-23</td><td>Four roles (Admin, Scorer, Presenter, Editor), each with its own password; one account per role, shared by the people in that role. ACOS checks every change against the person's role.</td><td><span class="pill must">Must</span></td></tr>
+      <tr><td class="id">FR-23</td><td>Four roles (Admin, Scorer, Presenter, Editor), each with its own password; one account per role, shared by the people in that role. ACOS checks every change against the person's role. The dashboard shows each role only its own tabs and opens on its main screen (Scorer, On air, Matches; the admin sees every tab).</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-24</td><td>API keys for other systems: created by the admin, shown once, revocable at once; only a scrambled copy is stored. Revoking stops the key at once; ticker messages it already added stay in the queue until they play out, expire or are removed in On air.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-25</td><td>Backups every 2 minutes while scoring and at every innings break and result (newest 200 kept); download and restore from the dashboard. A restore accepts backup files up to 10 MB; a whole tournament is about 60 KB.</td><td><span class="pill must">Must</span></td></tr>
       <tr><td class="id">FR-26</td><td>Docker image tested and built automatically on every change (GitHub Actions); one-command update on the server, with no data lost.</td><td><span class="pill should">Should</span></td></tr>

@@ -259,7 +259,7 @@ function drawPrompt(v) {
         record({ t: "bowler", bowler: o.id }, { noGuard: true });
       }, { disabled: !!o.blocked && !forced }))),
       forced ? h("div", { class: "row", style: { marginTop: "10px" } }, h("button", { onclick: () => { forced = null; render(); } }, "Cancel")) : null,
-      !opts.length ? h("p", { class: "muted" }, "No players in the fielding side. Add the squad in Teams & players.") : null);
+      !opts.length ? h("p", { class: "muted" }, "No players in the fielding side. Ask the editor to add the squad in Teams & players.") : null);
   }
   if (!n) {
     if (v.result) {
@@ -277,7 +277,7 @@ function drawPrompt(v) {
         const p = playerById(id) || {};
         return choice(i < 9 ? i + 1 : null, p.name || id, [p.role && roleName(p.role), p.number && `#${p.number}`].filter(Boolean).join(" · "), () => record({ t: "batter", batter: id }, { noGuard: true }));
       })),
-      !ids.length ? h("p", { class: "muted" }, "Nobody left to bat. If that's wrong, check the playing XI in Matches.") : null);
+      !ids.length ? h("p", { class: "muted" }, "Nobody left to bat. If that's wrong, ask the editor to check the playing XI in Matches.") : null);
   }
   if (n.what === "tie") {
     return show("It's a tie",
@@ -304,7 +304,7 @@ function drawOpeners(v, n, show) {
   } else if (n.innings === 1 && m && m.toss) {
     kids.push(h("p", {}, v.tossText, " ", h("button", { class: "small ghost", onclick: () => send("match:save", { id: m.id, toss: null }) }, "Change toss")));
   }
-  if (!batIds.length || !bowlIds.length) kids.push(h("p", { class: "muted" }, "One side has no players yet. Add squads in Teams & players (or sample squads in Backup & settings)."));
+  if (!batIds.length || !bowlIds.length) kids.push(h("p", { class: "muted" }, "One side has no players yet. Ask the editor to add squads in Teams & players (or the admin to load sample squads in Backup & settings)."));
   kids.push(h("div", { class: "grid", style: { gridTemplateColumns: "repeat(3, 1fr)" } },
     sel("opS", batIds, `Striker (${tname(n.batting)})`),
     sel("opN", batIds, "Non-striker"),

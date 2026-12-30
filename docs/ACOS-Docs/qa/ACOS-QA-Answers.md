@@ -2,7 +2,7 @@
 
 Answers to QA's first review of the BRD, the Crew Handbook, the Architecture guide and the Release Notes (28 December 2026). Each answer was checked against the code. Where a document was unclear or wrong, it has been corrected. At the time, the versions were BRD v1.2, Use Case Document v1.2, Crew Handbook 1.3, Release Notes 1.0.1, QA Test Plan v1.2 and a workbook of 73 test cases.
 
-> **Since then (29 December 2026):** ACOS 1.0.2 adds team managers, so the versions are now BRD v1.3, Use Case Document v1.3, Crew Handbook 1.4, Release Notes 1.0.2, QA Test Plan v1.3 and 86 test cases. Every answer below still holds. The one addition: besides the four shared crew accounts (answer 18), each team can have one manager account, used only on the team page.
+> **Since then:** ACOS 1.0.2 (29 December 2026) adds team managers, and 1.0.3 (30 December 2026) fixes QA defect 1, so each role sees only its own tabs. The versions are now BRD v1.4, Use Case Document v1.4, Crew Handbook 1.5, Release Notes 1.0.3, QA Test Plan v1.4 and 86 test cases. Every answer below still holds. The one addition: besides the four shared crew accounts (answer 18), each team can have one manager account, used only on the team page.
 
 ## Functional questions
 

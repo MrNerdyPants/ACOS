@@ -139,3 +139,65 @@ test("with the login on, the graphics, screens and API still need no login", asy
   // …but changing anything does.
   assert.equal((await s.send("graphics:set", { scorebug: false })).status, 401);
 });
+
+// The dashboard context NodeCG builds (bootstrap.js → getDashboardContext and parseWorkspaces),
+// from this bundle's panels in package.json.
+function nodecgDashboardContext() {
+  const panels = require("../package.json").nodecg.dashboardPanels.map((p) => ({ ...p, workspace: (p.workspace || "default").toLowerCase(), fullbleed: !!p.fullbleed }));
+  const workspaces = [];
+  const names = new Set();
+  for (const p of panels) {
+    if (p.dialog) continue;
+    if (p.fullbleed) workspaces.push({ name: `__nodecg_fullbleed__asl-cricket_${p.name}`, label: p.title, route: `fullbleed/${p.name}`, fullbleed: true });
+    else names.add(p.workspace);
+  }
+  for (const name of names) workspaces.push({ name, label: name, route: `workspace/${name}` });
+  workspaces.sort((a, b) => a.label.localeCompare(b.label));
+  return { bundles: [{ name: "asl-cricket", dashboard: { panels } }], workspaces, publicConfig: {} };
+}
+
+test("each role sees only its own dashboard tabs, and its main screen opens first", () => {
+  const { tabsFor } = require("../extension/tabs.js");
+  const ctx = nodecgDashboardContext();
+  const before = JSON.stringify(ctx);
+  const tabs = (role) => tabsFor(ctx, role, "asl-cricket").workspaces.map((w) => w.label);
+  const panels = (role) => tabsFor(ctx, role, "asl-cricket").bundles[0].dashboard.panels.map((p) => p.name);
+  assert.equal(ctx.workspaces[0].label, "Design studio", "NodeCG on its own opens everyone on Design studio (QA bug 1)");
+  assert.deepEqual(tabs("scorer"), ["Scorer", "tournament", "Your account"]);
+  assert.deepEqual(tabs("presenter"), ["On air", "tournament", "Your account"]);
+  assert.deepEqual(tabs("editor"), ["Matches", "Teams & players", "Design studio", "tournament", "Your account"]);
+  assert.deepEqual(panels("scorer"), ["scorer", "tournament", "account"], "Backup & settings (admin) leaves the Tournament tab");
+  assert.equal(tabsFor(ctx, "admin", "asl-cricket"), ctx, "the admin keeps every tab");
+  assert.equal(tabsFor(ctx, null, "asl-cricket"), ctx);
+  assert.equal(JSON.stringify(ctx), before, "NodeCG's cached context is never changed");
+  for (const role of ["scorer", "presenter", "editor"]) {
+    for (const p of panels(role)) assert.ok(canOpen(role, p), `${role} gets only panels it may open`);
+  }
+});
+
+test("the dashboard page NodeCG renders is trimmed for the person signed in", async (t) => {
+  const { installTabFilter } = require("../extension/tabs.js");
+  const express = require("express");
+  const ctx = nodecgDashboardContext();
+  const loginOn = { value: true };
+  assert.ok(installTabFilter({ bundleName: "asl-cricket", roleOf: (req) => roleOf(req, loginOn.value), log: console }));
+  const views = fs.mkdtempSync(path.join(os.tmpdir(), "acos-tabs-"));
+  for (const f of ["dashboard.tmpl", "other.tmpl"]) fs.writeFileSync(path.join(views, f), "");
+  const app = express();
+  app.engine("tmpl", (file, options, cb) => cb(null, JSON.stringify(options.workspaces.map((w) => w.route))));
+  app.get("/dashboard/", (req, res) => {
+    req.user = req.get("x-test-user") ? { name: req.get("x-test-user") } : undefined;
+    res.render(path.join(views, "dashboard.tmpl"), ctx); // the same call NodeCG makes
+  });
+  app.get("/other", (req, res) => res.render(path.join(views, "other.tmpl"), ctx));
+  const server = app.listen(0);
+  t.after(() => server.close());
+  const get = async (p, user) => (await fetch(`http://127.0.0.1:${server.address().port}${p}`, { headers: user ? { "X-Test-User": user } : {} })).json();
+  assert.deepEqual(await get("/dashboard/", "scorer"), ["fullbleed/scorer", "workspace/tournament", "fullbleed/account"]);
+  assert.deepEqual(await get("/dashboard/", "presenter"), ["fullbleed/onair", "workspace/tournament", "fullbleed/account"]);
+  assert.equal((await get("/dashboard/", "editor"))[0], "fullbleed/matches");
+  assert.equal((await get("/dashboard/", "admin")).length, ctx.workspaces.length);
+  assert.equal((await get("/other", "scorer")).length, ctx.workspaces.length, "other pages are left alone");
+  loginOn.value = false;
+  assert.equal((await get("/dashboard/")).length, ctx.workspaces.length, "login off: every tab");
+});

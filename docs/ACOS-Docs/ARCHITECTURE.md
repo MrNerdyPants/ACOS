@@ -77,6 +77,7 @@ Three rules hold everywhere:
 | `extension/feed.js` | Turns air updates into events (`ball`, `status`, …) for the live stream. |
 | `extension/apikeys.js` | API keys for programs that write through the API. |
 | `extension/roles.js` | The roles (admin, scorer, presenter, editor): which panels each may open and which actions each may run. |
+| `extension/tabs.js` | Trims NodeCG's dashboard page as it's sent, so each role sees only its own tabs, in the order of its `panels` list (the first opens). The admin sees every tab. |
 | `extension/accounts.js` | Passwords: the sign-in check NodeCG runs, changing your own password, the admin's reset with a one-time password, signing other sessions out. |
 | `extension/managers.js` | Team managers: invites, team page sign-in and lock-out, drafts, uploads waiting for approval, the editor's approval, the squad deadline. |
 | `extension/images.js` | Checks an uploaded photo or logo from its bytes (JPEG, PNG, WebP; size in pixels) and strips location and other metadata, without decoding it. |
@@ -255,7 +256,7 @@ NodeCG serves graphics only to signed-in browsers, or with a `?key=` in the addr
 
 | What | Who can use it |
 |---|---|
-| Dashboard panels | NodeCG login, one account per role (`npm run setup`, see [DEPLOYMENT.md](../DEPLOYMENT.md)). Each panel checks `GET /asl-cricket/me` and covers itself if it isn't for that role. |
+| Dashboard panels | NodeCG login, one account per role (`npm run setup`, see [DEPLOYMENT.md](../DEPLOYMENT.md)). Each role gets only its own tabs (`tabs.js`). A panel opened from its address checks `GET /asl-cricket/me` and covers itself if it isn't for that role. |
 | Dashboard actions | `POST /asl-cricket/actions/<name>`: refused unless the signed-in role may run that action (`roles.js`), and unless it comes from the app's own dashboard (a custom header that other websites can't send, plus an Origin check). Refused for someone who signed in with a one-time password and hasn't chosen a new one yet. |
 | Passwords | `POST /asl-cricket/account/password` (anyone, their own); `GET /asl-cricket/account/users` and `POST /asl-cricket/account/users/<name>/reset` (admin only). Same dashboard-only checks as actions; never cached. See [Passwords](#passwords) below. |
 | OBS graphics | Public, read-only: `/asl-cricket/graphics/overlay.html` and `bigscreen.html` need no login or key ([below](#graphics-without-a-login)). NodeCG's own addresses (`/bundles/…?key=…`) still work. |
@@ -281,7 +282,7 @@ Keep the server on the production LAN, not guest Wi-Fi. On a server, use HTTPS t
 - **The deadline.** `tournament.squadDeadline` (default 2027-03-06T18:59Z, that is 23:59 in Pakistan; the editor changes it with `tournament:save`). After it, invites, drafts, uploads and submits are refused; viewing and the editor's approval still work.
 - **Races.** As with passwords, every file change happens after the last `await` and checks that nothing changed meanwhile: an invite opened twice at once lets only one person in.
 
-The roles have limits. Every signed-in role can still open NodeCG's own tabs (Graphics, Mixer, Assets, Settings). Someone technical with any role's password could also change on-air state from the browser's developer tools, because NodeCG lets any signed-in browser write shared state. Roles prevent mistakes and casual misuse; passwords should go only to the people who need them.
+The roles have limits. Every signed-in role still sees NodeCG's own icons (Graphics, Mixer, Assets, Settings), which are built into NodeCG's page; hiding ACOS's tabs (`tabs.js`) tidies the dashboard but isn't the protection. Someone technical with any role's password could also change on-air state from the browser's developer tools, because NodeCG lets any signed-in browser write shared state. Roles prevent mistakes and casual misuse; passwords should go only to the people who need them.
 
 ## How to extend it
 
@@ -324,7 +325,7 @@ A worked example is in [API.md → Example: a commentary service](API.md#example
 
 ### Add a role, or change what a role can do
 
-Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`, or `*`) and its `actions` (names, `area:*`, or `*`). Include `account` in `panels` so the role can change its password. The username is the role's key. Run `npm run setup -- --reset all` to create the account, or add one by hand to `cfg/nodecg.json`, then restart.
+Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`, or `*`) and its `actions` (names, `area:*`, or `*`). Include `account` in `panels` so the role can change its password. The order of `panels` is the order of the role's tabs, and the first one opens after sign-in. The username is the role's key. Run `npm run setup -- --reset all` to create the account, or add one by hand to `cfg/nodecg.json`, then restart.
 
 ### Add a graphic (lower third or card)
 
@@ -362,7 +363,7 @@ Edit `ROLES` in `extension/roles.js`: its `panels` (the names in `package.json`,
   - the ticker queue: order, once and loop, play next, expiry, ownership
 - `tests/accounts.test.js`: scrypt, and 1.0's hashes upgraded at sign-in; changing a password (rules, old one stops working, new one works without a restart, an earlier one may be reused), the admin's reset (a second reset cancels the first), one-time passwords used once (even by two sign-ins at the same moment) and expiring after 24 hours, the sign-in check NodeCG runs, signing other sessions out, and the account routes (roles, dashboard-only, the block until a new password is chosen).
 - `tests/managers.test.js`: images (type from the bytes, metadata stripped), invites (once, 48 hours, capped at the deadline, opened twice at once), sign-in and lock-out, a new invite or cancel signing the manager out, drafts using only the team's own images, uploads private until approval (also from a folder whose name starts with a dot), submit, send back with a note, approve (live, files moved), and the deadline.
-- `tests/roles.test.js`: each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, restoring a backup larger than NodeCG's 100 KB body limit (ACOS accepts up to 10 MB), and that the graphics, screens and API stay public with the login on.
+- `tests/roles.test.js`: each role's tabs and the screen it opens on (with NodeCG's own page renderer), each role's allowed and refused actions, signed-out and cross-site requests, what panels are told, `graphics:set` checks, restoring a backup larger than NodeCG's 100 KB body limit (ACOS accepts up to 10 MB), and that the graphics, screens and API stay public with the login on.
 - `tests/server.test.js` also checks the public graphics: the injected script, the files, blocked `../` paths, the feed's contents (no `live`, no login-only addresses) and that changes reach it.
 
 ## Conventions

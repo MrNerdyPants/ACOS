@@ -190,7 +190,7 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
 <header class="top">
   <img class="logo" src="{{img:abacus-logo}}" alt="Abacus">
   <span class="name">ASL 2027 · Live cricket graphics</span>
-  <span class="ver">Crew handbook · version 1.4 · December 2026</span>
+  <span class="ver">Crew handbook · version 1.5 · December 2026</span>
 </header>
 <nav class="nav" aria-label="Sections">
   <a href="#crew" data-sec="crew">The crew</a><a href="#setup" data-sec="setup">Before the event</a><a href="#passwords" data-sec="passwords">Your password</a><a href="#managers" data-sec="managers">Team managers</a><a href="#scoring" data-sec="scoring">Scoring</a><a href="#presenting" data-sec="presenting">Presenting</a><a href="#design" data-sec="design">Look and branding</a><a href="#broadcast" data-sec="broadcast">Stream</a><a href="#runbook" data-sec="runbook">Match day</a><a href="#fewer" data-sec="fewer">Fewer people</a><a href="#help" data-sec="help">Problems</a><a href="#glossary" data-sec="glossary">Words</a><a href="#credits" data-sec="credits">References</a>
@@ -251,14 +251,14 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
           <li>On the Graphics &amp; Stream PC, open a terminal in <code>ASL\cricket-overlay</code>.</li>
           <li>First time only: run <code>npm install</code>, then <code>npm run setup</code>. Setup turns the login on and prints one password per role (<b>admin</b>, <b>scorer</b>, <b>presenter</b>, <b>editor</b>), once. Keep them in the password manager; they are not stored anywhere. Give each person only their own role's password. After that, passwords are changed in the dashboard (see <a href="#passwords">Your password</a>).</li>
           <li>Every time: run <code>npm start</code> and leave the window open.</li>
-          <li>Open the dashboard at <code>http://localhost:9090</code>, or <code>http://&lt;this PC's address&gt;:9090</code> from a tablet on the production network. Sign in with your role's username and password. Each person sees and can change only their own work; the admin can do everything.</li>
+          <li>Open the dashboard at <code>http://localhost:9090</code>, or <code>http://&lt;this PC's address&gt;:9090</code> from a tablet on the production network. Sign in with your role's username and password. You see only your own tabs, and the dashboard opens on your main screen (scorer: Scorer; presenter: On air; editor: Matches). The admin sees every tab and can do everything.</li>
           <li>Give the PC a fixed network address, keep it on the UPS, and turn off sleep.</li>
         </ol>
       </div>
       <div class="card">
         <h4>What the app is made of</h4>
         <ul>
-          <li><b>Dashboard:</b> the screens the crew uses (tabs along the top).</li>
+          <li><b>Dashboard:</b> the screens the crew uses (tabs along the top; each role sees only its own).</li>
           <li><b>Overlay:</b> a transparent web page OBS lays over the camera.</li>
           <li><b>Sign-in by role:</b> admin, scorer, presenter and editor each have their own password and see their own screens.</li>
           <li><b>Score screens:</b> live score, scorecard, points table, fixtures and leaders for the lawn TVs and phones, at <code>/asl-cricket/screens/</code>. No sign-in needed.</li>
@@ -667,7 +667,7 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
       <li>Stream figures: <a href="https://support.google.com/youtube/answer/2853702">YouTube Help, live encoder settings</a>.</li>
       <li>In the project folder: <code style="background:#ffffff22;color:#fff">README.md</code> (set-up and URLs) and <code style="background:#ffffff22;color:#fff">docs/BROADCAST-GUIDE.md</code> (cabling, OBS, YouTube, failover).</li>
     </ul>
-    <p style="margin-top:14px;color:#c9d8ee">ACOS (Abacus Cricket Overlay Service), the ASL 2027 live cricket graphics app, was developed for DTS by Kashan Asim. Handbook version 1.4, December 2026. Screenshots show sample data.</p>
+    <p style="margin-top:14px;color:#c9d8ee">ACOS (Abacus Cricket Overlay Service), the ASL 2027 live cricket graphics app, was developed for DTS by Kashan Asim. Handbook version 1.5, December 2026. Screenshots show sample data.</p>
   </div>
 </footer>
 
@@ -863,7 +863,7 @@ const TROUBLE = [
   ["I entered the wrong ball", "Last ball: U, then the right key. Older ball: Edit, + or × in the ball log."],
   ["A key does nothing", "A text box is selected, or the app is waiting for a choice (new batter or bowler): the yellow box says which. Click an empty part of the screen and try again."],
   ["The scorer's tablet can't connect", "It must be on the production network, not guest Wi-Fi. Open http://<PC address>:9090 and sign in with your role's username and password."],
-  ["A screen says \"This screen isn't for your role\"", "You're signed in with another role. Use your own tabs, or Sign out (top right) and sign in with the right role."],
+  ["A screen says \"This screen isn't for your role\"", "It was opened from a saved link or bookmark meant for another role. Use your own tabs, or Sign out (top right) and sign in with the right role."],
   ["A team manager says their invite was already used", "If it wasn't them, press Cancel access in Teams & players, then New invite, and give them the new link directly."],
   ["A team manager can't sign in", "After five wrong passwords their team's sign-in locks for 15 minutes. If they've forgotten the password, send a New invite."],
   ["A team's changes aren't on air", "They need your approval: Teams & players shows Waiting for approval next to the team. Or you sent them back, or the manager hasn't submitted yet."],

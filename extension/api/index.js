@@ -12,6 +12,8 @@
  *   /asl-cricket/account/…       change my password; admin: reset passwords (api/account.js)
  *   /asl-cricket/team/…          the team page where team managers keep their squads (api/team.js)
  *
+ * It also trims NodeCG's dashboard page so each role sees only its own tabs (tabs.js).
+ *
  * The public part needs no login: reading (scores, screens, graphics) is open to anyone who can
  * reach the server, and writing (the ticker) needs an API key (apikeys.js, docs/API.md). The
  * dashboard part needs a NodeCG login and checks every action against roles.js.
@@ -25,6 +27,7 @@ const { ROLES, roleOf, can, whoCan } = require("../roles.js");
 const mountAccountRoutes = require("./account.js");
 const mountTeamRoutes = require("./team.js");
 const publicGraphics = require("./public-graphics.js");
+const { installTabFilter } = require("../tabs.js");
 
 const ROOT = path.join(__dirname, "..", "..");
 const SCREENS = ["score", "scorecard", "table", "fixtures", "leaders", "rotate"];
@@ -39,6 +42,7 @@ module.exports = function mountHttp(ctx) {
   const out = ctx.shapes; // the public JSON shapes (public.js)
   const loginEnabled = !!(nodecg.config && nodecg.config.login && nodecg.config.login.enabled);
   const router = nodecg.Router();
+  installTabFilter({ bundleName: nodecg.bundleName, roleOf: (req) => roleOf(req, loginEnabled), log });
 
   // ------------------------------------------------------------------ helpers
   // NodeCG trusts proxies, so req.protocol follows X-Forwarded-Proto behind an HTTPS proxy.

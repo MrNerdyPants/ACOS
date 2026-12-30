@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>ACOS · Release Notes v1.0.2</title>
+<title>ACOS · Release Notes v1.0.3</title>
 <style>
 {{css}}
 @page{size:A4;margin:14mm 15mm 16mm;
-  @bottom-left{content:"ACOS · Release Notes · v1.0.2 · 29 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
+  @bottom-left{content:"ACOS · Release Notes · v1.0.3 · 30 December 2026";font:9pt "Source Sans 3",sans-serif;color:#4a5b73}
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt "Source Sans 3",sans-serif;color:#4a5b73}}
 </style>
 </head>
@@ -15,24 +15,32 @@
 <section>
   <div class="bandhead">
     <div class="top"><img class="logo" src="{{logo}}" alt="Abacus"><span class="kind">Release notes</span></div>
-    <h1>ACOS 1.0.2 <span>· team managers</span></h1>
+    <h1>ACOS 1.0.3 <span>· your own tabs</span></h1>
     <p>Abacus Cricket Overlay Service: live scoring, broadcast graphics and score screens for ASL 2027.</p>
     <div class="stripe"></div>
   </div>
 
   <table class="kv">
     <tbody>
-      <tr><td>Version</td><td>1.0.2 (1.0.1, passwords in the dashboard, was commit <code>481e012</code> on 28 December 2026; 1.0.0 was <code>326d2e8</code>)</td></tr>
-      <tr><td>Release notes date</td><td>29 December 2026</td></tr>
-      <tr><td>Code</td><td>GitHub <code>MrNerdyPants/ACOS</code>, branch <code>main</code>, commit <code>e9e1667</code> (team managers in <code>8bd4ccd</code>; the team page added to the Docker image in <code>e9e1667</code>)</td></tr>
-      <tr><td>Docker image</td><td><code>ghcr.io/mrnerdypants/acos:sha-e9e1667</code> (also published as <code>:latest</code>)</td></tr>
-      <tr><td>Status</td><td>Ready for QA. All 43 automated checks passed on GitHub Actions for this commit, and a browser test on a real copy (invite, team page on a phone, photos, submit, approval, live on the API) passed all 11 of its checks.</td></tr>
+      <tr><td>Version</td><td>1.0.3 (1.0.2, team managers, was commit <code>1bcdd59</code> on 29 December 2026; 1.0.1 was <code>481e012</code> and 1.0.0 <code>326d2e8</code>)</td></tr>
+      <tr><td>Release notes date</td><td>30 December 2026</td></tr>
+      <tr><td>Code</td><td>GitHub <code>MrNerdyPants/ACOS</code>, branch <code>main</code>: the change that fixes QA defect 1, on top of <code>1bcdd59</code>. It gets its commit number when it's pushed.</td></tr>
+      <tr><td>Docker image</td><td>Built by GitHub Actions on push: <code>ghcr.io/mrnerdypants/acos:latest</code> and <code>:sha-&lt;commit&gt;</code></td></tr>
+      <tr><td>Status</td><td>Ready for QA. All 45 automated checks pass. On a real copy, signing in as each role in a fresh browser passed all 8 browser checks and all 8 server checks; the team manager browser test from 1.0.2 passed all 11 of its checks.</td></tr>
     </tbody>
   </table>
 
-  <div class="note amber"><b>Not in this release:</b> the AI add-ons described in the Business Requirements Document as ACOS 1.1 (commentary lines, presenter approval, match reports, win chances). Don't test them in 1.0.2.</div>
+  <div class="note amber"><b>Not in this release:</b> the AI add-ons described in the Business Requirements Document as ACOS 1.1 (commentary lines, presenter approval, match reports, win chances). Don't test them in 1.0.3.</div>
 
-  <h3>New in 1.0.2: team managers</h3>
+  <h3>Fixed in 1.0.3</h3>
+  <table>
+    <thead><tr><th style="width:24%">QA defect</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1 · Sign-in opened Design studio for every role</td><td>Each role now sees only its own tabs, and the dashboard opens on its main screen: <b>Scorer</b> for the scorer, <b>On air</b> for the presenter, <b>Matches</b> for the editor. The admin still sees every tab and opens on Design studio. Scorer and presenter see Scorer or On air, Tournament (Points table &amp; fixtures) and Your account; the editor sees Matches, Teams &amp; players, Design studio, Tournament and Your account. Backup &amp; settings shows for the admin only. The protection is unchanged: the server still checks every change, and another role's screen opened from a saved link still says "This screen isn't for your role". Re-test with TC-01 and TC-03.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Added in 1.0.2: team managers</h3>
   <table>
     <thead><tr><th style="width:24%">Feature</th><th>What it does</th></tr></thead>
     <tbody>
@@ -89,6 +97,7 @@
   <h3>Installing or upgrading</h3>
   <ol class="steps">
     <li><b>New install:</b> follow the Deployment Guide (<code>docs/DEPLOYMENT.md</code>). Setup prints one password per role, once; keep them in the password manager. After that, passwords are changed in <b>Your account</b>.</li>
+    <li><b>From 1.0.2:</b> update as usual. Nothing to set up. After updating, reload the dashboard once (or sign out and in) to get the new tabs.</li>
     <li><b>From 1.0.1:</b> update as usual. Nothing to set up: the squad deadline starts at 6 March 2027, 23:59. Two new places appear when first used: <code>cfg/acos-team-managers.json</code> (manager passwords and invites, as hashes) and <code>assets/asl-cricket/pending/</code> (photos and logos waiting for approval). Both are inside the existing volumes.</li>
     <li><b>From 1.0:</b> update as usual (Docker: <code>docker compose pull</code> then <code>up -d</code>). No setup needed: passwords, data and designs are kept. A new file, <code>cfg/acos-accounts.json</code>, appears with the first password change. As with any restart, everyone signs in again. <b>Going back to 1.0</b> after people have signed in on 1.0.1 needs <code>npm run setup -- --reset all</code>, because 1.0 can't read the new password hashes.</li>
     <li><b>From an earlier test build:</b> run setup to create the four role accounts; the old shared <code>asl</code> account stops working. Restart afterwards.</li>
@@ -100,7 +109,7 @@
   <table>
     <thead><tr><th>#</th><th>Limitation</th></tr></thead>
     <tbody>
-      <tr><td class="id">KL-01</td><td>Every signed-in role can open NodeCG's own tabs (Graphics, Mixer, Assets, Settings). Roles cover ACOS's own screens and every change.</td></tr>
+      <tr><td class="id">KL-01</td><td>Every signed-in role still sees NodeCG's own icons at the top right (Graphics, Mixer, Assets, Settings); they're part of NodeCG's page. Roles cover ACOS's own tabs and screens and every change.</td></tr>
       <tr><td class="id">KL-02</td><td>A technical user with any role's password could change on-air state from the browser's developer tools. Roles prevent mistakes and casual misuse. An accepted risk; there is no further protection.</td></tr>
       <tr><td class="id">KL-03</td><td>No lockout after repeated wrong passwords. On a server, limit sign-in attempts at the HTTPS proxy.</td></tr>
       <tr><td class="id">KL-04</td><td><b>Fixed in 1.0.1:</b> password changes now take effect at once, without a restart.</td></tr>

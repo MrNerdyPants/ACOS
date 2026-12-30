@@ -23,7 +23,7 @@ This project adds the cricket parts:
 | For | Document |
 |---|---|
 | Everyone | [Product Overview](docs/ACOS-Docs/product/ACOS-Product-Overview.pdf): what ACOS is, in two pages |
-| Everyone | [Release Notes v1.0.2](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.2.pdf): what's new (team managers) and known limitations; earlier: [v1.0.1](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.1.pdf), [v1.0](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.pdf) |
+| Everyone | [Release Notes v1.0.3](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.3.pdf): what's fixed (each role sees only its own tabs), what's new (team managers) and known limitations; earlier: [v1.0.2](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.2.pdf), [v1.0.1](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.1.pdf), [v1.0](docs/ACOS-Docs/product/ACOS-Release-Notes-v1.0.pdf) |
 | The crew | [Crew Handbook](docs/ACOS-Docs/ASL-Cricket-Crew-Handbook.html), interactive ([PDF](docs/ACOS-Docs/ASL-Cricket-Crew-Handbook.pdf)): roles, set-up, scoring, presenting, match-day runbook |
 | Management | [Business Requirements](docs/ACOS-Docs/requirements/ACOS-BRD.pdf) and [Use Cases](docs/ACOS-Docs/requirements/ACOS-Use-Cases.pdf): the locked requirements and every user flow |
 | QA | [QA pack](docs/ACOS-Docs/qa/README.md): test plan, test cases workbook, test data |
@@ -88,7 +88,7 @@ GitHub Actions tests every push, publishes the image to `ghcr.io`, and can deplo
 | **Tournament** | everyone views; `editor` changes | Points table with net run rate, results, points for a win, tie and no result. **Backup & settings** (`admin`): download or restore a backup, copy source and screen URLs, API keys, add sample squads, reset. |
 | **Assets** (NodeCG) | any signed-in role | Upload team logos, player photos, brand marks, backgrounds and fonts. They appear in the pickers straight away. |
 
-`admin` can use every tab.
+Each role sees only its own tabs, and the dashboard opens on its main screen (scorer: **Scorer**; presenter: **On air**; editor: **Matches**). `admin` sees and can use every tab.
 
 ### Scorer keys
 
@@ -164,6 +164,7 @@ extension/ticker.js     the ticker queue and its clock
 extension/feed.js       live events for the API stream
 extension/apikeys.js    API keys for programs that write
 extension/roles.js      who may open which panel and run which action
+extension/tabs.js       shows each role only its own dashboard tabs
 extension/accounts.js   passwords: sign-in check, change your own, admin reset with one-time passwords
 extension/managers.js   team managers: invites, team page sign-in, drafts, the editor's approval
 extension/images.js     checks uploaded photos and logos, strips their location data
