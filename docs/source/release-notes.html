@@ -24,9 +24,9 @@
     <tbody>
       <tr><td>Version</td><td>1.0.3 (1.0.2, team managers, was commit <code>1bcdd59</code> on 29 December 2026; 1.0.1 was <code>481e012</code> and 1.0.0 <code>326d2e8</code>)</td></tr>
       <tr><td>Release notes date</td><td>30 December 2026</td></tr>
-      <tr><td>Code</td><td>GitHub <code>MrNerdyPants/ACOS</code>, branch <code>main</code>: the change that fixes QA defect 1, on top of <code>1bcdd59</code>. It gets its commit number when it's pushed.</td></tr>
-      <tr><td>Docker image</td><td>Built by GitHub Actions on push: <code>ghcr.io/mrnerdypants/acos:latest</code> and <code>:sha-&lt;commit&gt;</code></td></tr>
-      <tr><td>Status</td><td>Ready for QA. All 45 automated checks pass. On a real copy, signing in as each role in a fresh browser passed all 8 browser checks and all 8 server checks; the team manager browser test from 1.0.2 passed all 11 of its checks.</td></tr>
+      <tr><td>Code</td><td>GitHub <code>MrNerdyPants/ACOS</code>, branch <code>main</code>, commit <code>feb2e5a</code> (each role sees only its own tabs, fixing QA defect 1). The TC-22 and UC-07 corrections after it change documents only.</td></tr>
+      <tr><td>Docker image</td><td><code>ghcr.io/mrnerdypants/acos:sha-feb2e5a</code> (also published as <code>:latest</code>)</td></tr>
+      <tr><td>Status</td><td>Ready for QA. All 45 automated checks passed on GitHub Actions for commit <code>feb2e5a</code>. On a real copy, signing in as each role in a fresh browser passed all 8 browser checks and all 8 server checks; the team manager browser test from 1.0.2 passed all 11 of its checks.</td></tr>
     </tbody>
   </table>
 
@@ -39,6 +39,7 @@
       <tr><td class="k">1 · Sign-in opened Design studio for every role</td><td>Each role now sees only its own tabs, and the dashboard opens on its main screen: <b>Scorer</b> for the scorer, <b>On air</b> for the presenter, <b>Matches</b> for the editor. The admin still sees every tab and opens on Design studio. Scorer and presenter see Scorer or On air, Tournament (Points table &amp; fixtures) and Your account; the editor sees Matches, Teams &amp; players, Design studio, Tournament and Your account. Backup &amp; settings shows for the admin only. The protection is unchanged: the server still checks every change, and another role's screen opened from a saved link still says "This screen isn't for your role". Re-test with TC-01 and TC-03.</td></tr>
     </tbody>
   </table>
+  <div class="note blue"><b>Checked and working as designed:</b> on the Matches screen, a match just put live shows <b>LIVE</b> next to <b>scheduled</b> until its first ball (the badge marks the match in the Scorer; the word is its progress). And <b>+</b> in the ball log refuses a legal ball in a finished over, because the over would have 7 legal balls. TC-22 and UC-07 were corrected, and the handbook explains both.</div>
 
   <h3>Added in 1.0.2: team managers</h3>
   <table>

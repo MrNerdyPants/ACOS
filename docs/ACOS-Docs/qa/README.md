@@ -1,6 +1,6 @@
 # QA pack: ACOS 1.0.3
 
-Everything QA needs to test the Abacus Cricket Overlay Service (ACOS) 1.0.3: 1.0.2 (build `1bcdd59`, team managers) plus the fix for QA defect 1, so each role sees only its own tabs. Take the latest pull of the repository first.
+Everything QA needs to test the Abacus Cricket Overlay Service (ACOS) 1.0.3 (build `feb2e5a`): 1.0.2 (build `1bcdd59`, team managers) plus the fix for QA defect 1, so each role sees only its own tabs. Take the latest pull of the repository first.
 
 | Step | File | What it is |
 |---|---|---|

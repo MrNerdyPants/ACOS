@@ -220,7 +220,7 @@
     <div class="body">
       <dl class="meta"><dt>Goal</dt><dd>Fix a wrong entry, now or several overs later.</dd><dt>Before</dt><dd>The match has entries.</dd><dt>Result</dt><dd>Everything after the fix recalculates: strike, figures, rates, tables, result.</dd><dt>Requirements</dt><dd><div class="chips"><span class="chip">FR-08</span><span class="chip">NFR-02</span></div></dd></dl>
       <div class="flow"><h4>Main steps</h4><ol><li>Just entered: press <code>U</code> (or <code>Ctrl</code>+<code>Z</code>) to undo. Within the air delay, viewers never see it.</li><li>Earlier: open the ball log, then Edit, Insert (+) or Delete (×) the entry.</li><li>ACOS replays the whole match with the fix and checks it still follows the Laws.</li></ol>
-      <h4>Other paths</h4><ul><li>The fix would make a later ball impossible: refused, showing which entry conflicts.</li><li>A correction after air: the live event stream announces a correction, so other systems re-read the match.</li></ul></div>
+      <h4>Other paths</h4><ul><li>The fix would break the Laws later in the match: refused with a message, and nothing changes. For example, a missed legal ball can't go into a finished over, because it would then have 7 legal balls. A missed wide or no-ball can be inserted anywhere, and a missed legal ball in the over still being bowled.</li><li>A correction after air: the live event stream announces a correction, so other systems re-read the match.</li></ul></div>
     </div>
   </div>
 

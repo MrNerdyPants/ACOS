@@ -99,7 +99,7 @@ Each team's manager can keep their own squad, player photos and logo up to date 
 
 - **Squad deadline:** Saturday 6 March 2027, 23:59, one week before the dry run. Change it in **Teams & players → Team managers**. After it, the team page is read-only and invites don't work.
 - **Forgotten password, or the link reached someone else:** press **New invite** (it replaces the old link and password) or **Cancel access**. Five wrong passwords lock that team's sign-in for 15 minutes.
-- **Where it's kept:** manager passwords and invites as hashes in `cfg/acos-team-managers.json`; photos and logos waiting for approval in `assets/asl-cricket/pending/`. Both are inside the existing folders and Docker volumes. Backups hold the approved teams, not drafts or manager accounts.
+- **Where it's kept:** manager passwords and invites as hashes in `cfg/acos-team-managers.json`; photos and logos waiting for approval in `assets/asl-cricket/pending/`. Both are inside the existing folders and Docker volumes, and both are git-ignored. Backups hold the approved teams, not drafts or manager accounts.
 - **On a server,** the team page must be reachable from managers' phones. The Caddy example below already allows everything under `/asl-cricket/` from anywhere, while the dashboard stays limited to the venue.
 
 ### Changing passwords from the command line

@@ -314,7 +314,7 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
         </ol>
         <div class="note warn">Once a match has been scored, its teams and toss are locked. <b>Reset scoring</b> (you must type RESET) clears it; the backups folder keeps the old copy.</div>
       </div>
-      <figure class="shot-dark"><img src="{{img:matches}}" alt="Fixtures list showing Match 1 live and the other matches scheduled"><figcaption style="color:#9aabc4;padding:4px">Fixtures, with Match 1 live. The red bar marks the live match.</figcaption></figure>
+      <figure class="shot-dark"><img src="{{img:matches}}" alt="Fixtures list showing Match 1 live and the other matches scheduled"><figcaption style="color:#9aabc4;padding:4px">Fixtures, with Match 1 live. The red bar and <b>LIVE</b> badge mark the match in the Scorer and on the overlay. The grey word is its progress: scheduled (no ball yet), live (in progress) or the result. So a match just put live shows LIVE scheduled until its first ball.</figcaption></figure>
     </div>
     <div class="scroll"><table class="stack">
       <thead><tr><th>Rule</th><th>ASL setting</th><th>What it does</th></tr></thead>
@@ -465,7 +465,7 @@ footer img{height:40px;background:#fff;border-radius:6px;padding:4px 8px}
     <h3>Fixing mistakes and the safety nets</h3>
     <div class="cards">
       <div class="card"><h4>Wrong key just now</h4><p>Press <kbd>U</kbd> or <kbd>Ctrl</kbd>+<kbd>Z</kbd> and enter the right one. Inside the air delay, viewers never see the slip.</p></div>
-      <div class="card"><h4>An older ball is wrong</h4><p>In the ball log use <b>Edit</b>, <b>+</b> (insert a missed ball before this one) or <b>×</b> (delete). Strike, overs, figures and the result are recalculated. If the change wouldn't add up, nothing is changed.</p></div>
+      <div class="card"><h4>An older ball is wrong</h4><p>In the ball log use <b>Edit</b>, <b>+</b> (insert a missed ball before this one) or <b>×</b> (delete). Strike, overs, figures and the result are recalculated. If the change wouldn't add up, nothing is changed. <b>+</b> takes a missed wide or no-ball anywhere, but a missed legal ball only in the over still being bowled: a finished over already has its 6.</p></div>
       <div class="card"><h4>Pressed twice</h4><p>A second identical press within a third of a second is ignored. Two devices can't record the same ball: the second is refused with a message.</p></div>
       <div class="card"><h4>Umpire unsure, or a review</h4><p>Press <b>Hold air</b> to freeze the graphics. Score as normal, then <b>Release air</b>. <b>Send now</b> skips the delay once.</p></div>
       <div class="card"><h4>Air delay</h4><p>Set in the Scorer's top bar: 0, 1, 1.5 (default), 2, 3 or 5 seconds. The pill shows <b>On air ✓</b> when the stream matches your screen.</p></div>
@@ -861,6 +861,8 @@ const TROUBLE = [
   ["The score on air is behind the Scorer", "That's the air delay, on purpose. Check the pill in the Scorer's top bar: Going to air… turns into On air ✓. If it says AIR HELD, press Release air."],
   ["The overlay froze and doesn't move", "The app stopped (power, sleep, or low memory). Run npm start again; the score carries on from where it stopped."],
   ["I entered the wrong ball", "Last ball: U, then the right key. Older ball: Edit, + or × in the ball log."],
+  ["+ in the ball log says \"Pick the bowler for over …\"", "You tried to add a legal ball to a finished over, which already has its 6. If a wide or no-ball was missed, set Extra. If a ball in that over is wrong, use Edit."],
+  ["Matches shows LIVE and scheduled for the same match", "Normal before the first ball: LIVE marks the match in the Scorer and on the overlay, and scheduled means no ball has been bowled yet."],
   ["A key does nothing", "A text box is selected, or the app is waiting for a choice (new batter or bowler): the yellow box says which. Click an empty part of the screen and try again."],
   ["The scorer's tablet can't connect", "It must be on the production network, not guest Wi-Fi. Open http://<PC address>:9090 and sign in with your role's username and password."],
   ["A screen says \"This screen isn't for your role\"", "It was opened from a saved link or bookmark meant for another role. Use your own tabs, or Sign out (top right) and sign in with the right role."],
